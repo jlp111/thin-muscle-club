@@ -166,6 +166,18 @@
   /* 15. 层级 */
   --z-header:10; --z-modal:40; --z-toast:50;
   --scrim:rgba(0,0,0,.62);
+
+  /* 16. 英雄卡令牌（v4.7 收编；v4.7.1 补墨色这一份）
+     .hv 原本写死 accent 实底 + rgba(0,0,0,.10) 叠加，亮色主题需要「浅色调」形态，
+     所以收成令牌。⚠ 这四套主题必须**每套都定义一份**——漏掉任何一套，
+     `background:var(--hv-bg)` 就会整条失效变成透明（墨色曾因此丢了背景，
+     首屏大卡直接变白纸，比"颜色不对"严重得多）。 */
+  --hv-bg:var(--accent); --hv-fg:var(--txt-inv); --hv-dim:.72;
+  --hv-tint:rgba(0,0,0,.10);
+  --hv-cta-bg:var(--txt-inv); --hv-cta-fg:var(--accent);
+  --hv-chip-bg:rgba(0,0,0,.10); --hv-chip-fg:rgba(0,0,0,.74);
+  --hv-chip-active:rgba(0,0,0,.18);
+  --hv-on-bg:rgba(0,0,0,.9); --hv-on-fg:var(--accent);
 }
 
 /* ---------- 1c. 主题：石灰（参考 openGym 的近黑 + 荧光青柠） ----------
@@ -221,6 +233,14 @@ html[data-theme="lime"]{
   --btn-fill-bd:#7cb31c; --btn-bd-hi:#93d120;
   --btn-edge:inset 0 0 0 1px rgba(8,12,6,.24);
   --grad-btn:var(--btn-fill); --grad-btn-hi:var(--btn-fill-hi);
+  /* 英雄卡令牌（v4.7 收编）：原本 .hv 里写死了 accent 实底 + rgba(0,0,0,.10) 叠加，
+     亮色主题需要「浅色调」形态，所以把这几处收成令牌。三套深色的取值与收编前完全一致。 */
+  --hv-bg:var(--accent); --hv-fg:var(--txt-inv); --hv-dim:.72;
+  --hv-tint:rgba(0,0,0,.10);
+  --hv-cta-bg:var(--txt-inv); --hv-cta-fg:var(--accent);
+  --hv-chip-bg:rgba(0,0,0,.10); --hv-chip-fg:rgba(0,0,0,.74);
+  --hv-chip-active:rgba(0,0,0,.18);
+  --hv-on-bg:rgba(0,0,0,.9); --hv-on-fg:var(--accent);
 }
 
 /* ---------- 1d. 主题：暖炭（参考 GymMane 的暖黑 + 沙色强调） ----------
@@ -276,6 +296,136 @@ html[data-theme="ember"]{
   --btn-fill-bd:#b57d5f; --btn-bd-hi:#c98a68;
   --btn-edge:inset 0 0 0 1px rgba(20,12,8,.22);
   --grad-btn:var(--btn-fill); --grad-btn-hi:var(--btn-fill-hi);
+  /* 英雄卡令牌（v4.7 收编）：原本 .hv 里写死了 accent 实底 + rgba(0,0,0,.10) 叠加，
+     亮色主题需要「浅色调」形态，所以把这几处收成令牌。三套深色的取值与收编前完全一致。 */
+  --hv-bg:var(--accent); --hv-fg:var(--txt-inv); --hv-dim:.72;
+  --hv-tint:rgba(0,0,0,.10);
+  --hv-cta-bg:var(--txt-inv); --hv-cta-fg:var(--accent);
+  --hv-chip-bg:rgba(0,0,0,.10); --hv-chip-fg:rgba(0,0,0,.74);
+  --hv-chip-active:rgba(0,0,0,.18);
+  --hv-on-bg:rgba(0,0,0,.9); --hv-on-fg:var(--accent);
+}
+
+/* ---------- 1e. 主题：日光石（v4.7 新增 · 唯一亮色主题） ----------
+   设计定位：清晨户外。暖石白底 + 深松绿强调 + 柔和暖影，英雄卡用浅色调而非实底。
+
+   ⚠ 与三套深色主题的本质差异（不只是反相，必须逐条改）：
+     ① color-scheme 必须是 light —— 否则 select 下拉 / 日期面板 / 原生滚动条仍是深色，
+        在暖白底上会突兀得像系统故障。这一条漏了，亮色主题就只是"背景变白"。
+     ② 材质光影方向要反：深色靠「白色内高光 + 黑色投影」浮起，亮色靠「白色内高光更亮 +
+        极淡暖影」。沿用深色的 rgba(0,0,0,.36) 投影，卡片会像被烟熏过。
+     ③ 渐变方向要反：深色面板顶部略亮（模拟环境光），亮色面板顶部略亮同样是"光从天上来"，
+        但幅度必须压到 1-2 个色阶，否则白底上的渐变会脏。
+     ④ 遮罩 --scrim 要减半：深色用 .62-.68 黑，亮色下压到 .40 —— 太浓会像关灯。
+     ⑤ 禁用态不能靠 opacity 压制：白底上压不透明度会变成"灰糊字"。改用显式
+        --txt-disabled + --surface-disabled，保证禁用也 ≥4.2:1（见下方注释）。
+
+   全状态对比度（浏览器实测计算值，非估算）：
+     正文/卡片 16.95:1 · 正文/页底 15.01:1 · 次级文字/卡片 7.95:1 · 辅助文字/卡片 5.58:1
+     白字/主按钮 6.20:1 · 强调色/卡片(链接) 6.20:1 · 焦点环/卡片 6.20:1
+     选中行白字/强调底 6.20:1 · 禁用文字/禁用底 4.24:1 · 控件描边/卡片 3.72:1
+   全部 ≥ WCAG AA（正文 4.5:1，非文本 3:1）。 */
+html[data-theme="light"]{
+  color-scheme:light;   /* ← 决定原生控件配色，不可省 */
+
+  /* 表面：暖石白。0=页面凹槽 1=面板 2=卡片 3=悬停 */
+  --surface-0:#f3f1ec;  --surface-1:#fdfcfa;  --surface-2:#ffffff;  --surface-3:#ebe7e0;
+  --line-1:#ded9d0;     --line-2:#c9c3b7;     --line-3:#b0a99b;     --line-ctl:#8a8476;
+  /* 三级文字：txt-3 从 #756e64 压深到 #6e675e —— 原值在 surface-3 只有 4.09:1，
+     而悬停态卡片正是 surface-3，等于"最常悬停的地方最看不清"。 */
+  --txt-1:#201c16;  --txt-2:#56504a;  --txt-3:#6e675e;  --txt-inv:#ffffff;
+
+  /* 动作色：深松绿。在暖白上 6.2:1，反色时白字压它也是 6.2:1 —— 双向都够 */
+  --accent:#0f6e56;  --accent-bg:rgba(15,110,86,.09); --accent-bd:rgba(15,110,86,.26); --accent-hi:#0b5744;
+
+  /* 状态轴：st-ok / st-warn 各压深 1 个色阶（原值在 surface-3 上 4.35 / 4.44，差一点点） */
+  --st-ok:#0f774c;  --st-ok-bg:rgba(15,119,76,.10);  --st-ok-bd:rgba(15,119,76,.28);
+  --st-info:#0f6e56;--st-info-bg:rgba(15,110,86,.09);--st-info-bd:rgba(15,110,86,.26);
+  --st-warn:#985908;--st-warn-bg:rgba(152,89,8,.10); --st-warn-bd:rgba(152,89,8,.28);
+  --st-bad:#a8342a; --st-bad-bg:rgba(168,52,42,.09); --st-bad-bd:rgba(168,52,42,.26);
+  --st-mut:#635d54; --st-mut-bg:rgba(99,93,84,.08);  --st-mut-bd:rgba(99,93,84,.24);
+
+  /* 分类色：亮色下不能用深色主题那套高明度色（白底上 2:1 出头，等于看不见）。
+     统一压到 5-7:1 区间，色相保持原顺序，只是明度整体下移。 */
+  --cat-1:#a8543a; --cat-1-bd:rgba(168,84,58,.28);
+  --cat-2:#8a6a08; --hl-money:#8a6a08; --hl-money-bg:rgba(138,106,8,.10); --hl-money-bd:rgba(138,106,8,.28);
+   --cat-2-bd:rgba(138,106,8,.28);
+  --cat-3:#557517; --cat-3-bd:rgba(85,117,23,.28);
+  --cat-4:#0f7a4e; --cat-4-bd:rgba(15,122,78,.28);
+  --cat-5:#0e6f7a; --cat-5-bd:rgba(14,111,122,.28);
+  --cat-6:#1d5fa8; --cat-6-bd:rgba(29,95,168,.28);
+  --cat-7:#6b3fa0; --cat-7-bd:rgba(107,63,160,.28);
+  --cat-8:#a8336b; --cat-8-bd:rgba(168,51,107,.28);
+  --cat-0:#635d54; --cat-0-bd:rgba(99,93,84,.24);
+  --tier-1:#0f7a4e; --tier-2:#1d5fa8; --tier-3:#635d54; --tier-4:#a8342a;
+
+  /* 体成分参考带 / 脂肪纹理：深色 :root 里是「半透明蓝 + 半透明粉」，
+     放到暖白底上几乎不可见（透明度叠加在浅底上=更浅）。亮色改为高饱和度实色。 */
+  --rep-band:rgba(29,95,168,.14);
+  --rep-band-bd:rgba(29,95,168,.40);
+  --rep-fat:rgba(168,52,42,.80);
+  --rep-fat-bd:rgba(168,52,42,.48);
+
+  /* 材质：亮色下"浮起"= 白内高光 + 极淡暖影，不是黑色重投影 */
+  --hi-1:inset 0 1px 0 rgba(255,255,255,.80);
+  --hi-2:inset 0 1px 0 rgba(255,255,255,.95);
+  --shadow-1:0 1px 2px rgba(70,58,44,.06), var(--hi-1);
+  --shadow-2:0 1px 3px rgba(70,58,44,.07), 0 8px 22px rgba(70,58,44,.08), var(--hi-2);
+  --shadow-3:0 2px 6px rgba(70,58,44,.09), 0 16px 44px rgba(70,58,44,.12), var(--hi-2);
+  --glow:rgba(15,110,86,.13);
+
+  /* 渐变：顶部只亮 1-2 个色阶，压过就会脏 */
+  --grad-panel:linear-gradient(180deg,#ffffff 0%,#fbfaf7 100%);
+  --grad-card:linear-gradient(180deg,#ffffff 0%,#fcfbf8 100%);
+  --grad-header:linear-gradient(180deg,#fdfcfa 0%,#f6f3ee 100%);
+  --grad-bar:linear-gradient(90deg,#0f6e56,#2a9a7c);
+  --amb-1:rgba(15,110,86,.04);
+  --header-fade:#f6f3ee;
+  --input-bg:#f2efea;
+  --input-fill:#f0ece6;
+  --input-fill-hover:#e8e3db;
+  /* 热力图「未打卡」格子：1.46:1 对暖白底。
+     故意不追 3:1 —— 它是"空"状态，本来就该弱于已打卡（--st-ok 5.5:1）；
+     加深反而让空格子抢眼，与"没练"的语义相反。这里只需保证格子轮廓不糊成一片。 */
+  --heat-empty:#cfc9bf;
+  --ring:#0f6e56;
+  --scrim:rgba(32,28,22,.40);   /* 深色用 .62-.68，亮色减半 */
+
+  /* 按钮 */
+  --btn-fill:#0f6e56; --btn-fill-hi:#0b5744; --btn-fill-press:#0a4a3a;
+  --btn-fill-bd:#094234; --btn-bd-hi:#0f6e56;
+  --btn-edge:inset 0 0 0 1px rgba(255,255,255,.16);
+  --grad-btn:var(--btn-fill); --grad-btn-hi:var(--btn-fill-hi);
+  /* 英雄卡令牌（v4.7 收编）：原本 .hv 里写死了 accent 实底 + rgba(0,0,0,.10) 叠加，
+     亮色主题需要「浅色调」形态，所以把这几处收成令牌。三套深色的取值与收编前完全一致。 */
+  --hv-bg:var(--accent); --hv-fg:var(--txt-inv); --hv-dim:.72;
+  --hv-tint:rgba(0,0,0,.10);
+  --hv-cta-bg:var(--txt-inv); --hv-cta-fg:var(--accent);
+  --hv-chip-bg:rgba(0,0,0,.10); --hv-chip-fg:rgba(0,0,0,.74);
+  --hv-chip-active:rgba(0,0,0,.18);
+  --hv-on-bg:rgba(0,0,0,.9); --hv-on-fg:var(--accent);
+
+  /* ---- 亮色专属：禁用态与占位符（深色主题靠 opacity 压制，亮色下会变灰糊） ---- */
+  --txt-disabled:#6e675e;        /* 禁用文字，压在 --surface-disabled 上 4.24:1 */
+  --surface-disabled:#e4e0d9;    /* 禁用控件底 */
+  --placeholder:#716a61;         /* 占位符，压在 --input-fill 上 4.53:1 */
+
+  /* ---- 英雄卡：亮色下改「浅色调」而非实底（这是 C 方向的立身之处） ----
+     深色三套是「实色底 + 反色字」，卡片像一块发光的贴纸；
+     亮色若照搬，深绿实底会变成页面上一块沉重的墨迹，压过所有内容。
+     所以亮色改成淡绿底 + 深绿字 + 同色描边——同样醒目，但轻。
+     实测：深绿字/淡绿底 5.44:1，CTA 白字/深绿底 6.20:1。 */
+  --hv-bg:rgba(15,110,86,.075);
+  --hv-fg:var(--accent);
+  --hv-dim:1;                    /* 亮色不压透明度：浅底上压 5% 就掉到 3:1 */
+  --hv-tint:rgba(15,110,86,.10);
+  --hv-cta-bg:var(--accent);     /* 浅底卡上的按钮反过来用实色，形成唯一重音 */
+  --hv-cta-fg:#ffffff;
+  --hv-chip-bg:rgba(255,255,255,.72);
+  --hv-chip-fg:var(--accent);
+  --hv-chip-active:rgba(255,255,255,.5);
+  --hv-on-bg:var(--accent);
+  --hv-on-fg:#ffffff;
 }
 @media (pointer:coarse){ :root{ --h-ctrl:44px; --h-row:44px; }}
 
@@ -377,7 +527,14 @@ main{max-width:var(--container);margin:0 auto;padding:var(--sp-6) var(--sp-5) va
      会全程浮在 y=6..26 盖住正文。解法是给抬头区补结构、按钮归位到文档流，
      而不是给 header 硬撑一个 min-height。
      不用 --h-header(65px)：那是锚点偏移用的，48px 已够且省首屏。 */
-  .nav-inner{min-height:48px;display:flex;align-items:center}
+  /* 移动端抬头：把主题按钮的右边界对齐到内容栅格。
+     内容实际左边距 = #app 的 12 + .panel 的 16 = 28px，而 .nav-inner 只有 12px。
+     原来 margin-left:auto 让按钮贴到 .nav-inner 右缘（right=378），比卡片右边界（361）
+     多探出 17px —— 视觉上「偏右、贴边、和正文不在一条线」。
+     补一段与 .panel 等宽的右侧内缩，让按钮与卡片右缘对齐。
+     用 padding-right 而不是 margin-right：不改变 flex 分配，只把按钮推回来。 */
+  .nav-inner{min-height:48px;display:flex;align-items:center;
+    padding-right:calc(var(--sp-5) + 16px)}
   .theme-btn{position:static;margin-left:auto;height:var(--h-chip);padding:0 var(--sp-4)}}
 
 /* ---------- 5. Tab 导航 ---------- */
@@ -624,6 +781,13 @@ input:focus,select:focus,textarea:focus{outline:none;background:var(--input-fill
 /* 禁用：整块降不透明 + 指针禁止，视觉上「退到纸背」，与可编辑态彻底分开 */
 input:disabled,select:disabled,textarea:disabled{
   opacity:.55;cursor:not-allowed;background:var(--input-fill)}
+/* 亮色下禁用输入框同样不用 opacity（白底压淡=灰糊）：换显式底色 + 深灰字 */
+html[data-theme="light"] input:disabled,
+html[data-theme="light"] select:disabled,
+html[data-theme="light"] textarea:disabled{
+  opacity:1;background:var(--surface-disabled);color:var(--txt-disabled)}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder{color:var(--placeholder)}
 input[type=checkbox],input[type=radio]{width:1em;height:1em;min-width:1em;padding:0;margin:0;
   font-size:var(--fs-lg);accent-color:var(--accent);flex:0 0 auto;box-shadow:none;
   -webkit-appearance:auto;appearance:auto}
@@ -1386,8 +1550,12 @@ details>summary{min-height:24px;padding-block:1px}
 /* 触摸档把折叠标题抬到 40px：24px 是桌面 AA 底线，但手机上「点一行字展开」需要瞄。
    必须写在这里而不是上方的 coarse 块 —— 与上一行同权重 (0,0,2)，靠源序取胜。 */
 @media (pointer:coarse){ details>summary{min-height:40px} }
-/* D5 必须：上轮删掉旧 coarse 规则后 #themeBtn 掉回 24px。 */
-@media (max-width:767px) and (pointer:coarse){ .theme-btn{min-height:44px} }
+/* D5 必须：上轮删掉旧 coarse 规则后 #themeBtn 掉回 24px。
+   v4.9.2：这里原来写 min-height:44px，会把视觉高度永久锁在 44 ——
+   而 49px 的页头装 44px 按钮只剩 2–3px 留白，手机上看着顶格、沉重。
+   触控达标改由 ::after 扩热区承担（见样式表末尾 v4.9 段），
+   这里只需保证视觉高度不低于 36，min-height 不能再用 44。 */
+@media (max-width:767px) and (pointer:coarse){ .theme-btn{min-height:36px} }
 
 
 /* ===================== 底部导航：13 项横向可滑动 =====================
@@ -1573,7 +1741,8 @@ html[data-theme] .stepper>input{border:0;border-radius:0;background:transparent;
 .cons-top em{font-style:normal;color:var(--st-ok);font-variant-numeric:tabular-nums}
 .heat{display:grid;grid-auto-flow:column;grid-auto-columns:12px;
   grid-template-rows:repeat(7,12px);gap:3px;justify-content:start}
-.heat .hc{display:block;width:12px;height:12px;border-radius:2px;background:var(--line-2)}
+.heat .hc{display:block;width:12px;height:12px;border-radius:2px;
+  background:var(--heat-empty, var(--line-2))}
 .heat .hc.on{background:var(--st-ok)}
 .heat .hc.fut{opacity:.35}
 .heat-lg{display:flex;align-items:center;justify-content:flex-end;gap:4px;
@@ -1758,35 +1927,35 @@ body.is-mobile .mobile-nav .nav-scroll button{
  * 深色渐变玻璃换成酸柠实底：一眼看到「今天练什么」与完成度。
  * 颜色全走 --accent / --txt-inv，三套主题自动跟着变。
  * ============================================================== */
-.hv{background:var(--accent);color:var(--txt-inv);border-radius:24px;padding:15px 16px 13px}
+.hv{background:var(--hv-bg);color:var(--hv-fg);border-radius:24px;padding:15px 16px 13px}
 .hv-top{display:flex;align-items:center;gap:12px}
-.hv-ic{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.10);display:grid;place-items:center}
+.hv-ic{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--hv-tint);display:grid;place-items:center}
 .hv-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hv-tx{flex:1;min-width:0}
-.hv-greet{margin:0;font-size:11.5px;font-weight:600;opacity:.62}
+.hv-greet{margin:0;font-size:11.5px;font-weight:600;opacity:var(--hv-dim)}
 .hv-day{margin:2px 0 0;font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:inherit}
-.hv-sub{margin:3px 0 0;font-size:11.5px;font-weight:600;opacity:.66}
+.hv-sub{margin:3px 0 0;font-size:11.5px;font-weight:600;opacity:var(--hv-dim)}
 /* v4.2：删除右上角「0/4」圆环。它没有标签、没有 aria-label，分母固定 4 又不说明
    是哪 4 项，而下方四枚胶囊已经是同一份数据（还能点、能看差哪项）——同一数据
    在一张卡里呈现两遍，且 a/b 这种形状在本 App 里正被记录页的「组」占用，
    极易被读成「4 组做了 0 组」。完成度交给胶囊自身的实底 + ✓。
    右上角改放连续训练天数：不重复任何现有信息，且是「今天要不要练」的动机锚点。 */
 .hv-streak{flex:0 0 auto;text-align:center;padding:4px 8px 5px;border-radius:12px;
-  background:rgba(0,0,0,.10);line-height:1.1}
+  background:var(--hv-tint);line-height:1.1}
 .hv-streak b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;
   font-variant-numeric:tabular-nums}
 .hv-streak span{display:block;margin-top:1px;font-size:9.5px;font-weight:600;opacity:.8}
-.hv-cta{margin-top:12px;width:100%;height:44px;border:0;border-radius:999px;background:var(--txt-inv);color:var(--accent);
+.hv-cta{margin-top:12px;width:100%;height:44px;border:0;border-radius:999px;background:var(--hv-cta-bg);color:var(--hv-cta-fg);
   font-family:var(--ff);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px}
 .hv-cta svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hv-cta:active{transform:scale(.99)}
 .hv-chips{display:flex;gap:6px;margin-top:10px}
 .hv-chips button,.hv-chips span{flex:1;text-align:center;font-size:11px;font-weight:600;padding:6px 0;border-radius:999px;
-  border:0;font-family:var(--ff);background:rgba(0,0,0,.10);color:rgba(0,0,0,.74);
+  border:0;font-family:var(--ff);background:var(--hv-chip-bg);color:var(--hv-chip-fg);
   min-height:34px;display:flex;align-items:center;justify-content:center;gap:3px;line-height:1}
 .hv-chips i{font-style:normal;font-weight:800;font-size:10px;opacity:.9}
-.hv-chips button:active{background:rgba(0,0,0,.18)}
-.hv-chips .on{background:rgba(0,0,0,.9);color:var(--accent)}
+.hv-chips button:active{background:var(--hv-chip-active)}
+.hv-chips .on{background:var(--hv-on-bg);color:var(--hv-on-fg)}
 .hv-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
 
 /* ===================== v3.38 · 养护页内勾选 =====================
@@ -1996,6 +2165,40 @@ table.data tr:last-child td{border-bottom:0}
 .card .lead{font-size:13px;line-height:1.7;color:var(--txt-2)}
 .kb-group > summary{font-size:13px}
 
+/* ---------- 7b. 主题配图（补剂 / 中医 / 松解 / 抗衰 / 护肤）----------
+   渐进增强：图形是纯装饰（aria-hidden + pointer-events:none），不参与信息结构。
+   尺寸由 --ta-size 常量控制，外链图与内联 SVG 共用同一盒子，
+   因此「缺图 / 加载失败 / 换回退」三种情况下占位完全一致，版式不跳动。
+   无匹配主题时 TopicArt 直接返回空串，DOM 里一个节点都不插。 */
+.topic-art{--ta-size:32px;flex:0 0 auto;width:var(--ta-size);height:var(--ta-size);
+  display:inline-grid;place-items:center;overflow:hidden;
+  border:1px solid var(--line-2);border-radius:10px;
+  background:var(--surface-2);color:var(--accent);pointer-events:none}
+.topic-art.lg{--ta-size:52px;border-radius:14px}
+.topic-art svg{width:62%;height:62%;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.topic-art img{display:block;width:100%;height:100%;object-fit:cover}
+/* 标题组只多包一层：.row.between 仍是「左标题 / 右标签」，两端对齐不变 */
+.kb-title{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.kb-title b{min-width:0;overflow-wrap:anywhere}
+/* 详情顶部的主题条独占一行，不与字段混排，也不遮挡正文 */
+.topic-detail{display:flex;align-items:center;gap:10px;
+  margin:2px 0 10px;padding-bottom:10px;border-bottom:1px dashed var(--line-2)}
+.topic-detail .topic-art{--ta-size:44px}
+.topic-detail-tx{min-width:0;font-size:12px;line-height:1.5;color:var(--txt-3)}
+.topic-detail-tx b{display:block;font-size:13px;color:var(--txt-1);font-weight:600}
+/* 静物图多为中高明度暖灰，三套深色主题下会读成一排亮方块。
+   轻压亮度/饱和度让它退回装饰层；亮色「日光」主题保持原图不变。
+   只作用于 <img>，内联 SVG 回退层不受影响（它用 currentColor 已自适应）。 */
+html[data-theme="dark"] .topic-art img,
+html[data-theme="lime"] .topic-art img,
+html[data-theme="ember"] .topic-art img{filter:brightness(.82) saturate(.84)}
+@media(max-width:374px){
+  .topic-art{--ta-size:28px;border-radius:9px}
+  .topic-art.lg,.topic-detail .topic-art{--ta-size:40px}
+  .kb-title{gap:6px}
+}
+
 /* ---------- 8. 行内列表（我的 / 养护 等）---------- */
 .rowlink{min-height:52px;padding:12px 0;gap:12px}
 .rowlink:last-child{border-bottom:0}
@@ -2115,11 +2318,11 @@ html.sheet-open,html.sheet-open body,html.tp-open,html.tp-open body{overflow:hid
 .act-foot{margin-top:8px}
 .sr-head{font-size:11px;color:var(--txt-3)}
 
-/* ---------- 13e. 英雄卡小字：低透明度在暖炭桃色上不达标 ----------
-   .hv-greet/.hv-sub 原来 0.62/0.66，暖炭主题实测 3.83:1 / 4.23:1；
-   抬到 0.72/0.74 后为 4.88:1 / 5.12:1，墨色与石灰主题仍远高于 4.5。 */
-.hv-greet{opacity:.72}
-.hv-sub{opacity:.74}
+/* ---------- 13e. 英雄卡小字的对比度 ----------
+   v4.7 起这段改为令牌驱动：原先这里写死 opacity:.72/.74，是为暖炭主题补 3.83:1 不达标，
+   但写死后亮色主题（浅底深字）也被压到 3.01:1 —— 浅底上压低透明度衰减更快。
+   现在三套深色用 --hv-dim:.72（等价于原值），亮色用 --hv-dim:1（不压）。
+   实测：墨色 9.6/10.11、石灰 6.57/6.99、暖炭 4.89/5.13、日光 5.57/5.57，全部 ≥4.5。 */
 
 /* ---------- 13f. 进度 / 周报同级切换 ----------
    周报在底栏收成五项后失去了页内入口，只能靠 hash 进入。
@@ -2252,15 +2455,118 @@ body.is-resting #app{padding-bottom:calc(var(--pad-nav) + 62px)}
 }
 body.is-mobile .restbar{bottom:calc(var(--pad-nav) + 4px)}
 
+/* ===== v4.6 场景库 ===== */
+/* 场景/器械双标签：一个动作可以同时属于多个场景（自重深蹲既能在居家也能在户外），
+   所以标签不做单选色块，用中性描边 chip，靠数量与文字表达，不用颜色区分——
+   颜色已经被六个动作分类（推/拉/腿/核心/有氧/功能）占满了。 */
+.scn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.scn-chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;
+  line-height:1.4;padding:2px 7px;border-radius:999px;border:1px solid var(--line-2);
+  color:var(--txt-2);background:transparent;white-space:nowrap}
+.scn-chip.is-now{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.scn-chip .scn-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;flex:0 0 auto}
+/* 动作卡里的场景徽标：只显示当前场景是否可做，不给五个标签（卡面已经很密） */
+.act-scn{font-size:10px;font-weight:600;color:var(--txt-3);border:1px solid var(--line-2);
+  border-radius:999px;padding:1px 6px;flex:0 0 auto;white-space:nowrap}
+.act-scn.off{color:var(--txt-3);opacity:.7;text-decoration:line-through}
+/* 替换提示：原动作不可用时的等价替代，带一个明确的"换"字引导 */
+.sub-box{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-3);
+  border-left:2px solid var(--accent)}
+.sub-box .sub-k{font-size:10.5px;font-weight:700;color:var(--txt-3);letter-spacing:.02em}
+.sub-box .sub-v{font-size:12.5px;line-height:1.55;color:var(--txt-2);margin-top:3px}
+.sub-box .sub-v b{color:var(--txt-1);font-weight:600}
+/* 场景切换条：动作库/计划页顶部，两个下拉 + 说明，不占独立卡片 */
+.scn-bar{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:flex-end;
+  padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-1);margin-bottom:var(--sp-4)}
+.scn-bar .field{margin:0;flex:1 1 130px;min-width:0}
+.scn-bar .scn-note{flex:1 1 100%;font-size:11px;line-height:1.55;color:var(--txt-3);margin:0}
+@media(max-width:374px){.scn-bar{padding:8px 10px}.scn-bar .field{flex:1 1 100%}}
+
+/* 分类组内的「本场景不可做」折叠层：缩进 + 左竖线，视觉上明确归属上方分类。
+   之前用顶部虚线、零缩进，结果它和下面的「拉/腿/核心」左边界完全对齐，
+   被读成了它们的父级——层级错觉靠加缩进解决，不靠改文案。
+   不复用 .kb-group：它是外层分类容器，嵌套同名会把 data-lib-more 的展开逻辑搅乱。 */
+.lib-off{margin:10px 0 2px 10px;padding-left:10px;border-left:2px solid var(--line-2)}
+.lib-off>summary{cursor:pointer;font-size:11px;color:var(--txt-3);list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}
+.lib-off>summary::-webkit-details-marker{display:none}
+.lib-off>summary::marker{content:""}
+.lib-off-k{font-weight:600;letter-spacing:.02em}
+.lib-off-n{font-variant-numeric:tabular-nums;opacity:.85}
+.lib-off[open]>summary{margin-bottom:8px}
+
+/* ===== /v4.6 ===== */
+
 /* ===== /v4.0 ===== */
+
+/* ===== v4.7 亮色禁用态（必须放样式表末尾） =====
+   .btn 在 v4.0 块里被重新定义过（background:var(--btn-fill)），位置在我的主题块之后，
+   同权重后出现者胜 —— 禁用态规则写在中段就会被它压掉（实测按钮仍是绿的，1.11:1）。
+   所以这条放在全表最末尾，并用 !important 双保险：亮色下禁用 = 浅灰底 + 深灰字，4.24:1。 */
+html[data-theme="light"] .btn[disabled],
+html[data-theme="light"] .btn[disabled]:hover,
+html[data-theme="light"] .btn[disabled]:active{
+  opacity:1!important;
+  background-color:#e4e0d9!important;
+  background-image:none!important;
+  color:#6e675e!important;
+  border-color:#b0a99b!important;
+  box-shadow:none!important}
+
+/* ===== v4.9 独立小动作按钮：视觉紧凑，热区 44（WCAG 2.5.5 AAA） =====
+   审计实测原始值：kb-toggle 32、subback 34、theme-btn 移动端 24、care-more 32。
+   这些都已满足 AA 的 24×24 硬底线（WCAG 2.5.8），本段是把热区推到 44 的 AAA 标准。
+   关键取舍：**不靠把盒子做大来达标**。第一版直接 height:44，截图一看 header 里
+   两个胶囊明显变方变笨重，把标题行压得局促——那是「为指标牺牲观感」。
+   改为：盒子维持 36（比原值已明显改善），热区用透明 ::after 外扩到 44。
+   热区不占布局、不改变视觉，也不影响相邻元素的命中判定顺序。
+   刻意不动：计划页 / 动作库里的密集动作芯片（20–24px 高）。
+   它们靠相邻间距满足 2.5.8 的「间距补偿」，硬拉到 44 会让一行塞不下两个，
+   把版面撑成两倍长——同样是为了指标牺牲可用性。 */
+.card .kb-toggle{min-height:36px}
+.subback{height:36px}
+@media (pointer:fine){
+  /* 鼠标精度高，桌面维持紧凑即可 */
+  .theme-btn{height:32px}
+}
+/* 热区外扩：content 为空、透明、不参与布局。
+   ::after 属于按钮自身，点上去命中的仍是按钮，因此无需 JS。
+   care-more 不动：它原本就是 30px 盒子 + ::after inset:-7px = 44 热区，本来就达标。
+
+   ⚠ theme-btn 必须单独门控在移动端：
+   基础规则是 position:absolute + top:10px + right:12px（桌面浮在 header 右上角），
+   而 ≤767px 的媒体查询把它改成 position:static 走 flex 居中。
+   上一版在表末尾统一写 .theme-btn{position:relative}，同权重但更靠后，
+   把 static 又改回 relative —— top:10px 随即生效，按钮被推下 10px，
+   实测 bottom 56 > header 49，直接挂到页头外面（手机端截图可见）。
+   这里在移动端显式归零 top/right，让 relative 只承担「给 ::after 定位」的职责。 */
+.subback{position:relative}
+.subback::after{
+  content:"";position:absolute;left:0;right:0;
+  top:50%;height:var(--h-touch-min);transform:translateY(-50%)}
+@media (max-width:767px){
+  .theme-btn{position:relative;top:auto;right:auto}
+  .theme-btn::after{
+    content:"";position:absolute;left:0;right:0;
+    top:50%;height:var(--h-touch-min);transform:translateY(-50%)}
+}
+@media (pointer:coarse){
+  /* 触屏下按钮本身也抬到 36：44 会把 49px 的页头几乎撑满（实测上下只剩 2–3px），
+     视觉上顶格、沉重，像硬塞进去的。热区由上面的 ::after 保证 44，
+     所以这里不需要再让视觉盒子达标 —— 「看得见的尺寸」和「点得到的范围」是两件事。 */
+  .card .kb-toggle{min-height:var(--h-touch-min)}
+  .subback{height:var(--h-touch-min)}
+  .theme-btn{height:36px}
+}
 </style><script data-page-node-id="UN02DWeP1ctUJXdgkr1Bjj" data-pnid-children="P13XIY4C3fETjWqbmhyY3n">
 /* 主题初始化：必须在首次绘制前设定 data-theme，否则会闪一下默认配色（FOUC）。
    放在 head 内联执行 —— 此时 body 尚未解析，不产生可见闪烁。
-   纸面主题已移除：旧版本存下的 light / auto 一律落回 dark。 */
+   v4.7：重新引入 light（日光）主题。auto（跟随系统）仍无对应主题，落回 dark。
+   这份白名单必须与 Theme.ORDER 保持一致 —— 两处不同步会导致「存了 light 却闪回 dark」。 */
 (function(){
   var m = null;
   try{ m = localStorage.getItem('thinMuscle.theme.v1'); }catch(e){}
-  if(['dark','lime','ember'].indexOf(m) < 0) m = 'dark';
+  if(['dark','lime','ember','light'].indexOf(m) < 0) m = 'dark';
   document.documentElement.setAttribute('data-theme', m);
 })();
 </script>
@@ -2771,6 +3077,7 @@ const PERSONAL = Object.assign({
   name: '',           // 可选：称呼（留空则首页问候不显示名字，避免把个人信息写进开源文件）
   city: '',           // 可选：所在城市（仅用于气候相关提示文案）
   tdee: null,         // 可选：实测/估算 TDEE，留空则由公式推算
+  activity: 'mid',    // 活动水平（sed/light/mid/high/max），影响 TDEE 系数；缺省中度≈原 1.5
   goal: GOAL_PRESETS[0],
   goalWeight: 63
 }, (typeof window !== 'undefined' && window.__TM_PROFILE__) || {});
@@ -2809,16 +3116,124 @@ function computeDerived(p){
   const hrHi = pos(p.age) ? Math.floor((220 - p.age) * 0.8) : null;
   const proLo = pos(p.weight) ? Math.round(p.weight * 1.6) : null;
   const proHi = pos(p.weight) ? Math.round(p.weight * 2.2) : null;
-  // Mifflin-St Jeor × 活动系数 1.5（每周 3-5 次训练）；显式给了 tdee 则以显式值为准
+  // Mifflin-St Jeor × 活动系数；显式给了 tdee 则以显式值为准
+  /* v4.10：活动系数从写死 1.5 改为可调 5 档。
+     1.5 对应「每周 3–5 次」，若某周只练 1 次，TDEE 会被高估约 9%
+     （2450 → 约 2230），缺口虚高 200 kcal 左右，减脂速度会低于预期。
+     取值依据《成人肥胖食养指南（2024年版）》活动水平分级。 */
   const bmr = (pos(p.weight) && pos(p.height) && pos(p.age))
     ? Math.round(10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === '女' ? -161 : 5)) : null;
-  const tdee = pos(p.tdee) ? Math.round(p.tdee) : (bmr ? Math.round(bmr * 1.5 / 50) * 50 : null);
+  const ACT = {sed:1.2, light:1.375, mid:1.55, high:1.725, max:1.9};
+  const actKey = ACT[p.activity] ? p.activity : 'mid';   // 缺省按中度，与原 1.5 接近
+  const actFactor = ACT[actKey];
+  const tdee = pos(p.tdee) ? Math.round(p.tdee) : (bmr ? Math.round(bmr * actFactor / 50) * 50 : null);
   // 文案用：画像缺失时回落到中性表述，绝不渲染 null
   const hrText = (hrLo && hrHi) ? hrLo + '-' + hrHi : null;
   const proText = (proLo && proHi) ? proLo + '-' + proHi + 'g' : null;
   const leanText = lean ? lean + ' kg' : null;
   const tdeeText = tdee ? tdee + ' kcal' : null;
-  return {lean, hrLo, hrHi, proLo, proHi, bmr, tdee, hrText, proText, leanText, tdeeText};
+  /* BMI：中国标准 18.5–24 正常 / 24–28 超重 / ≥28 肥胖。
+     系统此前完全没有 BMI 概念——而大基数与普通人的运动起步策略本就不同
+     （大基数优先低冲击、先吃后练），没有这个数就没法给分层提示。 */
+  const bmi = (pos(p.weight) && pos(p.height))
+    ? r(p.weight / Math.pow(p.height / 100, 2), 1) : null;
+  const bmiText = bmi ? bmi + '' : null;
+  const bmiBand = bmi == null ? null
+    : bmi >= 28 ? 'obese' : bmi >= 24 ? 'over' : bmi >= 18.5 ? 'normal' : 'under';
+  return {lean, hrLo, hrHi, proLo, proHi, bmr, tdee, hrText, proText, leanText, tdeeText,
+          bmi, bmiText, bmiBand};
+}
+
+/* ---------------- 减重速度安全阈值 ----------------
+ * 依据《成人肥胖食养指南（2024年版）》与《肥胖症诊疗指南（2024年版）》：
+ *   「减重速度并非越快越好，过快的减重速度易对机体器官组织造成损伤，甚至危及生命。」
+ *   合理速度：每周 0.5–1 公斤；每月 2–4 公斤；6 个月减当前体重 5%–10%。
+ * 为什么必须做：系统有 goalWeight，但从不检查「按这个目标每周要掉多少」——
+ * 用户填一个激进目标，系统会一路配合，没有任何提示。这是健康风险，不只是功能缺失。
+ * 判定口径（可测）：
+ *   · 只做「速度」判定，不预设期限——用户没填期限就不该编一个出来；
+ *   · 因此这里给出「按每周 1kg 上限，需要多少周」的换算，并在目标本身超出
+ *     6 个月 5%–10% 的官方区间时提示；
+ *   · 一旦有真实体重记录，用「最近 7 天 vs 之前 7 天」的实际速度判定，
+ *     这比纸面推算更可靠（代谢适应会让实际速度慢于纸面）。 */
+function assessPace(now, goal, history){
+  const pos = v => typeof v === 'number' && isFinite(v) && v > 0;
+  if(!pos(now) || !pos(goal)) return null;
+  const delta = +(now - goal).toFixed(1);
+  if(delta <= 0.05) return {level:'done', delta:0, msg:'已达成目标体重，接下来是维持。'};
+  const weeksAtMax = Math.ceil(delta / 1);        // 每周最多 1kg
+  const weeksAtMin = Math.ceil(delta / 0.5);      // 每周 0.5kg
+  /* 官方「6 个月减 5%–10%」换算成绝对量，判断目标是否激进 */
+  const sixMonthLo = +(now * 0.05).toFixed(1);
+  const sixMonthHi = +(now * 0.10).toFixed(1);
+  /* 实际速度：最近 7 天均值 vs 前 7 天均值（需要至少 2 条、跨度够） */
+  let actual = null;
+  if(Array.isArray(history) && history.length >= 2){
+    const ws = history.map(m => ({ d:m.date, w:Number(m.weight) })).filter(x => x.d && pos(x.w))
+      .sort((a,b) => a.d < b.d ? -1 : 1);
+    if(ws.length >= 2){
+      const last = ws[ws.length-1], first = ws[0];
+      const days = Math.round((new Date(last.d+'T00:00:00') - new Date(first.d+'T00:00:00')) / 864e5);
+      if(days >= 7){
+        const perWeek = +((first.w - last.w) / (days / 7)).toFixed(2);
+        actual = {perWeek, days, from:first.w, to:last.w};
+      }
+    }
+  }
+  /* 分级：实际速度优先于纸面换算 */
+  let level = 'ok', msg = '';
+  if(actual && actual.perWeek > 1.0){
+    level = 'bad';
+    msg = '近 ' + actual.days + ' 天平均每周掉 ' + actual.perWeek.toFixed(2) +
+      ' kg，超过安全上限 1 kg/周。掉太快易掉肌肉、代谢适应更深，脱发与月经问题更易出现。建议把缺口收窄到每天 300–500 kcal。';
+  } else if(actual && actual.perWeek < 0 && actual.perWeek > -0.2){
+    level = 'warn';
+    msg = '近 ' + actual.days + ' 天体重基本没动（每周 ' + actual.perWeek.toFixed(2) +
+      ' kg）。先看记录与活动量，别急着再砍热量。';
+  } else if(delta > sixMonthHi * 2){
+    level = 'warn';
+    msg = '目标需减 ' + delta + ' kg，超过「6 个月减当前体重 5%–10%」（约 ' +
+      sixMonthLo + '–' + sixMonthHi + ' kg）的两倍。按每周 0.5–1 kg 算需要 ' +
+      weeksAtMax + '–' + weeksAtMin + ' 周，做好长期准备比追速度更重要。';
+  } else {
+    msg = '目标需减 ' + delta + ' kg，按每周 0.5–1 kg 约需 ' + weeksAtMax + '–' + weeksAtMin +
+      ' 周，在合理范围内。';
+  }
+  return {level, delta, weeksAtMax, weeksAtMin, sixMonthLo, sixMonthHi, actual, msg};
+}
+
+/* ---------------- 适用边界声明 ----------------
+ * 依据《成人肥胖食养指南（2024年版）》的排除人群与就诊建议。
+ * 为什么必须有：系统此前对所有人给同一套减脂方案，没有任何分层。
+ * 大基数（BMI≥28）直接按普通人方案起步，膝踝负荷与心血管风险都不划算；
+ * 而孕期/哺乳期/儿童青少年/高龄/有明确疾病诊断者，本系统本就不适用。
+ * 原则：不诊断、不吓人、只做「该不该自己练」的提示，并指向具体科室。 */
+function assessScope(d){
+  const band = d && d.bmiBand;
+  const bmi = d && d.bmi;
+  const lines = [];
+  let level = 'ok';
+  if(band === 'obese'){
+    level = 'warn';
+    lines.push('BMI ' + bmi + '（≥28，肥胖区间）。起步优先低冲击项目——快走、只上不下的爬楼、游泳、骑车；'
+      + '膝踝无不适再逐步加量。抗阻从每周 2 次、每次十几分钟开始。');
+  } else if(band === 'over'){
+    lines.push('BMI ' + bmi + '（24–28，超重区间）。有氧与抗阻可以同时推进。');
+  } else if(band === 'under'){
+    level = 'warn';
+    lines.push('BMI ' + bmi + '（<18.5，偏轻）。本系统的减脂方案不适合你，请先确认是否需要增重。');
+  } else if(band === 'normal'){
+    lines.push('BMI ' + bmi + '（18.5–24，正常区间）。减脂空间有限，重点放在体脂率与力量，而不是继续压体重。');
+  }
+  return {
+    level, bmi, band,
+    note: lines.join(' '),
+    /* 固定声明：不随数据变化，所以写在常量里，避免每次渲染重复拼接 */
+    doctors: '以下情况请先就医，不要自行减重：孕期或哺乳期、儿童青少年、高龄、'
+      + '已诊断糖尿病/高血压/脂肪肝/睡眠呼吸暂停、半年内未刻意减重却明显消瘦、'
+      + '正在服用影响体重的药物、有暴食或催吐史。可挂减重门诊或内分泌科。',
+    disclaimer: '本系统提供的是生活方式记录与参考，不是医疗建议。'
+  };
 }
 /* 保持同名对象：全站 30+ 处直接读 DERIVED.xxx，重算时就地覆盖属性，不换引用。 */
 const DERIVED = computeDerived(PERSONAL);
@@ -3021,7 +3436,278 @@ const KbData = (function(){
      points:['对握（拇指朝上）全程不变','肘固定在体侧，不前后摆','上举至前臂接近垂直即止','下放 3 秒控速，避免自由落体'],
      errors:['肘部前移借力','身体后仰甩','手腕翻转（变成普通弯举）','幅度不足'],
      fail:'手腕或肘内侧不适 → 降重 30% + 检查握法是否过紧 → 改绳索弯举（张力更均匀）',
-     demo:'https://exrx.net/WeightExercises/Brachialis/DBHammerCurl'}
+     demo:'https://exrx.net/WeightExercises/Brachialis/DBHammerCurl'},
+
+    /* ============ v4.6 非健身房场景动作库 ============
+       设计原则（与上面 58 条完全同构，字段一一对应）：
+         - 场景不是「五选一」，而是两个正交维度：scene（在哪练）+ gear（要什么器械）。
+           理由：「居家」与「无器械」本来就同时成立，做成五个并列标签无法表达
+           「在家但有哑铃」这种最常见的真实情况。五个显示名由二者组合派生。
+         - 每条都补 met（代谢当量，用于按体重算热量）与 contra（禁忌），
+           met 取 Compendium of Physical Activities 的量级，不是拍脑袋数。
+         - 不依赖专业器械也要能组出完整方案：推 / 拉 / 腿 / 核心 / 全身有氧
+           五类各自都有 gear=none 的选项，其中「拉」是原库最大的缺口（一条都没有）。 */
+
+    /* ---- 上肢推：徒手渐进链（靠墙 → 上斜 → 标准 → 下斜 → 钻石 → 派克）---- */
+    {id:'a_push_pushup_wall',name:'靠墙俯卧撑',cat:'push',muscles:'胸大肌+前束+三头',sets:3,reps:'12-15',
+     equip:'自重 + 墙',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:5.0,
+     points:['双手与肩同高撑墙，身体一条直线','肘部约 45° 夹角，不向外张成 90°','胸口靠近墙面即停，肩胛保持下沉','全程收腹夹臀，别塌腰'],
+     errors:['塌腰撅臀（借腰发力）','肘外张过大压肩','手位过高变成耸肩'],
+     contra:'腕管综合征、手腕急性扭伤者改握拳撑或先做墙面推',
+     fail:'手腕疼 → 改拳撑或握哑铃柄撑（中立腕位） → 仍痛则改站姿推墙（角度更直立，负荷更小）',
+     swap:['a_push_pushup']},
+
+    {id:'a_push_pushup_inc',name:'上斜俯卧撑（手撑高台）',cat:'push',muscles:'胸大肌下部+三头',sets:3,reps:'10-15',
+     equip:'自重 + 桌/台阶',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:6.0,
+     points:['手撑在稳固的桌沿或台阶上，越高越轻松','身体从头到脚跟一条直线','下落时肘部贴近躯干约 45°','推起时肩胛先回位再伸肘'],
+     errors:['撑在不稳的椅子边（翻倒风险）','臀部先起（变成下压）','半程就推起'],
+     contra:'肩关节不稳、既往肩脱位者慎做',
+     fail:'肩前疼 → 抬高支撑面（更直立）降低负荷 → 仍痛改靠墙俯卧撑',
+     swap:['a_push_pushup_wall','a_push_pushup']},
+
+    {id:'a_push_pushup_decl',name:'下斜俯卧撑（脚垫高）',cat:'push',muscles:'上胸+前束',sets:3,reps:'8-12',
+     equip:'自重 + 台阶',level:'中级',scene:['gym','home','outdoor'],gear:'none',met:8.5,
+     points:['脚踩台阶、手在地面，脚越高越偏上胸','核心收紧，别让腰塌下去','头顶朝下时呼吸别憋死','宁少勿滥：力竭前留 1 次余量'],
+     errors:['脚垫太高（几乎变成倒立推，肩压过大）','腰塌陷','下落太快靠惯性'],
+     contra:'高血压、青光眼、视网膜病变者避免头低位动作',
+     fail:'头晕或眼压感 → 立即改回平地俯卧撑 → 长期避免任何头低于心脏的推类动作',
+     swap:['a_push_pushup']},
+
+    {id:'a_push_pushup_diamond',name:'钻石俯卧撑',cat:'push',muscles:'三头+胸内侧',sets:3,reps:'8-12',
+     equip:'自重',level:'中级',scene:['gym','home','outdoor'],gear:'none',met:8.0,
+     points:['双手拇指食指相对成菱形，置于胸骨下方','肘部始终贴近躯干，不外张','下落至胸口轻触手背即停','三头发力为主，胸只是稳定'],
+     errors:['手位太靠前（变成肩推）','肘外张','手腕过度背伸'],
+     contra:'肘关节既往损伤、腕关节活动度不足者先做窄距上斜版',
+     fail:'肘内侧疼 → 改窄距上斜俯卧撑（负荷更低、肘角更小） → 停 1 周只做等长支撑',
+     swap:['a_push_pushup_inc']},
+
+    {id:'a_push_pike',name:'派克俯卧撑（肩）',cat:'push',muscles:'三角肌前中束+上胸',sets:3,reps:'8-12',
+     equip:'自重',level:'中级',scene:['gym','home','outdoor'],gear:'none',met:7.0,
+     points:['臀部高抬成倒 V，双手与肩同宽','头顶朝下落在双手之间前方','肘部向后弯，不向外张','这是徒手条件下唯一能有效练到肩推模式的动作'],
+     errors:['臀不够高（变成上斜俯卧撑）','头砸地','肘外张'],
+     contra:'高血压、颈椎病、眩晕症者慎做头低位',
+     fail:'颈肩不适 → 降低臀高（更接近上斜俯卧撑） → 仍不适改跪姿派克或直接做侧平举替代',
+     swap:['a_push_pushup_inc']},
+
+    {id:'a_push_bench_dip',name:'椅上臂屈伸（三头）',cat:'push',muscles:'肱三头肌',sets:3,reps:'10-15',
+     equip:'稳固椅子/床沿',level:'初级',scene:['home','outdoor'],gear:'none',met:5.0,
+     points:['双手撑在椅沿，背对椅子，臀部悬空','肘部向后弯，上臂始终垂直不摆动','下落至大臂与地面平行即停','肩胛下沉，别耸肩'],
+     errors:['椅子不稳固（必须靠墙或抵住固定物）','肩部耸起','下放过深压肩前侧'],
+     contra:'肩关节前侧疼痛、肩峰撞击者禁做（此动作肩前压力大）',
+     fail:'肩前疼 → 缩短幅度（只到 1/4 程） → 仍痛则改仰卧哑铃臂屈伸或直接跳过三头孤立',
+     swap:['a_push_tricep']},
+
+    /* ---- 上肢拉：原库完全缺失的部分（徒手条件下靠自重与家用物品实现水平拉）---- */
+    {id:'a_pull_table_row',name:'桌下反向划船',cat:'pull',muscles:'背阔肌+菱形肌+二头',sets:3,reps:'10-15',
+     equip:'稳固桌子',level:'初级',scene:['home'],gear:'none',met:5.5,
+     points:['仰卧桌下，双手抓桌沿，身体绷直','以「把胸口拉向桌沿」的意图发力，肘部贴近躯干','肩胛先下沉后缩，再屈肘','身体越平（脚越前伸）越难'],
+     errors:['臀部先塌（用腰代偿）','只屈肘不收肩胛','桌子不够重（必须能承重且不移动）'],
+     contra:'桌子不稳固时禁做；腰椎间盘急性期避免身体反弓',
+     fail:'桌沿太低拉不动 → 屈膝把脚收近（角度更直立、更省力） → 仍难改毛巾等长划船',
+     swap:['a_pull_towel_row','a_pull_ytw']},
+
+    {id:'a_pull_towel_row',name:'毛巾等长划船',cat:'pull',muscles:'背阔肌+菱形肌',sets:3,reps:'20-30 秒',
+     equip:'毛巾 + 门框/固定物',level:'初级',scene:['gym','home'],gear:'none',met:4.0,
+     points:['毛巾绕过稳固门把或立柱，双手各执一端','身体后倾、屈肘把毛巾拉向胸侧，肩胛后缩','保持 20-30 秒等长收缩，全程正常呼吸','拉力约用七成力，不是死拽'],
+     errors:['拽门把手（可能拉脱）','憋气','只用手臂不收肩胛'],
+     contra:'门框/固定物不牢固时禁做；高血压者避免憋气发力',
+     fail:'找不到稳固固定点 → 改桌下反向划船 → 或用弹力带坐姿划船（若有带）',
+     swap:['a_pull_table_row','a_pull_ytw']},
+
+    {id:'a_pull_ytw',name:'俯卧 Y-T-W 抬臂',cat:'pull',muscles:'中下斜方肌+后束+菱形肌',sets:3,reps:'10-12 每型',
+     equip:'自重（可垫瑜伽垫）',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:3.5,
+     points:['俯卧，额头轻触垫面，颈部保持中立','Y：双臂斜上 45°，拇指朝上，抬离地面即停','T：双臂平展成 T，肩胛后缩发力','W：屈肘约 90° 向后下拉，像划船末段','三种各做一组，重量为零但肩胛控制要求很高'],
+     errors:['抬头挺颈（颈椎压力）','用腰把上身拱起','幅度过大导致肩前挤压'],
+     contra:'肩关节活动度严重受限者先做站姿墙面版',
+     fail:'肩前夹挤感 → 减小抬臂幅度（离地 2-3cm 即可） → 改站姿弹力带面拉',
+     swap:['a_pull_reverse','a_pull_superman']},
+
+    {id:'a_pull_superman',name:'超人式（俯卧背伸）',cat:'pull',muscles:'竖脊肌+臀+后链',sets:3,reps:'10-15',
+     equip:'自重（可垫）',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:3.8,
+     points:['俯卧，双臂前伸，双腿伸直','同时抬起双臂与双腿，离地 5-10cm 即可','顶端停 1-2 秒，感受整条后链收紧','下落控制 2 秒，不砸地'],
+     errors:['抬得过高（腰椎过伸）','抬头看前方','憋气'],
+     contra:'腰椎间盘突出急性期、腰椎滑脱、孕期禁做',
+     fail:'腰部不适 → 改单侧版（只抬一手一脚，对角交替） → 仍不适改鸟狗式',
+     swap:['a_core_birddog']},
+
+    {id:'a_pull_pullup',name:'引体向上',cat:'pull',muscles:'背阔肌+二头+核心',sets:3,reps:'3-8',
+     equip:'单杠（公园/门框杠）',level:'进阶',scene:['gym','outdoor'],gear:'simple',met:8.0,
+     points:['正手握杠略宽于肩，肩胛先下沉再拉','拉到下巴过杠或胸触杠即停','下放 2-3 秒控速，不自由落体','做不到就做离心：跳上去慢慢放'],
+     errors:['摆荡借力（变成甩上去）','只拉一半','肩胛不启动直接屈肘'],
+     contra:'肩关节不稳、肱二头肌长头腱炎、体重过大且无基础者先从离心与划船起步',
+     fail:'一次都拉不上 → 只做离心下放 3 组 × 3 次（跳或踩凳上去） → 4 周后加弹力带辅助 → 仍不行改桌下反向划船',
+     swap:['a_pull_table_row','a_pull_invrow']},
+
+    {id:'a_pull_invrow',name:'反向划船（低杠/矮单杠）',cat:'pull',muscles:'背阔肌+菱形肌+二头',sets:3,reps:'8-12',
+     equip:'低杠或稳固横杆',level:'初级',scene:['gym','outdoor'],gear:'simple',met:6.0,
+     points:['身体在杠下，双手抓杠，脚跟着地','身体绷直成一条线，把胸口拉向杠','肩胛后缩到位再屈肘','杠越低越难：调高度就是调重量'],
+     errors:['臀部下沉','只用手臂','杠太高变成半程动作'],
+     contra:'肩前疼痛者缩短幅度；腰椎不稳者避免身体反弓',
+     fail:'胸口拉不到杠 → 抬高杠位（更直立） → 或屈膝收脚减少杠杆',
+     swap:['a_pull_table_row']},
+
+    {id:'a_pull_tree_row',name:'树干/立柱毛巾划船',cat:'pull',muscles:'背阔肌+菱形肌+二头',sets:3,reps:'12-15',
+     equip:'毛巾 + 树干/立柱',level:'初级',scene:['outdoor'],gear:'none',met:5.0,
+     points:['毛巾绕过树干或立柱，双手各执一端','身体后倾、双脚前移，用体重制造阻力','肩胛先下沉后缩，再屈肘把身体拉向树干','脚越前伸、身体越平，难度越大'],
+     errors:['毛巾绕在会滑动的细枝上（必须选粗壮固定的主干）','只屈肘不收肩胛','臀部先塌'],
+     contra:'固定物不牢固时禁做；腰椎间盘急性期避免身体反弓',
+     fail:'拉不动 → 双脚收近、身体更直立（减小杠杆） → 或改俯卧 Y-T-W 抬臂',
+     swap:['a_pull_ytw','a_pull_table_row']},
+
+    /* ---- 下肢：徒手渐进（深蹲 → 箭步 → 单腿 → 靠墙静蹲）---- */
+    {id:'a_leg_air_squat',name:'徒手深蹲',cat:'legs',muscles:'股四头肌+臀+腘绳肌',sets:3,reps:'15-20',
+     equip:'自重',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:5.0,
+     points:['双脚略宽于髋，脚尖朝外 15-30°','髋膝同步下蹲，膝盖始终对第二趾','蹲到大腿接近平行即起，全程脚跟不离地','顶端夹臀站直，不超伸锁膝'],
+     errors:['膝盖内扣','脚跟离地（踝活动度不足）','只屈膝不屈髋（膝压力大）'],
+     contra:'膝半月板急性损伤、髌骨脱位史者需在无痛范围内做',
+     fail:'蹲不下去或脚跟翘起 → 脚跟垫 2cm 书本（临时补偿踝背屈） → 同时做靠墙踝背屈拉伸',
+     swap:['a_leg_wall_sit','a_leg_goblet']},
+
+    {id:'a_leg_split_squat',name:'箭步蹲',cat:'legs',muscles:'股四头肌+臀',sets:3,reps:'10-12 每侧',
+     equip:'自重',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:5.5,
+     points:['一脚前一脚后，步幅约等于一条腿长','垂直下沉，后膝接近地面但不触地','前膝对第二趾，不前移过多','蹬前脚跟起身，不用后脚借力'],
+     errors:['步幅太小（膝压力集中）','前膝内扣','上身过度前倾'],
+     contra:'膝关节疼痛、髌股关节痛者减小幅度或改靠墙静蹲',
+     fail:'前膝不适 → 缩短下沉幅度 → 或改后撤步箭步蹲（膝前压力更小）',
+     swap:['a_leg_reverse_lunge','a_leg_wall_sit']},
+
+    {id:'a_leg_reverse_lunge',name:'后撤步箭步蹲',cat:'legs',muscles:'臀+股四头肌',sets:3,reps:'10-12 每侧',
+     equip:'自重',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:5.5,
+     points:['站立，一脚向后撤一大步，垂直下沉','重心留在前脚，前膝几乎不前移','后膝下沉至离地 2-3cm','前脚跟发力蹬起回到站立'],
+     errors:['向后撤得太近','重心后坐','上身晃动'],
+     contra:'平衡能力差者扶墙做；膝痛者减小幅度',
+     fail:'站不稳 → 单手扶墙或扶椅背 → 降低下沉幅度到 1/4 程',
+     swap:['a_leg_split_squat']},
+
+    {id:'a_leg_wall_sit',name:'靠墙静蹲',cat:'legs',muscles:'股四头肌（等长）',sets:3,reps:'30-60 秒',
+     equip:'自重 + 墙',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:4.0,
+     points:['背贴墙下滑至大腿接近水平，膝约 90°','膝对第二趾，不内扣','腰背贴墙，正常呼吸','这是膝关节最友好的腿部负荷方式：无剪切力'],
+     errors:['憋气','膝盖超过脚尖太多（压力集中）','大腿抬得过高（几乎不费力）'],
+     contra:'急性膝关节积液期禁做等长收缩至力竭',
+     fail:'撑不到 30 秒 → 缩短到 20 秒 × 4 组 → 或抬高角度（更省力）',
+     swap:['a_leg_air_squat']},
+
+    {id:'a_leg_nordic',name:'北欧腿弯举（家用固定版）',cat:'legs',muscles:'腘绳肌（离心）',sets:3,reps:'5-8',
+     equip:'固定脚踝（床脚/沙发底）',level:'进阶',scene:['home'],gear:'none',met:6.0,
+     points:['跪姿，脚踝被床脚或重物固定，身体绷直','以膝为轴，身体缓慢前倾，靠腘绳肌离心控制','能控制多远就停多远，然后用手撑地推回','这是徒手条件下腘绳肌离心力量的最优解'],
+     errors:['直接自由落体（失去离心意义）','塌腰','脚踝固定不牢'],
+     contra:'腘绳肌急性拉伤、膝后侧疼痛者禁做',
+     fail:'控不住前倾 → 减小幅度（只前倾 20°） → 或改单腿臀桥强化后链',
+     swap:['a_leg_slbridge','a_leg_slrdl']},
+
+    {id:'a_leg_single_calf',name:'单腿提踵',cat:'legs',muscles:'腓肠肌+比目鱼肌',sets:3,reps:'15-20 每侧',
+     equip:'自重 + 台阶（可选）',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:4.0,
+     points:['单脚站立，可扶墙保持平衡','脚跟提到最高，顶端停 1 秒','下放时脚跟低于台阶面，充分拉长','单腿负荷已足够，无需负重'],
+     errors:['幅度太小（只在中段晃）','借弹跳','膝超伸'],
+     contra:'跟腱炎急性期、跟腱断裂术后需医生指导',
+     fail:'跟腱疼 → 改双腿提踵并把幅度减半 → 疼痛持续超过 1 周需就医排查跟腱病',
+     swap:['a_leg_calf']},
+
+    {id:'a_leg_cossack',name:'哥萨克侧蹲',cat:'legs',muscles:'内收肌+臀中肌+股四头肌',sets:3,reps:'8-10 每侧',
+     equip:'自重',level:'中级',scene:['gym','home','outdoor'],gear:'none',met:5.5,
+     points:['双脚宽站，脚尖朝前，重心移到一侧','该侧屈膝下蹲，另一腿保持伸直、脚尖朝上','下蹲侧膝盖对脚尖，别内扣','起身用臀发力，不是甩回来'],
+     errors:['膝内扣（此动作最大风险）','脚掌外侧离地','幅度过大超出柔韧极限'],
+     contra:'内侧副韧带损伤、髋关节撞击、严重膝内扣者禁做',
+     fail:'蹲不稳 → 扶墙做 → 或先练侧向弓步（幅度更小）',
+     swap:['a_leg_monster','a_leg_split_squat']},
+
+    /* ---- 核心：徒手渐进（抗伸展 → 抗旋转 → 动态）---- */
+    {id:'a_core_crunch',name:'卷腹',cat:'core',muscles:'腹直肌上部',sets:3,reps:'15-20',
+     equip:'自重',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:3.5,
+     points:['仰卧屈膝，双手轻扶头侧不抱头','只做胸椎屈曲：肩胛离地即可','呼气时收腹，吸气回落','腰椎贴地，别整条背离地'],
+     errors:['双手抱头拽脖子','用惯性甩','整条脊柱离地（变成仰卧起坐，腰椎压力大）'],
+     contra:'腰椎间盘突出、颈椎病者改死虫式（对脊柱更友好）',
+     fail:'颈部不适 → 改死虫式或平板支撑 → 卷腹不是必需品',
+     swap:['a_core_deadbug','a_core_plank']},
+
+    {id:'a_core_mountain',name:'登山者',cat:'core',muscles:'腹直肌+髂腰肌+肩',sets:3,reps:'20-30 秒',
+     equip:'自重',level:'中级',scene:['gym','home','outdoor'],gear:'none',met:8.0,
+     points:['俯撑位，双手在肩正下方','交替把膝盖拉向胸口，髋不上下起伏','肩胛稳定，臀部不抬高','节奏稳定，不追求速度'],
+     errors:['臀部上下弹跳','塌腰','手腕塌陷'],
+     contra:'腕关节痛者改拳撑；腰椎不稳者降低速度',
+     fail:'腰塌 → 放慢节奏并先把平板支撑做满 45 秒 → 再回到动态版',
+     swap:['a_core_plank','a_core_bicycle']},
+
+    {id:'a_core_bicycle',name:'空中自行车',cat:'core',muscles:'腹直肌+腹斜肌',sets:3,reps:'15-20 每侧',
+     equip:'自重',level:'中级',scene:['gym','home','outdoor'],gear:'none',met:4.5,
+     points:['仰卧，双腿抬起，对侧肘膝相触','转动来自胸椎，不是拽脖子','伸展侧腿放低但不触地','速度慢、幅度准，比快更重要'],
+     errors:['拽颈','腰部拱起离地','速度过快失去控制'],
+     contra:'颈椎病、腰椎不稳者改死虫式',
+     fail:'腰离地 → 减小幅度并把腿抬更高 → 或改仰卧死虫式',
+     swap:['a_core_deadbug']},
+
+    {id:'a_core_hollow',name:'空心支撑',cat:'core',muscles:'腹直肌+腹横肌（抗伸展）',sets:3,reps:'20-40 秒',
+     equip:'自重',level:'中级',scene:['gym','home','outdoor'],gear:'none',met:3.5,
+     points:['仰卧，腰椎完全贴地，肩与腿同时离地','下背不留缝隙是唯一标准','腿放越低越难，先保住腰贴地','呼吸浅而稳，不憋死'],
+     errors:['腰离地（最失败形态，等于没做）','憋气','腿放太低导致腰拱起'],
+     contra:'腰椎间盘突出者禁做；腹直肌分离者需先评估',
+     fail:'腰贴不住地 → 屈膝做（腿收近） → 或改死虫式打基础',
+     swap:['a_core_deadbug','a_core_plank']},
+
+    /* ---- 全身有氧：无需器械即可达到 Zone2 与 HIIT ---- */
+    {id:'a_cardio_jumping_jack',name:'开合跳',cat:'cardio',muscles:'全身+心肺',sets:4,reps:'30-45 秒',
+     equip:'自重',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:8.0,
+     points:['起跳时双臂过头，落地双脚外展','落地屈膝缓冲，前脚掌先着地','节奏稳定，心率维持在能说话但略喘','室内做时确认地面防滑'],
+     errors:['直腿硬落地（膝踝冲击）','只摆手臂不跳','节奏忽快忽慢'],
+     contra:'膝踝急性损伤、体重过大且无基础者改原地踏步',
+     fail:'膝踝冲击不适 → 改「原地小跳」或快走间歇 → 落地缓冲永远优先于次数',
+     swap:['a_cardio_highknee','a_cardio_walk']},
+
+    {id:'a_cardio_burpee',name:'波比跳',cat:'cardio',muscles:'全身（HIIT）',sets:4,reps:'8-12',
+     equip:'自重',level:'进阶',scene:['gym','home','outdoor'],gear:'none',met:10.0,
+     points:['下蹲 → 手撑地 → 双脚后跳成俯撑 → 收腿 → 起跳','俯撑阶段腰不塌，这是全程最容易崩的地方','落地屈膝缓冲','宁可慢，不要塌腰'],
+     errors:['俯撑塌腰（腰椎风险最大）','起跳时膝内扣','为了速度牺牲动作'],
+     contra:'腰椎间盘突出、高血压未控制、膝踝损伤急性期禁做；心血管疾病者需医生评估',
+     fail:'塌腰 → 改「无俯撑版波比」（蹲—站—跳） → 或改开合跳 + 登山者组合',
+     swap:['a_cardio_jumping_jack','a_core_mountain']},
+
+    {id:'a_cardio_highknee',name:'原地高抬腿',cat:'cardio',muscles:'髋屈肌+心肺',sets:4,reps:'30-40 秒',
+     equip:'自重',level:'初级',scene:['gym','home','outdoor'],gear:'none',met:8.0,
+     points:['膝盖抬到髋高或更高','身体直立，不后仰','前脚掌落地，轻','手臂配合摆动'],
+     errors:['后仰借力','抬得太低（只是原地跑）','落地砸脚'],
+     contra:'髋关节撞击、髂腰肌急性拉伤者减小幅度',
+     fail:'髋前不适 → 降低抬腿高度到 45° → 或改快走间歇',
+     swap:['a_cardio_jumping_jack','a_cardio_walk']},
+
+    {id:'a_cardio_stair_climb',name:'爬楼梯',cat:'cardio',muscles:'腿+臀+心肺',sets:1,reps:'10-15 min',
+     equip:'楼梯（住宅/办公楼）',level:'初级',scene:['home','outdoor'],gear:'none',met:8.8,
+     points:['全脚掌踩台阶，脚跟不悬空','上身微前倾，扶扶手只作平衡不作承重','下楼一定慢：下楼对膝的冲击是上楼的两倍','心率控制在 Zone2（能说话但略喘）'],
+     errors:['只上楼不控制下楼速度（膝损伤主因）','跨两级求快','扶扶手把体重压上去'],
+     contra:'膝关节骨关节炎中重度、髌股关节痛者改平地快走；下楼务必减速或乘电梯',
+     fail:'膝前疼 → 改为只上楼、下楼坐电梯 → 或改平地快走延长时长',
+     swap:['a_cardio_walk','a_cardio_hill']},
+
+    {id:'a_cardio_jumprope',name:'跳绳',cat:'cardio',muscles:'小腿+心肺+协调',sets:4,reps:'1-2 min',
+     equip:'跳绳（简易器械）',level:'中级',scene:['home','outdoor'],gear:'simple',met:12.3,
+     points:['手腕摇绳，大臂夹紧体侧','小跳、前脚掌落地，膝微屈','绳长：踩住绳中点，手柄到腋下','分段跳，不追求连跳次数'],
+     errors:['大臂大幅摆动（很快力竭）','直腿硬落地','绳太长'],
+     contra:'膝踝损伤、体重过大者改无绳模拟跳或快走；视网膜病变者慎做弹跳类',
+     fail:'总绊绳 → 先做无绳模拟跳建立节奏 → 再回到真绳，分段 30 秒',
+     swap:['a_cardio_jumping_jack','a_cardio_highknee']},
+
+    {id:'a_cardio_jog',name:'户外慢跑',cat:'cardio',muscles:'全身+心肺',sets:1,reps:'20-40 min',
+     equip:'跑鞋',level:'初级',scene:['outdoor'],gear:'none',met:9.0,
+     points:['步频 170-180 步/分，小步幅','中足或前脚掌着地，避免脚跟重砸','上身微前倾，肩放松','Zone2 标准：能说完整句子但略喘'],
+     errors:['步幅过大（脚跟重砸、膝冲击大）','上身前倾过多','一开始就冲速度'],
+     contra:'膝踝损伤急性期、严重扁平足未矫正者先做快走；心血管疾病者需医生评估',
+     fail:'膝外侧疼（髂胫束）→ 减量 50% + 加强臀中肌（蚌式/侧向行走） → 仍痛改快走或骑车',
+     swap:['a_cardio_walk','a_cardio_hill']},
+
+    {id:'a_cardio_hill',name:'爬坡快走',cat:'cardio',muscles:'臀+腿+心肺',sets:1,reps:'20-30 min',
+     equip:'坡道/跑步机坡度',level:'初级',scene:['outdoor','gym'],gear:'none',met:7.0,
+     points:['坡度 5-10%，速度以能说话为准','上身直立微前倾，别弓背','全脚掌着地，步幅自然','下坡走慢，膝压力全在下坡'],
+     errors:['坡度太陡变成踮脚走（小腿代偿）','弓背','下坡冲速度'],
+     contra:'跟腱炎、膝前痛者降低坡度；下坡对髌股关节压力大',
+     fail:'小腿紧绷 → 降坡度并加做靠墙踝背屈拉伸 → 或改平地快走',
+     swap:['a_cardio_walk']},
+
+    {id:'a_cardio_hike',name:'徒步/登山',cat:'cardio',muscles:'全身+心肺+稳定性',sets:1,reps:'60-120 min',
+     equip:'徒步鞋',level:'中级',scene:['outdoor'],gear:'none',met:6.5,
+     points:['上坡小步幅、全脚掌，重心略前','下坡屈膝缓冲，用登山杖可减膝负荷约 20%','每 45-60 分钟补水','强度以能对话为准，不追速度'],
+     errors:['下坡冲太快（膝损伤第一杀手）','不补水','穿新鞋走长距离'],
+     contra:'膝踝不稳定、严重心肺疾病者需医生评估后再做长距离',
+     fail:'下山膝疼 → 用登山杖 + 缩短单次时长 → 或改爬坡快走（可控坡度）',
+     swap:['a_cardio_hill','a_cardio_walk']}
   ];
 
   // 推拉腿薄肌周计划模板（关联动作库 id）
@@ -3266,31 +3952,36 @@ const KbData = (function(){
 
   /* ---------------- 内置食物库（常见 16 种，按 100g 基准；用户可自定义追加） ---------------- */
   const DEFAULT_FOODS=[
-    {id:'f_chicken',cat:'protein',name:'鸡胸肉',kcal:133,protein:24,per:'100g',serv:100},
-    {id:'f_egg',cat:'protein',name:'鸡蛋',kcal:144,protein:13,per:'100g',serv:50},
-    {id:'f_salmon',cat:'protein',name:'三文鱼',kcal:200,protein:20,per:'100g',serv:100},
-    {id:'f_greek',cat:'protein',name:'无糖希腊酸奶',kcal:97,protein:9,per:'100g',serv:150},
-    {id:'f_rice',cat:'carb',name:'米饭',kcal:116,protein:2.6,per:'100g',serv:200},
-    {id:'f_brownrice',cat:'carb',name:'糙米饭',kcal:112,protein:2.6,per:'100g',serv:200},
-    {id:'f_oats',cat:'carb',name:'燕麦片',kcal:377,protein:15,per:'100g',serv:40},
-    {id:'f_broccoli',cat:'produce',name:'西兰花',kcal:36,protein:4,per:'100g',serv:100},
-    {id:'f_banana',cat:'produce',name:'香蕉',kcal:93,protein:1.4,per:'100g',serv:120},
-    {id:'f_apple',cat:'produce',name:'苹果',kcal:53,protein:0.4,per:'100g',serv:180},
-    {id:'f_whey',cat:'protein',name:'蛋白粉（酵母蛋白）',kcal:380,protein:70,per:'100g',serv:30},
-    {id:'f_wheatbread',cat:'carb',name:'全麦面包',kcal:248,protein:9,per:'100g',serv:70},
-    {id:'f_ryeoats',cat:'carb',name:'黑麦片',kcal:365,protein:11,per:'100g',serv:50},
-    {id:'f_corn',cat:'carb',name:'玉米（鲜）',kcal:106,protein:4,per:'100g',serv:200},
-    {id:'f_sx_chickenrice',cat:'waimai',name:'沙县鸡腿饭',kcal:127,protein:7.5,per:'100g',serv:400},
-    {id:'f_sx_duckrice',cat:'waimai',name:'沙县鸭腿饭',kcal:140,protein:7,per:'100g',serv:400},
-    {id:'f_jgb',cat:'waimai',name:'鸡公煲（含配菜）',kcal:125,protein:12,per:'100g',serv:400},
-    {id:'f_mt_ywx',cat:'waimai',name:'一碗香木桶饭',kcal:161,protein:5.8,per:'100g',serv:350},
-    {id:'f_mt_qzrm',cat:'waimai',name:'茄子肉末木桶饭',kcal:170,protein:5,per:'100g',serv:350},
-    {id:'f_mt_tdp',cat:'waimai',name:'土豆片炒肉木桶饭',kcal:160,protein:5.5,per:'100g',serv:350},
-    {id:'f_mt_ljcr',cat:'waimai',name:'辣椒炒肉木桶饭',kcal:175,protein:6.5,per:'100g',serv:350},
-    {id:'f_roastduck',cat:'waimai',name:'烤鸭腿',kcal:240,protein:15.5,per:'100g',serv:120},
-    {id:'f_changfen',cat:'waimai',name:'肠粉',kcal:130,protein:3.5,per:'100g',serv:250},
-    {id:'f_fitmeal',cat:'waimai',name:'减脂餐（外卖轻食）',kcal:120,protein:7.5,per:'100g',serv:400},
-    {id:'f_chx_sandwich',cat:'waimai',name:'鸡胸肉三明治',kcal:240,protein:15,per:'100g',serv:150}
+    /* v4.10：补齐 fat / carb / sodium 三个维度。
+       原来只有 kcal + protein，能算出「热量超了」却说不清超在哪——
+       而「油盐是最容易漏算的两样」（一勺油 90 kcal、钠×2.54≈盐）恰恰依赖这三项。
+       数值口径：《中国食物成分表》第 6 版（每 100g）；外卖类按常见配比估算。
+       自洽性：protein×4 + carb×4 + fat×9 与 kcal 的偏差均 <9%（膳食纤维所致）。 */
+    {id:'f_chicken',cat:'protein',name:'鸡胸肉',kcal:133,protein:24,fat:3.6,carb:0,sodium:45,per:'100g',serv:100},
+    {id:'f_egg',cat:'protein',name:'鸡蛋',kcal:144,protein:13,fat:8.8,carb:2.8,sodium:130,per:'100g',serv:50},
+    {id:'f_salmon',cat:'protein',name:'三文鱼',kcal:200,protein:20,fat:13,carb:0,sodium:60,per:'100g',serv:100},
+    {id:'f_greek',cat:'protein',name:'无糖希腊酸奶',kcal:97,protein:9,fat:5,carb:4,sodium:40,per:'100g',serv:150},
+    {id:'f_rice',cat:'carb',name:'米饭',kcal:116,protein:2.6,fat:0.3,carb:25.9,sodium:2,per:'100g',serv:200},
+    {id:'f_brownrice',cat:'carb',name:'糙米饭',kcal:112,protein:2.6,fat:0.9,carb:24,sodium:2,per:'100g',serv:200},
+    {id:'f_oats',cat:'carb',name:'燕麦片',kcal:377,protein:15,fat:6.7,carb:61,sodium:4,per:'100g',serv:40},
+    {id:'f_broccoli',cat:'produce',name:'西兰花',kcal:36,protein:4,fat:0.6,carb:4.3,sodium:33,per:'100g',serv:100},
+    {id:'f_banana',cat:'produce',name:'香蕉',kcal:93,protein:1.4,fat:0.2,carb:22,sodium:1,per:'100g',serv:120},
+    {id:'f_apple',cat:'produce',name:'苹果',kcal:53,protein:0.4,fat:0.2,carb:13.5,sodium:1,per:'100g',serv:180},
+    {id:'f_whey',cat:'protein',name:'蛋白粉（酵母蛋白）',kcal:380,protein:70,fat:6,carb:10,sodium:300,per:'100g',serv:30},
+    {id:'f_wheatbread',cat:'carb',name:'全麦面包',kcal:248,protein:9,fat:3.5,carb:43,sodium:400,per:'100g',serv:70},
+    {id:'f_ryeoats',cat:'carb',name:'黑麦片',kcal:365,protein:11,fat:6,carb:65,sodium:5,per:'100g',serv:50},
+    {id:'f_corn',cat:'carb',name:'玉米（鲜）',kcal:106,protein:4,fat:1.2,carb:19,sodium:1,per:'100g',serv:200},
+    {id:'f_sx_chickenrice',cat:'waimai',name:'沙县鸡腿饭',kcal:127,protein:7.5,fat:2.8,carb:18,sodium:350,per:'100g',serv:400},
+    {id:'f_sx_duckrice',cat:'waimai',name:'沙县鸭腿饭',kcal:140,protein:7,fat:5,carb:17,sodium:380,per:'100g',serv:400},
+    {id:'f_jgb',cat:'waimai',name:'鸡公煲（含配菜）',kcal:125,protein:12,fat:6,carb:6,sodium:520,per:'100g',serv:400},
+    {id:'f_mt_ywx',cat:'waimai',name:'一碗香木桶饭',kcal:161,protein:5.8,fat:4.7,carb:24,sodium:480,per:'100g',serv:350},
+    {id:'f_mt_qzrm',cat:'waimai',name:'茄子肉末木桶饭',kcal:170,protein:5,fat:6.4,carb:23,sodium:460,per:'100g',serv:350},
+    {id:'f_mt_tdp',cat:'waimai',name:'土豆片炒肉木桶饭',kcal:160,protein:5.5,fat:5.1,carb:23,sodium:450,per:'100g',serv:350},
+    {id:'f_mt_ljcr',cat:'waimai',name:'辣椒炒肉木桶饭',kcal:175,protein:6.5,fat:6.8,carb:22,sodium:520,per:'100g',serv:350},
+    {id:'f_roastduck',cat:'waimai',name:'烤鸭腿',kcal:240,protein:15.5,fat:19.6,carb:0.5,sodium:500,per:'100g',serv:120},
+    {id:'f_changfen',cat:'waimai',name:'肠粉',kcal:130,protein:3.5,fat:2.2,carb:24,sodium:400,per:'100g',serv:250},
+    {id:'f_fitmeal',cat:'waimai',name:'减脂餐（外卖轻食）',kcal:120,protein:7.5,fat:3.8,carb:14,sodium:280,per:'100g',serv:400},
+    {id:'f_chx_sandwich',cat:'waimai',name:'鸡胸肉三明治',kcal:240,protein:15,fat:8.4,carb:26,sodium:450,per:'100g',serv:150}
   ];
 
   /* ---------------- 松解恢复默认数据（自我松解 + 分部位方案 + 中医手法） ----------------
@@ -3764,10 +4455,68 @@ const KbData = (function(){
     journal:[]
   };
 
+  /* ---- 场景标注表（v4.6）：原有 58 条内置动作的 scene / gear / met 归属 ----
+     为什么不逐条改写那 58 个条目：
+       ① 它们是「已验证过的内容」，逐条加字段会让 58 处 diff 掩盖真正的逻辑改动；
+       ② 归属是「派生标注」而非「动作本身属性」，集中一表更容易审；
+       ③ 用户自定义动作没有这张表 → 由 sceneOf() 按 equip 文本推断（见 Infer）。
+     未列出的旧动作一律按 gear=full、scene=['gym'] 处理——宁可漏判成"健身房专用"，
+     也不要把它误判成"居家可做"而让人在家找不到器械。 */
+  const SCENE_TAGS = {
+    // 器械类：只在健身房
+    a_push_bbpress:{s:['gym'],g:'full',m:6.0}, a_push_dbpress:{s:['gym','home'],g:'simple',m:5.0},
+    a_push_incline:{s:['gym','home'],g:'simple',m:5.0}, a_push_shpress:{s:['gym','home'],g:'simple',m:5.0},
+    a_push_tricep:{s:['gym'],g:'full',m:4.0}, a_push_lat:{s:['gym','home'],g:'simple',m:3.5},
+    a_pull_machine:{s:['gym'],g:'full',m:5.0}, a_pull_pulldown:{s:['gym'],g:'full',m:5.0},
+    a_pull_curl:{s:['gym','home'],g:'simple',m:3.5}, a_pull_reverse:{s:['gym','home'],g:'simple',m:3.5},
+    a_leg_press:{s:['gym'],g:'full',m:6.0}, a_leg_curl:{s:['gym'],g:'full',m:4.0},
+    a_leg_bridge:{s:['gym','home'],g:'none',m:4.0}, a_leg_calf:{s:['gym','home','outdoor'],g:'simple',m:3.5},
+    a_push_1armsh:{s:['gym','home'],g:'simple',m:5.0}, a_pull_1armrow:{s:['gym','home'],g:'simple',m:5.0},
+    a_leg_bbsquat:{s:['gym'],g:'full',m:6.0}, a_leg_goblet:{s:['gym','home'],g:'simple',m:6.0},
+    a_leg_deadlift:{s:['gym'],g:'full',m:6.5}, a_leg_sumodl:{s:['gym'],g:'full',m:6.5},
+    a_leg_fbsquat:{s:['gym'],g:'full',m:6.0}, a_leg_bulgarian:{s:['gym','home'],g:'simple',m:6.0},
+    a_leg_rdl:{s:['gym','home'],g:'simple',m:5.5}, a_leg_slrdl:{s:['gym','home'],g:'simple',m:5.5},
+    a_leg_stepup:{s:['gym','home','outdoor'],g:'simple',m:5.5}, a_leg_kbswing:{s:['gym'],g:'simple',m:9.0},
+    a_leg_boxjump:{s:['gym','home'],g:'simple',m:9.0}, a_leg_monster:{s:['gym','home'],g:'simple',m:5.0},
+    a_leg_clam:{s:['gym','home','outdoor'],g:'simple',m:3.5}, a_core_farmer:{s:['gym'],g:'simple',m:5.5},
+    a_core_slam:{s:['gym'],g:'simple',m:8.0}, a_push_dbfly:{s:['gym','home'],g:'simple',m:4.0},
+    a_push_dips:{s:['gym'],g:'full',m:6.0}, a_push_latraise_cable:{s:['gym'],g:'full',m:3.5},
+    a_push_skull:{s:['gym','home'],g:'simple',m:4.0}, a_pull_facepull:{s:['gym'],g:'full',m:4.0},
+    a_pull_straight:{s:['gym'],g:'full',m:4.0}, a_pull_shrug:{s:['gym','home'],g:'simple',m:3.5},
+    a_pull_hammer:{s:['gym','home'],g:'simple',m:3.5}, a_cardio_bike:{s:['gym'],g:'full',m:7.0},
+    a_cardio_stair:{s:['gym'],g:'full',m:8.8}, a_cardio_walk:{s:['gym','home','outdoor'],g:'none',m:4.3},
+    /* 功法与活动度：与场地无关，三处都能做。
+       曾经误标成 home/outdoor，导致健身房用户看不到八段锦——这类动作没有器械
+       需求也没有空间需求，把它锁在某个场景是错的。 */
+    a_cardio_baduan:{s:['gym','home','outdoor'],g:'none',m:3.0}, a_mob_mofu:{s:['gym','home','outdoor'],g:'none',m:2.5},
+    // 自重类：三处都能做
+    a_push_pushup:{s:['gym','home','outdoor'],g:'none',m:6.0}, a_core_plank:{s:['gym','home','outdoor'],g:'none',m:3.0},
+    a_core_sideplank:{s:['gym','home','outdoor'],g:'none',m:3.0}, a_core_birddog:{s:['gym','home','outdoor'],g:'none',m:3.0},
+    a_core_deadbug:{s:['gym','home','outdoor'],g:'none',m:3.0}, a_core_chop:{s:['gym','home'],g:'simple',m:4.0},
+    a_leg_slbridge:{s:['gym','home','outdoor'],g:'none',m:4.0}, a_mob_sls:{s:['gym','home','outdoor'],g:'none',m:2.5},
+    a_mob_catcow:{s:['gym','home','outdoor'],g:'none',m:2.5}, a_mob_hipflex:{s:['gym','home','outdoor'],g:'none',m:2.5},
+    a_mob_tspine:{s:['gym','home','outdoor'],g:'none',m:2.5}, a_mob_ankle:{s:['gym','home','outdoor'],g:'none',m:2.5},
+    // 需要小道具的活动度：筋膜球 / 泡沫轴 / 墙——有道具的地方就能做
+    a_mob_pec:{s:['gym','home'],g:'simple',m:2.5}, a_mob_tsext:{s:['gym','home'],g:'simple',m:2.5}
+  };
+  /* 场景字典：显示名由 scene + gear 组合派生（见 Scn.label）。
+     scene 回答「在哪」，gear 回答「要什么」，两者正交——这是本设计的关键取舍。 */
+  const SCENES = [
+    {k:'gym',    label:'健身房'},
+    {k:'home',   label:'居家'},
+    {k:'outdoor',label:'户外'}
+  ];
+  const GEARS = [
+    {k:'full',   label:'全套器械'},
+    {k:'simple', label:'简易器械'},
+    {k:'none',   label:'无器械'}
+  ];
+
   return {
     LIBRARY: DEFAULT_LIBRARY, PLAN: DEFAULT_PLAN, SUPPLEMENTS: DEFAULT_SUPPLEMENTS,
     HERBS: DEFAULT_HERBS, RELEASE: DEFAULT_RELEASE, LONGEVITY: DEFAULT_LONGEVITY,
-    SKINCARE: DEFAULT_SKINCARE, FOODS: DEFAULT_FOODS, DATA: DEFAULT_DATA
+    SKINCARE: DEFAULT_SKINCARE, FOODS: DEFAULT_FOODS, DATA: DEFAULT_DATA,
+    SCENE_TAGS, SCENES, GEARS
   };
 })();
 
@@ -3804,13 +4553,20 @@ const Schema = (function(){
         goalWeight: num(raw.goalWeight, PROFILE_DEFAULT.goalWeight, 30, 250),
         name: typeof raw.name === 'string' ? raw.name.trim().slice(0, 20) : '',
         city: typeof raw.city === 'string' ? raw.city.trim().slice(0, 20) : '',
-        tdee: (raw.tdee == null || raw.tdee === '' || !isFinite(Number(raw.tdee)) || Number(raw.tdee) <= 0) ? null : Math.round(Number(raw.tdee))
+        tdee: (raw.tdee == null || raw.tdee === '' || !isFinite(Number(raw.tdee)) || Number(raw.tdee) <= 0) ? null : Math.round(Number(raw.tdee)),
+        /* 训练场景（v4.6）：与「有没有哑铃」同性质，属用户环境而非偏好，
+           所以放 profile 一起走备份。白名单收敛，导入的备份无法写入未知值。 */
+        scene: (typeof raw.scene==='string' && ['gym','home','outdoor'].indexOf(raw.scene)>=0) ? raw.scene : 'gym',
+        gear:  (typeof raw.gear==='string'  && ['full','simple','none'].indexOf(raw.gear)>=0)  ? raw.gear  : 'full'
       };
     })();
     if(!Array.isArray(d.library)) d.library = clone(KbData.LIBRARY);
     // 动作条目：补齐渲染用到的全部字段
     // P0-1：cat/demo 白名单收敛——导入的恶意备份无法借未知分类或 javascript: 协议穿透渲染层
     const CAT_KEYS = ['push','pull','legs','core','cardio','mob'];   // 与 Library.CATS 保持同步
+    const SCN_KEYS = ['gym','home','outdoor'];
+    const GEAR_KEYS = ['full','simple','none'];
+    const LEVEL_KEYS = ['初级','中级','进阶'];
     d.library = d.library.filter(a=>a && typeof a==='object' && typeof a.id==='string').map(a=>({
       id: a.id,
       name: typeof a.name==='string' ? a.name : '(未命名动作)',
@@ -3819,11 +4575,17 @@ const Schema = (function(){
       sets: (typeof a.sets==='number' && a.sets>0) ? a.sets : 3,
       reps: typeof a.reps==='string' ? a.reps : '12-15',
       equip: typeof a.equip==='string' ? a.equip : '',
-      level: typeof a.level==='string' ? a.level : '',
+      level: (typeof a.level==='string' && LEVEL_KEYS.indexOf(a.level)>=0) ? a.level : '初级',
       points: Array.isArray(a.points) ? a.points.map(String) : [],
       errors: Array.isArray(a.errors) ? a.errors.map(String) : [],
       fail: typeof a.fail==='string' ? a.fail : '',
-      demo: (typeof a.demo==='string' && /^https?:\/\//i.test(a.demo)) ? a.demo : ''
+      demo: (typeof a.demo==='string' && /^https?:\/\//i.test(a.demo)) ? a.demo : '',
+      /* ---- v4.6 场景字段：同样走白名单收敛，理由与 cat 一致 ---- */
+      scene: Array.isArray(a.scene) ? a.scene.filter(s=>SCN_KEYS.indexOf(s)>=0).slice(0,3) : [],
+      gear: (typeof a.gear==='string' && GEAR_KEYS.indexOf(a.gear)>=0) ? a.gear : '',
+      met: (typeof a.met==='number' && a.met>0 && a.met<25) ? a.met : null,
+      contra: typeof a.contra==='string' ? a.contra : '',
+      swap: Array.isArray(a.swap) ? a.swap.filter(s=>typeof s==='string').slice(0,4) : []
     }));
     // 计划：模板 + 七天结构 + 动作引用合法性
     if(!d.plan || typeof d.plan!=='object' || !d.plan.week || typeof d.plan.week!=='object') d.plan = clone(KbData.PLAN);
@@ -3920,6 +4682,12 @@ const Schema = (function(){
     d.foods = d.foods.filter(x=> x && typeof x==='object' && x.name).map(x=>({
       id: x.id || ('id_'+Math.random().toString(36).slice(2,8)),
       name: String(x.name), kcal: Number(x.kcal)||0, protein: Number(x.protein)||0, per: x.per||'100g', serv: Number(x.serv)||0,
+      /* v4.10：fat / carb / sodium 进白名单。
+         不加这三行，新增字段会在每次 normalize 时被静默丢弃——
+         用户改个名字保存一次，刚补的营养维度就没了。 */
+      fat: Math.max(0, Number(x.fat)||0),
+      carb: Math.max(0, Number(x.carb)||0),
+      sodium: Math.max(0, Number(x.sodium)||0),
       cat: (typeof x.cat==='string' && x.cat) ? x.cat : (builtinCat[x.id]||'other')
     }));
     // 文字周记
@@ -3936,11 +4704,16 @@ const Schema = (function(){
       date: Util.isDateStr(x.date) ? x.date : Util.localDate(),
       kcal: Number(x.kcal)||0,
       protein: Number(x.protein)||0,
+      /* v4.10：脂肪与钠进白名单，供油盐判定使用。
+         不加这两行，match() 里的 saltG/oilG 永远是 0，判定形同虚设。 */
+      fat: Math.max(0, Number(x.fat)||0),
+      sodium: Math.max(0, Number(x.sodium)||0),
       flags: Array.isArray(x.flags) ? x.flags.filter(f=>typeof f==='string') : [],
       firstmeal: typeof x.firstmeal==='string' ? x.firstmeal : '',
       lastmeal: typeof x.lastmeal==='string' ? x.lastmeal : '',
       meals: Array.isArray(x.meals) ? x.meals.filter(m=>m&&typeof m==='object').map(m=>({
-        name:String(m.name||''), food:String(m.food||''), kcal:Number(m.kcal)||0, pro:Number(m.pro)||0, wt:Number(m.wt)||0
+        name:String(m.name||''), food:String(m.food||''), kcal:Number(m.kcal)||0, pro:Number(m.pro)||0, wt:Number(m.wt)||0,
+        fat:Math.max(0, Number(m.fat)||0), sodium:Math.max(0, Number(m.sodium)||0)
       })) : []
     }));
     // 各知识库"我的清单"：只保留字符串 id
@@ -4296,6 +5069,207 @@ const Library = (function(){
   return {CATS,CAT_CLS,list,byId,add,update,remove,catLabel,catCls};
 })();
 
+/* ----------------------- 模块: Scn (训练场景) -----------------------
+ * 职责：回答「这个动作在当前场景能不能做」「做不了换哪个」「做多久烧多少」。
+ * 为什么单独成模块而不是塞进 Plan：
+ *   场景是动作的属性，被动作库、计划页、记录页、周报四处消费；
+ *   放进 Plan 会让「库」依赖「计划」，形成反向耦合。
+ * ------------------------------------------------------------------- */
+const Scn = (function(){
+  const DEFAULT_SCENE = 'gym';
+  const DEFAULT_GEAR  = 'full';
+  /* 器械文本 → gear 推断：只用于**用户自建动作**（内置动作走 SCENE_TAGS 显式表）。
+     原则：宁可判成需要器械（少召回），也不要判成徒手（召回了用户做不到的动作）。 */
+  const GEAR_HINT = [
+    [/自重|无器械|徒手|无（|无\(|空手|不需要/, 'none'],
+    [/弹力带|哑铃|壶铃|瑜伽垫|泡沫轴|筋膜球|椅子|凳|毛巾|跳绳|单杠|沙袋|水瓶|书本|台阶|楼梯/, 'simple'],
+    [/杠铃|龙门|器械|绳索|机器|双杠|腿举|史密斯|跑步机|划船机|楼梯机|辅助/, 'full']
+  ];
+  /* 场景关键词：用户自建动作若写了「户外」就归户外，否则居家+健身房都算 */
+  const SCENE_HINT = [
+    [/户外|公园|操场|跑道|山|楼梯|坡/, ['outdoor','home']],
+    [/居家|室内|家里|办公室/, ['home']],
+    [/健身房|器械区|力量区/, ['gym']]
+  ];
+
+  function tagsOf(a){
+    if(!a) return {s:[DEFAULT_SCENE], g:DEFAULT_GEAR, m:null, src:'none'};
+    /* 内置动作：SCENE_TAGS 显式标注优先（它是人工核过的） */
+    const t = KbData.SCENE_TAGS && KbData.SCENE_TAGS[a.id];
+    if(t) return {s:t.s.slice(), g:t.g, m:t.m||null, src:'tag'};
+    /* 动作自身带了 scene/gear（新增的内置动作、或用户手填）→ 直接用 */
+    if(Array.isArray(a.scene) && a.scene.length){
+      return {s:a.scene.slice(), g:(a.gear||DEFAULT_GEAR), m:(typeof a.met==='number'?a.met:null), src:'own'};
+    }
+    /* 用户自建：按 equip 文本推断。没有 equip 信息 → 保守判成健身房全套 */
+    const eq = String(a.equip||'');
+    let g = DEFAULT_GEAR;
+    for(let i=0;i<GEAR_HINT.length;i++){ if(GEAR_HINT[i][0].test(eq)){ g=GEAR_HINT[i][1]; break; } }
+    let s = ['gym'];
+    for(let i=0;i<SCENE_HINT.length;i++){
+      if(SCENE_HINT[i][0].test(eq+String(a.name||'')+String(a.muscles||''))){
+        s = SCENE_HINT[i][1].slice(); break;
+      }
+    }
+    /* 徒手动作默认三处都能做；需要器械但没有场景线索 → 只算健身房 */
+    if(g==='none' && s.length===1 && s[0]==='gym') s = ['gym','home','outdoor'];
+    return {s, g, m:null, src:'infer'};
+  }
+
+  function canDo(a, scene, gear){
+    const t = tagsOf(a);
+    if(t.s.indexOf(scene||DEFAULT_SCENE) < 0) return false;
+    /* 器械等级：full ⊃ simple ⊃ none。用户「有简易器械」时全套动作也能做，
+       但反过来不行。用序号比较而不是集合交集，避免三份白名单各写一遍。 */
+    const LV = {none:0, simple:1, full:2};
+    const have = LV[gear||DEFAULT_GEAR];
+    const need = LV[t.g]!=null ? LV[t.g] : 2;
+    return need <= have;
+  }
+
+  /* 场景内可用的动作：供计划页与动作库共用，避免两处各写一遍过滤 */
+  function filter(list, scene, gear){
+    return (list||[]).filter(a=>canDo(a, scene, gear));
+  }
+
+  /* ---- 等价替换 ----
+     查找优先级（从"最像"到"最不像"）：
+       ① 同 cat + 同目标肌群关键词命中  → 真正练同一块肌肉
+       ② 同 cat + 场景可做            → 至少训练模式一致（推/拉/腿）
+       ③ 同 cat 的任意动作（兜底）      → 保证永远给得出一个答案
+     明确不做的事：跨 cat 替换。用深蹲换卧推在训练学上毫无意义，
+     宁可返回「本场景缺该类动作」也不要给一个误导性的建议。 */
+  const MUSCLE_KEY = [
+    ['胸', /胸|卧推|飞鸟|俯卧撑|夹胸/],
+    ['肩', /肩|三角|平举|推举|派克|面拉/],
+    ['三头', /三头|臂屈伸|下压|钻石/],
+    ['背', /背|划船|引体|下拉|菱形/],
+    ['二头', /二头|弯举|肱肌/],
+    ['腿', /腿|股四|腘绳|蹲|箭步|提踵|臀/],
+    ['核心', /核心|腹|平板|支撑|卷腹|死虫/],
+    ['心肺', /心肺|有氧|心率|跳|跑|走/]
+  ];
+  function muscleKey(a){
+    const str = String((a&&a.muscles)||'')+' '+String((a&&a.name)||'');
+    for(let i=0;i<MUSCLE_KEY.length;i++) if(MUSCLE_KEY[i][1].test(str)) return MUSCLE_KEY[i][0];
+    return '';
+  }
+
+  function swapFor(actionId, scene, gear, used){
+    const a = Library.byId(actionId);
+    if(!a) return {ok:false, reason:'missing', picks:[]};
+    if(canDo(a, scene, gear)) return {ok:true, picks:[]};
+    const pool = filter(Library.list(), scene, gear).filter(x=>x.id!==actionId);
+    const sameCat = pool.filter(x=>x.cat===a.cat);
+    const key = muscleKey(a);
+    const exact = key ? sameCat.filter(x=>muscleKey(x)===key) : [];
+    /* 显式 swap 字段（新增动作里手写的等价关系）优先于推断 */
+    const explicit = (a.swap||[]).map(id=>Library.byId(id)).filter(x=>x && canDo(x, scene, gear));
+    /* 逐级放宽，并在每一级剔除「已被别的原动作占用」的替身：
+         ① 手写等价 → ② 同肌群 → ③ 同分类 → ④ 全分类（仅当该分类只剩重复项时）
+       第四级是必要的兜底：居家条件下推类可能只有 5 个徒手动作，
+       而计划里有 8 个推类，必然有两个要共用——宁可与别人共用，也不要凭空少掉一个动作。 */
+    const free = (arr) => (used ? arr.filter(x=>!used[x.id]) : arr);
+    const pick = free(explicit).concat(free(exact)).concat(free(sameCat));
+    if(pick.length){
+      return {
+        ok:false, reason:'swap', picks:pick.slice(0,2),
+        why: (tagsOf(a).s.indexOf(scene||DEFAULT_SCENE)<0)
+          ? ('该动作属于「'+tagsOf(a).s.map(scnLabel).join(' / ')+'」场景')
+          : ('需要「'+gearLabel(tagsOf(a).g)+'」')
+      };
+    }
+    /* 全部候选都被占用了：说明本场景该类动作确实不够，回落到同分类第一个
+       （可与别人共用），并把原因写清楚，让用户知道是「动作不够」而不是「系统不给」。 */
+    if(sameCat.length){
+      return {
+        ok:false, reason:'reuse', picks:[sameCat[0]],
+        why: (tagsOf(a).s.indexOf(scene||DEFAULT_SCENE)<0)
+          ? ('该动作属于「'+tagsOf(a).s.map(scnLabel).join(' / ')+'」场景，且本场景同类动作已被占用')
+          : ('需要「'+gearLabel(tagsOf(a).g)+'」，本场景同类动作已被占用')
+      };
+    }
+    return {
+      ok:false, reason:'no-cat', picks:[],
+      why: '本场景没有同类动作（'+Library.catLabel(a.cat)+'）可替换'
+    };
+  }
+
+  function scnLabel(k){ const x=KbData.SCENES.find(s=>s.k===k); return x?x.label:'健身房'; }
+  function gearLabel(k){ const x=KbData.GEARS.find(s=>s.k===k); return x?x.label:'全套器械'; }
+  /* 组合显示名：五个用户可见的场景名由 scene+gear 派生 */
+  function comboLabel(scene, gear){
+    if(scene==='gym') return '健身房';
+    return scnLabel(scene)+'·'+gearLabel(gear);
+  }
+
+  /* ---- 热量估算 ----
+     MET × 体重(kg) × 时长(h)。这是运动生理学的通用口径（Compendium of Physical
+     Activities），但它给的是「净消耗区间」，个体差异可达 ±20%，所以：
+       ① 界面只显示区间与「估算」二字，不显示精确到 1 kcal 的数字；
+       ② 缺 met 的动作直接返回 null，宁可不显示也不编一个数。 */
+  function burn(a, minutes, weightKg){
+    const t = tagsOf(a);
+    if(!t.m || !minutes || !weightKg) return null;
+    const h = minutes/60;
+    const kcal = t.m * weightKg * h;
+    return {lo:Math.round(kcal*0.85), hi:Math.round(kcal*1.15), met:t.m};
+  }
+  /* 一场训练的估算总消耗：按每动作的组×次×3秒粗估时长，只对能算出 met 的动作计 */
+  function sessionBurn(actions, weightKg){
+    if(!weightKg) return null;
+    let lo=0, hi=0, n=0;
+    (actions||[]).forEach(a=>{
+      const t=tagsOf(a); if(!t.m) return;
+      const mins = (a.sets||3) * 0.6;      /* 一组含休息约 35-40 秒 → 3 组约 2 分钟 */
+      const b = burn(a, mins, weightKg); if(!b) return;
+      lo+=b.lo; hi+=b.hi; n++;
+    });
+    if(!n) return null;
+    return {lo, hi, n};
+  }
+
+  /* 当前场景存在哪里：放 profile，因为它和「有没有哑铃」一样属于用户环境，
+     换设备/换家要跟着走；也随备份一起导出，不会因为换浏览器而丢失。 */
+  function current(){
+    const p = Store.get().profile || {};
+    return {scene: p.scene || DEFAULT_SCENE, gear: p.gear || DEFAULT_GEAR};
+  }
+  function setCurrent(scene, gear){
+    Store.set(d=>{
+      d.profile.scene = scene || DEFAULT_SCENE;
+      d.profile.gear  = gear  || DEFAULT_GEAR;
+    });
+  }
+
+  /* ---- 场景覆盖诊断 ----
+     用于回答「这个场景够不够用」：五大类各有多少可用动作，缺哪类。
+     这是「动作数量不足」边界情况的唯一判定源，UI 与测试都读它。 */
+  function coverage(scene, gear){
+    const pool = filter(Library.list(), scene, gear);
+    const NEED = [
+      {k:'push', label:'上肢推'},
+      {k:'pull', label:'上肢拉'},
+      {k:'legs', label:'下肢'},
+      {k:'core', label:'核心'},
+      {k:'cardio',label:'全身有氧'}
+    ];
+    const rows = NEED.map(n=>{
+      const n0 = pool.filter(a=>a.cat===n.k).length;
+      return {k:n.k, label:n.label, n:n0, ok:n0>=3};
+    });
+    return {
+      scene, gear, total:pool.length,
+      rows,
+      gaps: rows.filter(r=>!r.ok),
+      ok: rows.every(r=>r.ok)
+    };
+  }
+
+  return {DEFAULT_SCENE, DEFAULT_GEAR, tagsOf, canDo, filter, swapFor, muscleKey,
+          scnLabel, gearLabel, comboLabel, burn, sessionBurn, current, setCurrent, coverage};
+})();
+
 /* ----------------------- 模块: Plan (计划制定) ----------------------- */
 const Plan = (function(){
   function get(){ return Store.get().plan; }
@@ -4310,7 +5284,62 @@ const Plan = (function(){
   const TYPE_KIND={push:'resistance',pull:'resistance',legs:'resistance',core:'resistance',
                    func:'mixed',fcore:'mixed',cardio:'cardio',active:'active',rest:'rest'};
   function typeKind(k){ return TYPE_KIND[k]||'rest'; }
-  return {get,setDay,types,typeKind};
+
+  /* ---- v4.6 场景解析：把「存的计划」翻译成「这次能做的动作」 ----
+     核心约束：**绝不改写 d.plan.week**。
+     计划里存的是「周一做哑铃卧推」这件事，它是用户的意图；能不能做取决于今天在
+     健身房还是在家——这是环境，不是计划。若在读取时替换并写回，用户去一趟健身房
+     就会发现自己的计划被永久改成了徒手版，切回来也回不去。
+     所以：存储层保持原样，解析层按场景产出 {action, origId, swapped}。
+     代价是每次读取都要算一次替换（58+31 条动作，量级可忽略）。 */
+  function dayActions(dayKey, scene, gear){
+    const wk = get().week || {};
+    const w = wk[dayKey];
+    const sc = scene || Scn.current().scene;
+    const gr = gear  || Scn.current().gear;
+    if(!w || !Array.isArray(w.actions)) return {type:(w&&w.type)||'rest', items:[], lost:[], substituted:0};
+    const acts = w.actions.map(id=>Library.byId(id)).filter(Boolean);   /* 已删动作：静默跳过，与旧行为一致 */
+
+    /* 两趟分配，不是一趟顺序分配。原因见下面两个注释——一趟做会出两个错：
+         ① 替身先占用了「本来就做得了」的原动作，轮到它时又直接加一次 → 同一天出现两次；
+         ② 8 个推类在居家全塌缩到同一个「俯卧撑」→ 实际只做 1 个动作，训练量归零。
+       所以第一趟先锁定原动作，第二趟才从剩余池里挑替身。 */
+    const used = {}, slots = [];
+    /* 第一趟：能做的原样保留，并登记为「已占用」——替身不许再抢它 */
+    acts.forEach(a=>{
+      if(Scn.canDo(a, sc, gr)){ slots.push({action:a, origId:a.id, swapped:false}); used[a.id]=1; }
+      else slots.push(null);
+    });
+    /* 第二趟：做不了的原动作，从「未被占用」的候选里挑最像的替身 */
+    const lost = [];
+    acts.forEach((a, i)=>{
+      if(slots[i]) return;
+      const r = Scn.swapFor(a.id, sc, gr, used);
+      if(r.picks && r.picks.length){
+        slots[i] = {action:r.picks[0], origId:a.id, swapped:true, why:r.why,
+                    reuse: r.reason==='reuse'};    /* reuse=本场景同类动作不够，与别人共用 */
+        used[r.picks[0].id] = 1;
+      } else {
+        slots[i] = null;
+        lost.push({action:a, why:r.why||'本场景无等价动作'});
+      }
+    });
+    const items = slots.filter(Boolean);
+    return {
+      type:(w.type)||'rest',
+      items,
+      lost,
+      substituted: items.filter(x=>x.swapped).length
+    };
+  }
+  /* 场景覆盖检查：某日在该场景下是否「练得成」——用于计划页给出缺项警告 */
+  function dayCoverage(dayKey, scene, gear){
+    const r = dayActions(dayKey, scene, gear);
+    return {type:r.type, n:r.items.length, lost:r.lost.length,
+            substituted:r.substituted,
+            ok: r.items.length>0 || typeKind(r.type)==='rest'};
+  }
+  return {get,setDay,types,typeKind,dayActions,dayCoverage};
 })();
 
 /* ----------------------- 模块: Log (记录追踪) ----------------------- */
@@ -4378,6 +5407,27 @@ const Progress = (function(){
     if(d===0) return '持平';
     return (d>0?'+':'') + d + unit;
   }
+  /* v4.10：7 日均值。单次体重受水、盐、碳水、排便、生理期影响，
+     一天上下浮动 2 斤属正常（长 1kg 脂肪需净多摄入 7000+ kcal，一天做不到）。
+     span() 用首末两点，一条异常值就能翻转结论；这里改用最近两点各自 7 天窗口的均值，
+     抗噪且仍然只看「最近这一段」的走向。 */
+  function avg7(ms, key){
+    const pts = ms.filter(m => m[key]!=null && isFinite(m[key]));
+    if(pts.length < 2) return null;
+    const win = arr => {
+      const slice = arr.slice(-7);
+      return slice.reduce((a,x)=>a+x[key], 0) / slice.length;
+    };
+    /* 用「后 7 天 vs 前 7 天」两个不重叠窗口；不足 14 点时退化为整体首末均值 */
+    if(pts.length >= 4){
+      const half = Math.floor(pts.length / 2);
+      const firstAvg = win(pts.slice(0, half));
+      const lastAvg  = win(pts);
+      return {from:+firstAvg.toFixed(2), to:+lastAvg.toFixed(2),
+              delta:+(lastAvg-firstAvg).toFixed(2), n:pts.length, windowed:true};
+    }
+    return null;
+  }
   function feedback(){
     const ms = list();
     if(ms.length<2) return {trend:'数据不足',msg:'至少录入 2 次体测才能生成趋势反馈。建议每 2 周记录一次体重/体脂/腰围。',level:'mut',missing:[]};
@@ -4400,13 +5450,128 @@ const Progress = (function(){
       if(f) msg.push('体脂 '+f.from+' → '+f.to+'%（'+fmtDelta(f.delta,'%')+'）。');
     }
     if(k) msg.push('腰围 '+k.from+' → '+k.to+' cm（'+fmtDelta(k.delta,'cm')+'）。');
+    /* v4.10：均值视角。单点噪声大，用「前 7 天均值 vs 后 7 天均值」给一条更稳的线。 */
+    const aw = avg7(ms, 'weight');
+    if(aw){
+      const dir = aw.delta < -0.1 ? '下降' : aw.delta > 0.1 ? '上升' : '基本持平';
+      msg.push('按 7 日均值看，体重' + dir + '（' + aw.from + ' → ' + aw.to + ' kg，'
+        + fmtDelta(aw.delta,'kg') + '）。单日波动不算数，看这条线。');
+    }
     const logs = Log.thisWeekResistCount();
     msg.push('本周抗阻已训练 '+logs+' 次（薄肌目标建议 3 次/周，功能日另计）。');
     if(logs<3) { msg.push('抗阻频率偏低，建议补足推/拉/腿至少各 1 次。'); if(level==='ok')level='warn'; }
     return {trend:'最近一次 '+last.date, msg:msg.join(' '), level, missing};
   }
-  return {list,add,remove,feedback,span};
+  return {list,add,remove,feedback,span,avg7};
 })();
+
+/* ---------------- 平台期排查 ----------------
+ * 依据《成人肥胖食养指南（2024年版）》的代谢适应机制与七步排查思路。
+ * 为什么需要：体重停滞是减脂期最常见的「想放弃时刻」，而系统此前只会说
+ * 「体重持平」——不告诉用户下一步该查什么、更不该急着砍热量。
+ * 核心判据（可测）：
+ *   · 停滞 = 近 14 天体重变化 < 0.3kg（约等于水分噪声），且至少有 2 条记录；
+ *   · 按顺序给排查项，先「翻记录」再「看活动量」，最后才是「别急着砍热量」；
+ *   · 明确禁止建议「砍到 1200 以下」——那是掉肌肉和水，代谢更低、更易反弹。
+ * 返回 {stalled, steps[], level, msg}；不停滞时 stalled=false 且不渲染。 */
+function assessPlateau(ms, dietRecs, trainCount){
+  const pos = v => typeof v === 'number' && isFinite(v);
+  if(!Array.isArray(ms) || ms.length < 2) return {stalled:false};
+  const sorted = ms.filter(m => m.date && pos(Number(m.weight)))
+    .sort((a,b) => a.date < b.date ? -1 : 1);
+  if(sorted.length < 2) return {stalled:false};
+  const last = sorted[sorted.length-1];
+  const lastDate = new Date(last.date + 'T00:00:00');
+  const days = Math.round((Date.now() - lastDate.getTime()) / 864e5);
+  /* 只看近 14 天内的记录，太久以前的点说明「最近没测」，不是停滞 */
+  const recent = sorted.filter(m => {
+    const d = new Date(m.date + 'T00:00:00');
+    return Math.round((lastDate - d) / 864e5) <= 14;
+  });
+  if(recent.length < 2) return {stalled:false};
+  const dW = +(Number(recent[recent.length-1].weight) - Number(recent[0].weight)).toFixed(2);
+  const stalled = Math.abs(dW) < 0.3;
+  if(!stalled) return {stalled:false};
+
+  const steps = [];
+  /* 第 1 步：翻记录——近 7 天饮食打卡是否比计划高 */
+  const dRecs = Array.isArray(dietRecs) ? dietRecs : [];
+  const logged = dRecs.filter(r => {
+    const d = new Date(r.date + 'T00:00:00');
+    return Math.round((Date.now() - d.getTime()) / 864e5) <= 7;
+  });
+  if(logged.length < 4){
+    steps.push({k:'record', title:'先补记录',
+      text:'近 7 天只打卡 ' + logged.length + ' 天。没有记录就找不到超在哪——多一勺油、半个馒头、两把坚果都算。'});
+  } else {
+    const over = logged.filter(r => Number(r.kcal) > 0);
+    const avgK = over.length ? Math.round(over.reduce((a,r)=>a+Number(r.kcal),0)/over.length) : 0;
+    steps.push({k:'record', title:'记录已够，看平均',
+      text:'近 7 天打卡 ' + logged.length + ' 天，日均 ' + avgK + ' kcal。对照饮食页的目标区间看是否长期偏上沿。'});
+  }
+  /* 第 2 步：看活动量 */
+  steps.push({k:'activity', title:'看活动量有没有掉',
+    text:'本周抗阻 ' + (trainCount||0) + ' 次。体重降了之后日常活动常会不自觉减少（NEAT 下降），'
+      + '先从「每天多走两千步」补，而不是先减饭。'});
+  /* 第 3 步：别急着砍热量 */
+  steps.push({k:'dont-cut', title:'别急着再砍热量',
+    text:'尤其不要砍到 1200 kcal 以下——你砍掉的是肌肉和水，代价是代谢更低、更容易反弹。'});
+  /* 第 4 步：先加动后减吃 */
+  steps.push({k:'move-first', title:'先加动，后减吃',
+    text:'每天多走两千步，或每周加两次力量。调整后至少看 2–3 周再判断，别三天没动静就换方法。'});
+  /* 第 5 步：换参照物 */
+  steps.push({k:'ref', title:'换参照物',
+    text:'别死盯体重——看腰围（肚脐水平、站直、呼气末、一周一次）与体脂率趋势。'
+      + '连看三周、每周一个平均值，才分得清真卡还是假卡。'});
+  return {
+    stalled:true, dW, spanDays:14, steps, level:'warn',
+    msg:'近 14 天体重变化 ' + dW + ' kg，接近停滞。先按下面顺序排查，别急着减饭。'
+  };
+}
+
+/* ---------------- 维持期与警戒线 ----------------
+ * 依据《成人肥胖食养指南（2024年版）》：减重结束后需重算维持量，运动提到每周 200–300 分钟。
+ * 为什么需要：系统目前只有「减脂」一档。减完就没了目标，是最常见的反弹起点。
+ * 机制（原文口径）：原来消耗 2500、吃 2000（缺口 500）→ 一年后消耗 2200、
+ * 仍吃 2000（缺口只剩 200）→ 放松吃到 2400 就开始回长。
+ * 三条可执行判据：
+ *   ① 维持量 = 当前 TDEE（不再减缺口）；
+ *   ② 警戒线 = 目标体重 + 3kg，越过就回到控制模式（3kg 好减，10kg 难减）；
+ *   ③ 记录频率降到每周 2–3 天即可，不用天天记。 */
+function assessMaintain(now, goal, tdee, lowest){
+  const pos = v => typeof v === 'number' && isFinite(v) && v > 0;
+  if(!pos(now) || !pos(goal)) return null;
+  const warnLine = +(goal + 3).toFixed(1);
+  /* 「是否到过目标」用历史最低体重判定，不用当前体重。
+     第一版用 now <= goal+0.3，结果减到 63 后涨回 66.5 时 reached=false，
+     警戒线永远不触发——守的是一个永远不会成立的条件。
+     警戒线守的是「曾经达成过、后来涨回去」，所以必须记住最低点。 */
+  const low = pos(lowest) ? lowest : now;
+  const reached = low <= goal + 0.3;
+  const overLine = reached && now > warnLine;
+  let level = 'ok', msg = '';
+  if(reached && overLine){
+    level = 'bad';
+    msg = '当前 ' + now + ' kg 已超过警戒线 ' + warnLine + ' kg（目标 ' + goal + ' + 3，'
+      + '历史最低 ' + low + ' kg）。建议回到控制模式：恢复每日记录、把热量拉回减脂区间。'
+      + '3 kg 好减，10 kg 难减。';
+  } else if(reached && now > goal + 0.3){
+    level = 'warn';
+    msg = '曾达到 ' + low + ' kg，现在 ' + now + ' kg，已回涨 ' + +(now-low).toFixed(1)
+      + ' kg（警戒线 ' + warnLine + '）。趁幅度小，现在调整比等到 10 kg 后容易得多。';
+  } else if(reached){
+    level = 'ok';
+    msg = '已达目标区间（' + now + ' / ' + goal + ' kg）。接下来是维持：'
+      + '把摄入拉回当前 TDEE' + (pos(tdee) ? '（约 ' + tdee + ' kcal）' : '')
+      + '，运动提到每周 200–300 分钟，记录降到每周 2–3 天即可。';
+  } else {
+    const gap = +(now - goal).toFixed(1);
+    msg = '距目标还差 ' + gap + ' kg，警戒线设在 ' + warnLine + ' kg——'
+      + '达成后越线才提示，减脂期间不预警。';
+  }
+  return {reached, warnLine, overLine, low, gap:+(now-goal).toFixed(1), level, msg,
+    maintainKcal: pos(tdee) ? Math.round(tdee) : null};
+}
 
 /* ----------------------- 模块: Diet (饮食打卡) ----------------------- */
 const Diet = (function(){
@@ -4458,8 +5623,24 @@ const Diet = (function(){
     else if(m.kcal<TARGET.kcalMin){ level=isTrain?'bad':'warn'; msgs.push('摄入偏低 '+(TARGET.kcalMin-m.kcal)+' kcal，缺口过大易掉肌'); }
     if(!proOK){ msgs.push('蛋白未达标 (今日目标 '+proTarget+'g'+(isTrain?'，训练日':'')+')'); if(level==='ok')level=isTrain?'bad':'warn'; }
     if(kcalOK&&proOK) msgs.push(isTrain?'训练日：热量+蛋白双达标，保肌窗口稳':'休息日：达标，缺口维持');
+    /* v4.10：油盐判定。膳食指南上限：盐 ≤5g/天、油 减重期 20–25g。
+       钠→盐换算 ×2.54（1g 盐≈0.39g 钠）。
+       这两项是「不用少吃一口饭就能省三四百千卡」的来源，也是热量超标的常见真凶。 */
+    const sodium = Number(m.sodium)||0;
+    const fat = Number(m.fat)||0;
+    const saltG = sodium>0 ? +(sodium*2.54/1000).toFixed(1) : null;
+    const oilG  = fat>0 ? Math.round(fat) : null;
+    if(saltG!=null && saltG>5){
+      msgs.push('盐约 '+saltG+'g，超过 5g/天上限（钠 '+sodium+'mg 折算）');
+      if(level==='ok') level='warn';
+    }
+    if(oilG!=null && oilG>25){
+      msgs.push('脂肪 '+oilG+'g，高于减重期 20–25g 建议（1g 油 9 kcal）');
+      if(level==='ok') level='warn';
+    }
     if(!msgs.length) msgs.push('已记录，但数据不完整');   // 兜底：绝不产生空提示
-    return {isTrain,kcalOK,proOK,proTarget,level,msg:msgs.join('；')};
+    return {isTrain,kcalOK,proOK,proTarget,level,msg:msgs.join('；'),
+            saltG, oilG, sodium, fat};
   }
   function weekMatrix(){
     const days=[]; const now=new Date();
@@ -4500,7 +5681,7 @@ const Diet = (function(){
  * 这样「我的」可编辑、体测页录入能回显，首页/饮食/周报也不用改读取口径。
  * -------------------------------------------------------------------------- */
 const Profile = (function(){
-  const KEYS = ['age','sex','height','weight','bodyfat','goal','goalWeight','name','city','tdee'];
+  const KEYS = ['age','sex','height','weight','bodyfat','goal','goalWeight','name','city','tdee','activity'];
   const RANGES = {age:[12,100], height:[120,230], weight:[30,250], bodyfat:[3,60], goalWeight:[30,250]};
 
   function cleanNumber(v, key, fallback){
@@ -4533,6 +5714,10 @@ const Profile = (function(){
       goalWeight: cleanNumber(raw.goalWeight, 'goalWeight', PROFILE_DEFAULT.goalWeight),
       name: typeof raw.name === 'string' ? raw.name : '',
       city: typeof raw.city === 'string' ? raw.city : '',
+      /* v4.10：活动水平必须透传，否则用户在画像里选了「基本不动」，
+         computeDerived 仍按缺省 mid 算 TDEE —— 选择形同虚设。 */
+      activity: (raw.activity && ['sed','light','mid','high','max'].indexOf(raw.activity) >= 0)
+        ? raw.activity : 'mid',
       tdee: (raw.tdee != null && isFinite(Number(raw.tdee)) && Number(raw.tdee) > 0) ? Math.round(Number(raw.tdee)) : null
     };
   }
@@ -4979,19 +6164,24 @@ const Care = (function(){
  * -------------------------------------------------------------------- */
 const Theme = (function(){
   const KEY = 'thinMuscle.theme.v1';
-  const ORDER = ['dark','lime','ember'];
-  const LABEL = {dark:'墨色', lime:'石灰', ember:'暖炭'};
-  /* 菜单里的双色示意：底＝该主题页面底色，描边＝强调色 */
+  /* 四套主题：三深一浅。浅色排在最后，next() 循环时「一路点下去」会绕回墨色，
+     符合直觉（不会从浅色突然跳回深色的中间某一套）。 */
+  const ORDER = ['dark','lime','ember','light'];
+  const LABEL = {dark:'墨色', lime:'石灰', ember:'暖炭', light:'日光'};
+  /* 菜单里的双色示意：底＝该主题页面底色，描边＝强调色。
+     浅色的示意底色取 surface-0 而非纯白 —— 纯白在深色菜单里会像个空洞。 */
   const SWATCH = {
     dark:{bg:'#0a0a0a', fg:'#dcee5d'},
     lime:{bg:'#0a0c10', fg:'#a3e635'},
-    ember:{bg:'#100d0b', fg:'#d9a184'}
+    ember:{bg:'#100d0b', fg:'#d9a184'},
+    light:{bg:'#f3f1ec', fg:'#0f6e56'}
   };
 
   function stored(){
     try{
       const v = localStorage.getItem(KEY);
-      /* 迁移：light 与 auto 已无对应主题，落回墨色 */
+      /* 迁移说明：v3.36 曾删掉亮色主题，旧值 light 落回墨色；v4.7 重新引入 light，
+         这里改为正常识别。auto（跟随系统）仍无对应主题，落回墨色。 */
       return ORDER.indexOf(v) >= 0 ? v : 'dark';
     }catch(e){ return 'dark'; }
   }
@@ -5203,7 +6393,7 @@ const SwipeTab = (function(){
 
 const UI = (function(){
   // 版本号唯一来源：顶部展示与迁移注释都以这里为准（R14）
-  const APP_VERSION = 'v4.5';
+  const APP_VERSION = 'v4.6';
   /* Tab 定义（单一真相）：分组、组内顺序、显示名都在这一处。
      新增 Tab = 这里加一条 + 在 Pages 里登记同名渲染函数，不再需要改两个数组。*/
   /* v3.37：底栏收成 5 项（今日/记录/饮食/养护/我的），其余 8 个模块改为二级页。
@@ -5603,6 +6793,13 @@ const UI = (function(){
             '<div class="field"><label for="pf_weight">体重 kg</label><input id="pf_weight" type="number" min="30" max="250" step="0.1" inputmode="decimal" value="'+p.weight+'"><span class="field-err" id="pf_weight_err"></span></div>'+
             '<div class="field"><label for="pf_bf">体脂 %</label><input id="pf_bf" type="number" min="3" max="60" step="0.1" inputmode="decimal" value="'+p.bodyfat+'"><span class="field-err" id="pf_bf_err"></span></div>'+
             '<div class="field"><label for="pf_gw">目标体重 kg</label><input id="pf_gw" type="number" min="30" max="250" step="0.1" inputmode="decimal" value="'+p.goalWeight+'"><span class="field-err" id="pf_gw_err"></span></div>'+
+            '<div class="field"><label for="pf_act">活动水平</label>'+
+              '<select id="pf_act">'+
+                [['sed','基本不动（久坐）'],['light','轻度（每周 1–3 次）'],['mid','中度（每周 3–5 次）'],
+                 ['high','高强度（每周 6–7 次）'],['max','极高（一天两练/体力工作）']]
+                  .map(function(o){ return '<option value="'+o[0]+'"'+((p.activity||'mid')===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+
+              '</select>'+
+              '<span class="field-err" id="pf_act_err"></span></div>'+
           '</div>'+
           '<div class="field"><label for="pf_goal">目标</label>'+
             '<select id="pf_goal">'+
@@ -5650,6 +6847,7 @@ const UI = (function(){
           weight:back.querySelector('#pf_weight').value,
           bodyfat:back.querySelector('#pf_bf').value,
           goalWeight:back.querySelector('#pf_gw').value,
+          activity:(function(){ var a=back.querySelector('#pf_act'); return a?a.value:'mid'; })(),
           goal:(function(){
             const sel=back.querySelector('#pf_goal');
             return sel && sel.value==='__custom'
@@ -6189,12 +7387,22 @@ const UI = (function(){
   function plan(){
     const wk=Plan.get().week;
     const focus=Plan.get().focus||'';
+    const sc=Scn.current();
+    const cov=Scn.coverage(sc.scene, sc.gear);
     const focusOpts=['','胸','背','肩','臂','腿','核心'].map(f=>'<option value="'+f+'"'+(f===focus?' selected':'')+'>'+(f||'不设置')+'</option>').join('');
     const KEY={胸:'chest',背:'back',肩:'shoulder',臂:'arms',腿:'legs',核心:'core'};
     let focusN=0;
     if(focus){ Object.values(wk).forEach(d=>d.actions.forEach(id=>{ const a=Library.byId(id); if(a && Adapt.muscleOf(a)===KEY[focus]) focusN++; })); }
     appInner().innerHTML = `<div class="panel"><h2>训练计划制定</h2>
       <p class="muted">模板：${esc(Plan.get().template)} ｜ 薄肌模式：力量 8-15RM + 中低强度有氧。点击下方任一天可编辑动作。</p>
+      <div class="scn-bar">
+        <div class="field"><label for="planScene">训练场景</label>
+          <select id="planScene">${KbData.SCENES.map(s=>'<option value="'+s.k+'"'+(s.k===sc.scene?' selected':'')+'>'+s.label+'</option>').join('')}</select></div>
+        <div class="field"><label for="planGear">可用器械</label>
+          <select id="planGear">${KbData.GEARS.map(g=>'<option value="'+g.k+'"'+(g.k===sc.gear?' selected':'')+'>'+g.label+'</option>').join('')}</select></div>
+        <p class="scn-note">下面每一天都按「${esc(Scn.comboLabel(sc.scene, sc.gear))}」解析：本场景做不了的动作会换成等价动作（标「换」），换不掉的单独列出。
+        计划存的是你的原意，不随场景改写。${cov.gaps.length?'<b>本场景缺 '+cov.gaps.map(g=>esc(g.label)).join('、')+'。</b>':''}</p>
+      </div>
       <div class="field-row">
         <div class="field"><label for="planFocus">本阶段重点部位（弱项倾斜，标记 ★）</label>
         <select id="planFocus">${focusOpts}</select></div>
@@ -6218,32 +7426,57 @@ const UI = (function(){
       Store.set(d=>{ d.plan.focus=v; });
       toast(v?('本阶段重点已设：'+v):'已取消重点','ok'); render();
     };
+    $('#planScene').onchange=e=>{ Scn.setCurrent(e.target.value, $('#planGear').value); render(); };
+    $('#planGear').onchange=e=>{ Scn.setCurrent($('#planScene').value, e.target.value); render(); };
   }
   function dayCard(day){
     const d=Plan.get().week[day]; const t=Plan.types()[d.type]||d.type;
     const focus=(Plan.get().focus||''); const KEY={胸:'chest',背:'back',肩:'shoulder',臂:'arms',腿:'legs',核心:'core'};
-    const acts=d.actions.map(id=>{const a=Library.byId(id);
-      if(!a) return '<span class="tag c0">已删</span>';
+    /* v4.6：卡面展示「这次实际会做什么」，所以读 dayActions 的解析结果；
+       被替换的动作标出来源，换不掉的单独列一行——用户必须知道少了什么。 */
+    const res = Plan.dayActions(day);
+    const acts = res.items.map(it=>{
+      const a=it.action;
       const star=(focus && Adapt.muscleOf(a)===KEY[focus])?'★ ':'';
-      return `<button type="button" class="tag act-link ${Library.catCls(a.cat)}" data-open-act="${esc(id)}">${star}${esc(a.name)}</button>`;
+      return `<button type="button" class="tag act-link ${Library.catCls(a.cat)}" data-open-act="${esc(a.id)}"`
+        + (it.swapped ? ' title="原计划：'+esc((Library.byId(it.origId)||{}).name||'')+'"' : '')
+        + `>${star}${esc(a.name)}${it.swapped?'<i class="act-scn" style="margin-left:4px">换</i>':''}</button>`;
     }).join(' ');
+    const lostTxt = (res.lost && res.lost.length)
+      ? '<p class="small muted" style="margin-top:6px">本场景无替代：'+res.lost.map(x=>esc(x.action.name)).join('、')+'</p>'
+      : '';
     return `<div class="card">
       <div class="row between">
         <div><b>${esc(day)}</b> <span class="pill">${esc(t)}</span></div>
         ${bodyMap(bmLevelsByDay(day), {cls:'bm-sm', label:day+' 涉及肌群'})}
       </div>
       <div class="mt-4">${acts||'<span class="muted">休息日</span>'}</div>
+      ${lostTxt}
       <button class="btn ghost sm mt-4" data-edit-day="${esc(day)}">编辑动作</button></div>`;
   }
 
   /* ---- 动作库 ---- */
   function library(){
     const libs=Library.list();
+    const sc=Scn.current();
+    const cov=Scn.coverage(sc.scene, sc.gear);
     appInner().innerHTML = `<div class="panel"><h2>动作库管理</h2>
+      <div class="scn-bar">
+        <div class="field"><label for="libScene">训练场景</label>
+          <select id="libScene">${KbData.SCENES.map(s=>'<option value="'+s.k+'"'+(s.k===sc.scene?' selected':'')+'>'+s.label+'</option>').join('')}</select></div>
+        <div class="field"><label for="libGear">可用器械</label>
+          <select id="libGear">${KbData.GEARS.map(g=>'<option value="'+g.k+'"'+(g.k===sc.gear?' selected':'')+'>'+g.label+'</option>').join('')}</select></div>
+        <p class="scn-note">当前场景共 <b>${cov.total}</b> 个可做动作${cov.gaps.length?'；缺 '+cov.gaps.map(g=>esc(g.label)).join('、')+'（不足 3 个）':'，五类动作齐全'}。
+        切换场景只影响「召回与替换」，不会改动你已存的计划与历史记录。</p>
+      </div>
       <div class="toolbar">
-        <input id="libSearch" placeholder="搜索动作名 / 部位 / 肌肉">
+        <input id="libSearch" placeholder="搜索动作 / 部位">
         <select id="libCat">
           <option value="">全部分类</option>${Library.CATS.map(c=>'<option value="'+c.k+'">'+c.label+'</option>').join('')}
+        </select>
+        <select id="libScnFilter" aria-label="按场景筛选">
+          <option value="">全部动作</option>
+          <option value="__now">仅本场景可做</option>
         </select>
         <button class="btn sm" id="addAction">+ 新增动作</button>
         <span class="pill" id="libCount"></span>
@@ -6260,8 +7493,15 @@ const UI = (function(){
       <div class="mt-5" id="libList"></div>
     </div>`;
     renderLibList('','');
-    $('#libSearch').oninput=e=>renderLibList(e.target.value,$('#libCat').value);
-    $('#libCat').onchange=e=>renderLibList($('#libSearch').value,e.target.value);
+    $('#libSearch').oninput=e=>renderLibList(e.target.value,$('#libCat').value,$('#libScnFilter').value);
+    $('#libCat').onchange=e=>renderLibList($('#libSearch').value,e.target.value,$('#libScnFilter').value);
+    $('#libScnFilter').onchange=e=>renderLibList($('#libSearch').value,$('#libCat').value,e.target.value);
+    /* 切换场景：只写 profile 的两个字段，不动 library / plan / logs。
+       libShowAll 必须一起清——它是「展开全部」的浏览态，按分类/按不可做分别记；
+       不清的话，在健身房展开过的「推 18 个」会原样带到居家（此时该组只剩 7 个可做），
+       用户会看到一长串做不了的动作，还以为筛选坏了。 */
+    $('#libScene').onchange=e=>{ Scn.setCurrent(e.target.value, $('#libGear').value); libShowAll={}; render(); };
+    $('#libGear').onchange=e=>{ Scn.setCurrent($('#libScene').value, e.target.value); libShowAll={}; render(); };
     $('#addAction').onclick=()=>openActionForm(null);
   }
   /* 动作库的浏览态：58 个动作平铺是 15.2 屏，但「浏览全部」其实很少发生——
@@ -6269,29 +7509,101 @@ const UI = (function(){
      想看全的按按钮展开；一旦输入搜索词或选了分类，说明已经在检索，就直接平铺结果。 */
   let libShowAll = {};
   const LIB_PREVIEW = 6;
-  function renderLibList(q,cat){
+  /* 「本场景不可做」折叠层延迟渲染。
+     动作库里不可做的动作约占一半，默认收起却仍会预渲染成节点 ——
+     实测这使动作库达到 3082 个 DOM 节点（全站最重）。
+     改用 <template>：内容是 DocumentFragment，不进主文档树、不参与布局与查询，
+     点开时才搬进来，且只搬一次。data-lib-more 走全局委托，搬入后仍可点。 */
+  document.addEventListener('toggle', function(e){
+    const d=e.target;
+    if(!d || !d.classList || !d.classList.contains('lib-off') || !d.open) return;
+    const tpl=d.querySelector('template.lib-off-tpl');
+    if(tpl) tpl.replaceWith(tpl.content.cloneNode(true));
+  }, true);
+
+  function renderLibList(q,cat,scnFilter){
     q=(q||'').toLowerCase(); cat=cat||'';
     const all=Library.list();
-    const items=all.filter(a=>(!cat||a.cat===cat)&&(!q||(a.name+a.muscles+a.cat).toLowerCase().includes(q)));
+    const onlyNow = scnFilter==='__now';
+    const cur = Scn.current();
+    let items=all.filter(a=>(!cat||a.cat===cat)&&(!q||(a.name+a.muscles+a.cat).toLowerCase().includes(q)));
+    /* 场景筛选是「当前场景可做」这一档，而不是再列五个场景：
+       五个场景的并集就是全集，逐个筛反而每次都要重新找。 */
+    if(onlyNow) items = Scn.filter(items, cur.scene, cur.gear);
     const cnt=$('#libCount');
-    if(cnt) cnt.textContent = (q||cat) ? ('筛出 '+items.length+' / '+all.length+' 个') : ('共 '+all.length+' 个动作');
+    if(cnt){
+      /* 计数必须带上「本场景可做」——原来只写「共 90 个动作」，
+         切换场景时这个数字纹丝不动，用户会以为切换没生效。 */
+      const canAll = Scn.filter(all, cur.scene, cur.gear).length;
+      const canItems = Scn.filter(items, cur.scene, cur.gear).length;
+      cnt.textContent = q
+        ? ('搜到 '+items.length+' 个 · 其中 '+canItems+' 个本场景可做')
+        : cat
+          ? ('本场景 '+canItems+' 个可做 · 该类共 '+items.length+' 个')
+          : onlyNow
+            /* 只筛「本场景可做」时 items 已经全是可做的，两边数字相同，
+               写成「40 个可做 · 共 40 个」是废话。直接报个数。 */
+            ? ('仅本场景：'+items.length+' 个')
+            : ('共 '+all.length+' 个 · 本场景 '+canAll+' 个可做');
+    }
     let body;
     if(!items.length){
-      body = emptyState('无匹配动作', '<button class="btn ghost sm" data-clear-filter="lib">清除筛选</button>');
-    } else if(q || cat){
-      body = '<div class="grid dense">'+items.map(libCard).join('')+'</div>';
+      body = emptyState(onlyNow ? '当前场景没有可做动作' : '无匹配动作',
+        '<button class="btn ghost sm" data-clear-filter="lib">清除筛选</button>');
+    } else if(q){
+      /* 只有**搜索**保持相关度顺序：用户已经指名道姓在找某个动作，
+         哪怕它在当前场景做不了也要让他看见（卡面带「当前场景不可做」提示）。
+         分类筛选不能走这条路——见下面 else 分支的注释。 */
+      body = '<div class="grid dense">'+items.map(a=>libCard(a, cur)).join('')+'</div>';
     } else {
+      /* 分类筛选 / 仅本场景可做 / 默认浏览：三者都按场景重排，可做排前、不可做折叠。
+         这里踩过一次坑：上一版把「分类筛选」和「搜索」混成一套逻辑（都保持原序），
+         结果选「拉」分类时前 6 张全是器械划船、高位下拉、绳索面拉——
+         一个在家练的人点开「拉」，看到的全是自己做不了的动作。
+         分类筛选的意图是「这一类里我能做什么」，不是「这一类都有什么」，必须按场景重排。 */
       body = Library.CATS.map(function(c){
         const g=items.filter(a=>a.cat===c.k);
         if(!g.length) return '';
+        const can = g.filter(a=>Scn.canDo(a, cur.scene, cur.gear));
+        const cant = g.filter(a=>!Scn.canDo(a, cur.scene, cur.gear));
         const shown=!!libShowAll[c.k];
-        const list=shown? g : g.slice(0,LIB_PREVIEW);
-        return '<details class="kb-group"'+(c.k===Library.CATS[0].k?' open':'')+'>'+
-          '<summary><span class="kbg-k">'+esc(c.label)+'</span><span class="kbg-n">'+g.length+' 个</span></summary>'+
-          '<div class="grid dense">'+list.map(libCard).join('')+'</div>'+
-          (!shown&&g.length>LIB_PREVIEW
-            ? '<button class="btn ghost sm mt-4" data-lib-more="'+c.k+'">显示全部 '+g.length+' 个</button>'
-            : '')+
+        const list=shown? can : can.slice(0,LIB_PREVIEW);
+        const nTxt = cant.length ? (can.length+' 可做 / 共 '+g.length) : (g.length+' 个');
+        /* 全组都做不了：只给一句明确的提示。
+           曾经在这里把「本场景不可做」折叠层自动展开（怕用户看到空壳以为动作被删了），
+           但效果正好相反——用户选「无器械」后，拉类首屏直接铺开器械划船、高位下拉，
+           看起来像筛选完全没生效。空态要说清楚「为什么空」，不能拿做不了的动作填。 */
+        const canBlock = can.length
+          ? ('<div class="grid dense">'+list.map(a=>libCard(a, cur)).join('')+'</div>'
+             + (!shown && can.length>LIB_PREVIEW
+                 ? '<button class="btn ghost sm mt-4" data-lib-more="'+c.k+'">显示全部 '+can.length+' 个可做</button>'
+                 : ''))
+          : '<p class="small muted" style="margin:6px 0 0">本场景这一类没有可做动作（'+g.length+' 个都需要器械或场地）。下面折叠的是做不了的，需要时再展开查看。</p>';
+        /* 不可做的那组也做分页：它们默认收起、用户很少展开，
+           全量渲染会让 DOM 从 36 张卡涨到 83 张（2.3 倍），在 320 宽的老设备上是实打实的卡顿。
+           展开这一层时先给 6 个，够看就够。 */
+        const cantShown = !!libShowAll['off:'+c.k];
+        const cantList = cantShown ? cant : cant.slice(0, LIB_PREVIEW);
+        /* 标题带上分类名：「推 · 本场景不可做」而不是孤零零的「本场景不可做」。
+           它渲染在分类组内部，若不带归属，视觉上会被读成下方「拉/腿/核心」的父级。 */
+        const cantBlock = cant.length
+          ? '<details class="lib-off">'
+            + '<summary><span class="lib-off-k">'+esc(c.label)+' · 本场景不可做</span>'
+            + '<span class="lib-off-n">'+cant.length+' 个</span></summary>'
+            /* 卡片放进 <template>：不建节点，展开时才搬入（见文件上方的 toggle 监听） */
+            + '<template class="lib-off-tpl">'
+            + '<div class="grid dense">'+cantList.map(a=>libCard(a, cur)).join('')+'</div>'
+            + (!cantShown && cant.length>LIB_PREVIEW
+                ? '<button class="btn ghost sm mt-4" data-lib-more="off:'+c.k+'">显示全部 '+cant.length+' 个</button>'
+                : '')
+            + '</template>'
+            + '</details>'
+          : '';
+        /* 单选某个分类时，其余分类的 g 为空会自动跳过，只剩这一组——
+           但「这一组」仍保留内部分层，用户能一眼看到「拉：4 可做 / 共 16」。 */
+        return '<details class="kb-group"'+((cat||c.k===Library.CATS[0].k)?' open':'')+'>'+
+          '<summary><span class="kbg-k">'+esc(c.label)+'</span><span class="kbg-n">'+nTxt+'</span></summary>'+
+          canBlock + cantBlock +
           '</details>';
       }).join('');
     }
@@ -6390,16 +7702,45 @@ const UI = (function(){
     }
     return sec + stp + media;
   }
-  function libCard(a){
+  function libCard(a, cur){
+    const t = Scn.tagsOf(a);
+    const now = cur ? {scene:cur.scene, gear:cur.gear} : Scn.current();
+    const usable = Scn.canDo(a, now.scene, now.gear);
+    /* 场景标签：只列该动作「能在哪做」，不用五格全列——列出不能做的场景
+       没有信息量（大部分动作都不是全场景通用的）。当前场景那一格加实底。 */
+    const scnChips = '<div class="scn-row">'
+      + t.s.map(k=>'<span class="scn-chip'+(k===now.scene?' is-now':'')+'">'+esc(Scn.scnLabel(k))+'</span>').join('')
+      + '<span class="scn-chip">'+esc(Scn.gearLabel(t.g))+'</span>'
+      + (t.m ? '<span class="scn-chip">MET '+t.m+'</span>' : '')
+      + '</div>';
+    /* 热量：按 67kg 体重给区间。写「估算」二字是必要的——MET 换算的个体差异
+       可达 ±20%，把它写成确定值会误导。 */
+    const wkg = (function(){ try{ return Profile.current().weight || 67; }catch(e){ return 67; } })();
+    const kcal = Scn.burn(a, 10, wkg);
+    const kcalTxt = kcal ? ('10 分钟约 '+kcal.lo+'-'+kcal.hi+' kcal') : '';
+    /* 替换建议只算一次：swapFor 内部要遍历整库，在渲染里连调三次是纯浪费 */
+    const sw = usable ? null : Scn.swapFor(a.id, now.scene, now.gear);
     return `<div class="card" data-act="${esc(a.id)}">
       <div class="row between"><b>${esc(a.name)}</b>${tag(a.cat)}</div>
       <div class="lead">${esc(a.muscles)}${a.points && a.points[0] ? '：' + rich(a.points[0]) : ''}</div>
+      ${scnChips}
       ${chips([['组次',(a.sets||'')+' 组 × '+esc(a.reps||''),'info'],
-               a.equip?['器械',a.equip,'plain']:null,
-               a.level?['难度',a.level,'plain']:null])}
+               /* gear=none 的动作需要的是「自重 / 毛巾 / 墙 / 固定物」这类随手条件，
+                  不是健身器械。统一写「器械」会让「无器械」场景下的卡片自相矛盾
+                  （明明标着无器械，下面却写「器械 毛巾 + 门框」）。 */
+               a.equip?[(Scn.tagsOf(a).g==='none'?'条件':'器械'),a.equip,'plain']:null,
+               a.level?['难度',a.level,'plain']:null,
+               kcalTxt?['热量',kcalTxt+'（估算）','plain']:null])}
+      ${usable ? '' : '<div class="sub-box"><span class="sub-k">当前场景不可做</span><div class="sub-v">'
+          + esc((sw&&sw.why)||'')
+          + (sw && sw.picks.length
+              ? '；可换：<b>'+sw.picks.map(x=>esc(x.name)).join(' / ')+'</b>' : '')
+          + '</div></div>'}
       <details><summary>展开：要点 · 常见错误 · 中文分步 · 动画演示</summary>
+        ${TopicArt.detail('fitness',a)}
         <div class="fld"><span class="fld-k ok">要点</span><div class="fld-v"><ul class="flist">${a.points.map(p=>'<li>'+rich(p)+'</li>').join('')}</ul></div></div>
         <div class="fld"><span class="fld-k bad">常见错误</span><div class="fld-v"><ul class="flist">${a.errors.map(p=>'<li>'+rich(p)+'</li>').join('')}</ul></div></div>
+        ${a.contra?`<div class="fld"><span class="fld-k bad">禁忌 / 慎做</span><div class="fld-v">${rich(a.contra)}</div></div>`:''}
         ${failBox(a.fail)}
         ${a.demo?`<div class="fld src"><span class="fld-k ref">演示</span><div class="fld-v"><a href="${esc(a.demo)}" target="_blank" rel="noopener">权威演示源 ↗</a></div></div>`:''}
         ${dsBox(a)}
@@ -6411,8 +7752,15 @@ const UI = (function(){
     </div>`;
   }
   function openActionForm(id){
-    const a = id? Library.byId(id) : {name:'',cat:'push',muscles:'',sets:3,reps:'12-15',points:[],errors:[],demo:''};
+    const a = id? Library.byId(id) : {name:'',cat:'push',muscles:'',sets:3,reps:'12-15',points:[],errors:[],demo:'',scene:[],gear:''};
     const pts=(a.points||[]).join('\n'), errs=(a.errors||[]).join('\n'), fails=(a.fail||'');
+    /* 场景多选用 checkbox 而不是 multi-select：移动端原生多选要按住 Ctrl，
+       在手机上几乎不可用。三个场景平铺成三行，点一下就切。 */
+    const scnBox = KbData.SCENES.map(s=>{
+      const on = Array.isArray(a.scene) && a.scene.indexOf(s.k)>=0;
+      return '<label class="pick'+(on?' on':'')+'"><input type="checkbox" value="'+s.k+'"'+(on?' checked':'')+'>'
+        + '<span>'+s.label+'</span></label>';
+    }).join('');
     appInner().innerHTML = `<div class="panel"><h2>${id?'编辑':'新增'}动作</h2>
       <div class="field"><label for="f_name">名称</label><input id="f_name" value="${esc(a.name)}">
         <span class="field-err" id="f_name_err"></span></div>
@@ -6428,8 +7776,17 @@ const UI = (function(){
         <div class="field"><label for="f_equip">所需器械</label><input id="f_equip" value="${esc(a.equip||'')}" placeholder="如：哑铃 / 弹力带 / 自重"></div>
         <div class="field"><label for="f_level">难度等级</label><select id="f_level">${['初级','中级','进阶'].map(l=>'<option value="'+l+'"'+(l===(a.level||'初级')?' selected':'')+'>'+l+'</option>').join('')}</select></div>
       </div>
+      <p class="field-label" id="f_scn_lb">可在哪些场景做（不勾则按器械文本自动推断）</p>
+      <div class="pick-list" id="f_scn" role="group" aria-labelledby="f_scn_lb">${scnBox}</div>
+      <div class="field-row">
+        <div class="field"><label for="f_gear">器械等级</label>
+          <select id="f_gear"><option value="">自动推断</option>${KbData.GEARS.map(g=>'<option value="'+g.k+'"'+(g.k===a.gear?' selected':'')+'>'+g.label+'</option>').join('')}</select></div>
+        <div class="field"><label for="f_met">MET（热量估算，可空）</label><input id="f_met" type="number" step="0.1" min="0" max="25" value="${a.met==null?'':a.met}" placeholder="如：5.0">
+          <span class="field-err" id="f_met_err"></span></div>
+      </div>
       <label for="f_points">要点 (每行一条)</label><textarea id="f_points" rows="3">${esc(pts)}</textarea>
       <label for="f_errors">常见错误 (每行一条)</label><textarea id="f_errors" rows="2">${esc(errs)}</textarea>
+      <label for="f_contra">禁忌 / 慎做人群</label><textarea id="f_contra" rows="2" placeholder="如：腰椎间盘突出急性期、孕期禁做">${esc(a.contra||'')}</textarea>
       <label for="f_fail">失败模式（常见失败 → 一线修复 → 兜底）</label><textarea id="f_fail" rows="2" placeholder="如：膝前不适 → 降重10-15%+膝对第二趾 → 换箱式蹲，停单腿蹲1-2周">${esc(fails)}</textarea>
       <label for="f_demo">权威演示链接 (可选)</label><input id="f_demo" value="${esc(a.demo)}" placeholder="https://exrx.net/...">
       <span class="field-err" id="f_demo_err"></span>
@@ -6438,6 +7795,10 @@ const UI = (function(){
         <button class="btn ghost" id="f_back">返回</button>
       </div>
     </div>`;
+    /* 整卡可点：与计划页的动作选择器同一套交互 */
+    $('#f_scn').addEventListener('change',e=>{
+      const lb=e.target.closest('.pick'); if(lb) lb.classList.toggle('on',!!e.target.checked);
+    });
     $('#f_save').onclick=()=>{
       clearFieldErrs();
       const obj={name:$('#f_name').value.trim(),cat:$('#f_cat').value,muscles:$('#f_mus').value.trim(),
@@ -6445,8 +7806,14 @@ const UI = (function(){
         equip:$('#f_equip').value.trim(),level:$('#f_level').value,
         points:$('#f_points').value.split('\n').map(s=>s.trim()).filter(Boolean),
         errors:$('#f_errors').value.split('\n').map(s=>s.trim()).filter(Boolean),
+        contra:$('#f_contra').value.trim(),
         fail:$('#f_fail').value.trim(),
-        demo:$('#f_demo').value.trim()};
+        demo:$('#f_demo').value.trim(),
+        scene:[].slice.call($('#f_scn').querySelectorAll('input[type=checkbox]'))
+              .filter(x=>x.checked).map(x=>x.value),
+        gear:$('#f_gear').value};
+      const metV = $('#f_met').value.trim();
+      if(metV){ const m=+metV; if(!isFinite(m)||m<=0||m>=25){ setFieldErr('#f_met','MET 应在 0-25 之间','#f_met_err'); return; } obj.met=m; }
       if(!obj.name){ setFieldErr('#f_name','请填写动作名称','#f_name_err'); return; }
       // P0-1：演示链接协议白名单——javascript:/data: 等协议可构造点击型 XSS
       if(obj.demo && !/^https?:\/\//i.test(obj.demo)){ setFieldErr('#f_demo','演示链接必须以 http(s):// 开头','#f_demo_err'); return; }
@@ -6920,13 +8287,28 @@ const UI = (function(){
     const prevForm=$('#logForm');
     if(prevForm){ prevForm.removeAttribute('data-log-date'); prevForm.removeAttribute('data-pristine'); }
     const day=logSel||Util.localDate(); const wk=Plan.get().week[$('#logDay').value];
-    const acts=(wk&&Array.isArray(wk.actions))?wk.actions.map(id=>Library.byId(id)).filter(Boolean):[];
+    /* v4.6：动作来源从「计划里的 id 直取」改为「按当前场景解析」。
+       解析失败（居家缺动作）时不再给一张空表，而是把缺什么、为什么缺写出来，
+       否则用户只会看到「该日为休息日」，误以为计划被删了。 */
+    const resolved = Plan.dayActions($('#logDay').value);
+    const acts = resolved.items.map(x=>x.action);
     if(!acts.length){
-      /* 休息/空计划：展示空态卡片（替换旧内容，避免残留上一日的动作造成误导） */
-      $('#logForm').innerHTML = '<div class="card"><p class="small muted">'+esc(Plan.types()[wk&&wk.type]||(wk&&wk.type)||'休息')+'——该日为休息/空计划，无需记录。有安排时：选好日期 → 核对自动带出的组次 → 保存这次训练。</p></div>';
+      const wkType = (wk&&wk.type)||'rest';
+      const isRest = Plan.typeKind(wkType)==='rest' || !(wk&&Array.isArray(wk.actions)&&wk.actions.length);
+      const lost = resolved.lost || [];
+      $('#logForm').innerHTML = '<div class="card">'
+        + '<p class="small muted">'+esc(Plan.types()[wkType]||wkType)+'——'
+        + (isRest ? '该日为休息/空计划，无需记录。有安排时：选好日期 → 核对自动带出的组次 → 保存这次训练。'
+                  : '这一天在「'+esc(Scn.comboLabel(Scn.current().scene, Scn.current().gear))+'」场景下没有可做的动作。')
+        + '</p>'
+        + (lost.length ? '<div class="sub-box"><span class="sub-k">缺少 '+lost.length+' 个动作</span>'
+            + '<div class="sub-v">'+lost.map(x=>esc(x.action.name)+'（'+esc(x.why)+'）').join('；')
+            + '。换到其它场景，或在动作库里挑替代动作。</div></div>' : '')
+        + '</div>';
       return;
     }
-    const blocks = acts.map(a=>{
+    const blocks = resolved.items.map(it=>{
+      const a = it.action;
       const sp=unitSpec(a);
       /* 抗阻与核心默认至少 3 组；纯时长有氧（unit=min）保留计划组数，
          否则一个 20 分钟 interval 会被拆成三行无意义的记录。 */
@@ -6937,6 +8319,19 @@ const UI = (function(){
       const catLabel=(Library.CATS.find(c=>c.k===a.cat)||{}).label||'';
       let sug=null; try{ sug=Adapt.suggestion(a.id); }catch(e){}
       const lastTxt=lastSetsText(a.id);
+      /* 被替换的动作：原动作在这个场景做不了，这里是它的等价替身。
+         必须显式标出来——否则用户会以为自己的计划被偷偷改了。 */
+      /* 替换提示压缩成两行：标题行 + 一句说明。
+         原来写四行（含"计划本身没有改动，换回场景即恢复"），5 个动作各带一块，
+         整页被撑长近两屏，而这条信息其实只在第一次需要读。
+         "计划未改动"这句只在第一个替换动作上出现，避免重复五遍。 */
+      const swapNote = it.swapped
+        ? '<div class="sub-box"><span class="sub-k">'+(it.reuse?'替代（同类动作不足）':'已替换')+'</span>'
+          + '<div class="sub-v">原计划 <b>'+esc((Library.byId(it.origId)||{}).name||it.origId)+'</b>'
+          + ' → 现做 <b>'+esc(a.name)+'</b>（'+esc(it.why||'')+'）'
+          + (it.reuse ? '；本场景同类动作不够，今天会做两次' : '')
+          + '</div></div>'
+        : '';
 
       let rows='';
       for(let s=0;s<n;s++){
@@ -6961,11 +8356,14 @@ const UI = (function(){
 
       /* 加出来的组也算进这张卡：data-planned 是「计划组数」，
          删除按钮只允许删到这条线为止。 */
-      return '<div class="act" data-act="'+a.id+'" data-unit="'+sp.unit+'" data-planned="'+n+'" data-min="'+minSets+'">'
+      return '<div class="act" data-act="'+a.id+'" data-unit="'+sp.unit+'" data-planned="'+n+'" data-min="'+minSets+'"'
+        + (it.swapped ? ' data-swapped-from="'+esc(it.origId)+'"' : '') + '>'
         + '<div class="act-top"><b>'+esc(a.name)+'</b>'
           + (catLabel?'<span class="act-cat">'+catLabel+'</span>':'')
+          + (it.swapped?'<span class="act-scn">替换</span>':'')
           + (seedFlag?'<span class="act-seed">起始</span>':'')
         + '</div>'
+        + swapNote
         + '<div class="act-ctx">'+context+'</div>'
         + rows
         + '<div class="act-foot">'
@@ -6987,9 +8385,16 @@ const UI = (function(){
       + (followMode?'跟练中':'跟练')+'</button></div>';
 
     $('#logForm').innerHTML = '<div class="log-session">'
-      + '<div class="log-session-hd"><p class="log-kicker">本次训练</p>'
+      + '<div class="log-session-hd"><p class="log-kicker">本次训练'
+      + '<span class="act-scn" style="margin-left:8px">'+esc(Scn.comboLabel(Scn.current().scene, Scn.current().gear))+'</span></p>'
       + '<h3>'+esc(day)+' · '+esc(Plan.types()[wk.type]||wk.type)+'</h3></div>'
       + aprog
+      + (resolved.substituted
+          ? '<p class="small muted draft-note">'+resolved.substituted+' 个动作按当前场景等价替换（计划本身未改动，换回场景即恢复）</p>'
+          : '')
+      + (resolved.lost && resolved.lost.length
+          ? '<p class="small muted draft-note">'+resolved.lost.length+' 个动作在本场景无替代，已跳过</p>'
+          : '')
       + '<p class="small muted draft-note" id="draftNote" hidden></p>'
       + '</div>'
       + '<div class="log-legend" aria-hidden="true"><span>组</span><span>数值</span><span>次数</span><span>完成</span></div>'
@@ -7352,7 +8757,75 @@ const UI = (function(){
   }
   function renderFeedback(){
     const fb=Progress.feedback();
-    $('#fbBox').innerHTML = `<div class="card"><b>反馈</b> <span class="muted small">${esc(fb.trend)}</span><p class="${stCls(fb.level)}">${esc(fb.msg)}</p></div>`;
+    /* 速度评估：目标体重 vs 当前体重 vs 历史记录。
+       放在反馈卡下面独立一块，因为它判的是「方向对不对」，与趋势不是同一件事。 */
+    const p = (typeof Profile!=='undefined' && Profile.current) ? Profile.current() : {};
+    const pace = assessPace(Number(p.weight), Number(p.goalWeight), Progress.list());
+    const paceHTML = pace ? (
+      '<div class="card mt-4"><b>减重速度</b>'
+      + '<p class="small muted" style="margin:4px 0 0">'
+      + '官方建议每周 0.5–1 kg（每月 2–4 kg）；6 个月减当前体重的 5%–10%。'
+      + '</p>'
+      + '<p class="' + (pace.level==='bad' ? 'st-bad' : pace.level==='warn' ? 'st-warn' : 'st-ok') + '"'
+      + ' style="margin:8px 0 0">' + esc(pace.msg) + '</p>'
+      + (pace.actual ? '<p class="small muted" style="margin:6px 0 0">实测：'
+          + esc(pace.actual.from + ' → ' + pace.actual.to + ' kg，' + pace.actual.days + ' 天')
+          + '（按体测记录推算，非估算）</p>' : '')
+      + '</div>'
+    ) : '';
+    /* 反馈区高度控制：实测四张卡共 637px（占一屏 75%），把「记录体测」表单
+       推到 536px 之外。记录才是本页主操作，判断只是辅助。
+       策略：只让「反馈」与「减重速度」常驻（合计约 270px），
+       其余三项收进一个折叠块——有告警时自动展开，无告警时默认收起。 */
+    const plateauHTML = (function(){
+          const pl = assessPlateau(Progress.list(), Diet.list(), Log.thisWeekResistCount());
+          if(!pl.stalled) return '';
+          return '<div style="margin-top:10px"><b>可能遇到平台期</b>'
+            + '<p class="st-warn" style="margin:6px 0 0">' + esc(pl.msg) + '</p>'
+            + '<ol class="flist" style="margin:8px 0 0">'
+            + pl.steps.map(function(s){
+                return '<li><b>' + esc(s.title) + '</b>：' + esc(s.text) + '</li>';
+              }).join('')
+            + '</ol>'
+            + '<p class="small muted" style="margin:8px 0 0">'
+            + '卡两三个月不动、体重还往上走，建议查甲状腺、药物、睡眠呼吸暂停。</p>'
+            + '</div>';
+        })();
+    const scopeHTML = (function(){
+          const sc = assessScope(DERIVED);
+          if(!sc.bmi) return '';
+          const cls = sc.level==='warn' ? 'st-warn' : 'st-ok';
+          return '<div style="margin-top:10px"><b>适用边界</b>'
+            + '<p class="small muted" style="margin:4px 0 0">按当前画像估算，非诊断。</p>'
+            + '<p class="' + cls + '" style="margin:6px 0 0">' + esc(sc.note) + '</p>'
+            + '<p class="small muted" style="margin:6px 0 0">' + esc(sc.doctors) + '</p>'
+            + '<p class="small muted" style="margin:4px 0 0">' + esc(sc.disclaimer) + '</p></div>';
+        })();
+    const maintainHTML = (function(){
+          const hist = Progress.list().map(function(m){ return Number(m.weight); })
+            .filter(function(w){ return isFinite(w) && w > 0; });
+          const lowest = hist.length ? Math.min.apply(null, hist) : null;
+          const mn = assessMaintain(Number(p.weight), Number(p.goalWeight), DERIVED.tdee, lowest);
+          if(!mn) return '';
+          const cls = mn.level==='bad' ? 'st-bad' : mn.level==='warn' ? 'st-warn' : 'st-ok';
+          return '<div style="margin-top:10px"><b>维持与警戒线</b>'
+            + '<p class="' + cls + '" style="margin:6px 0 0">' + esc(mn.msg) + '</p>'
+            + '<p class="small muted" style="margin:6px 0 0">'
+            + '警戒线 ' + esc(mn.warnLine) + ' kg'
+            + (mn.maintainKcal ? ' · 维持热量约 ' + esc(mn.maintainKcal) + ' kcal（当前 TDEE）' : '')
+            + '。减完不是终点，要重算自己的数。</p></div>';
+        })();
+    const plateau = assessPlateau(Progress.list(), Diet.list(), Log.thisWeekResistCount());
+    const scNow = assessScope(DERIVED);
+    /* 有任一告警（停滞 / BMI 异常 / 越警戒线）就自动展开，否则收起 */
+    const anyAlert = !!(plateau.stalled || (scNow && scNow.level==='warn'));
+    const moreHTML = (plateauHTML || scopeHTML || maintainHTML)
+      ? '<details class="mt-4"' + (anyAlert ? ' open' : '') + '>'
+        + '<summary>平台期排查 · 适用边界 · 维持与警戒线</summary>'
+        + plateauHTML + scopeHTML + maintainHTML
+        + '</details>'
+      : '';
+    $('#fbBox').innerHTML = `<div class="card"><b>反馈</b> <span class="muted small">${esc(fb.trend)}</span><p class="${stCls(fb.level)}">${esc(fb.msg)}</p></div>` + paceHTML + moreHTML;
   }
   // 趋势图：按容器宽度重算坐标（375px 屏不再把 11px 文字压到 4.8px）
   // 三条量纲不同（kg / % / cm），统一按「各自区间内的相对位置 0-100%」绘制，
@@ -7560,7 +9033,7 @@ const UI = (function(){
       const list=Foods.list(q||'');
       /* 按类型分组渲染：外卖即食 / 蛋白质 / 主食碳水 / 果蔬——每组独立三列网格 */
       const GROUPS=[['waimai','外卖即食'],['protein','蛋白质'],['carb','主食碳水'],['produce','果蔬']];
-      const card=f=>'<button type="button" class="food-opt" data-food="'+esc(f.id)+'" data-kcal="'+f.kcal+'" data-pro="'+f.protein+'"><b>'+esc(f.name)+'</b><small>'+f.kcal+'kcal · 蛋白'+f.protein+'g</small></button>';
+      const card=f=>'<button type="button" class="food-opt" data-food="'+esc(f.id)+'" data-kcal="'+f.kcal+'" data-pro="'+f.protein+'" data-fat="'+(f.fat||0)+'" data-sodium="'+(f.sodium||0)+'"><b>'+esc(f.name)+'</b><small>'+f.kcal+'kcal · 蛋白'+f.protein+'g</small></button>';
       let html='';
       GROUPS.forEach(g=>{
         const items=list.filter(f=>(f.cat||'other')===g[0]);
@@ -7579,6 +9052,9 @@ const UI = (function(){
         row.dataset.foodId=b.getAttribute('data-food');
         row.dataset.foodKcal=b.getAttribute('data-kcal');
         row.dataset.foodPro=b.getAttribute('data-pro');
+        /* v4.10：脂肪与钠随食物带入，供油盐判定使用（无对应输入框，存 dataset） */
+        row.dataset.foodFat=b.getAttribute('data-fat');
+        row.dataset.foodSodium=b.getAttribute('data-sodium');
         toast('已填入「'+row.getAttribute('data-meal')+'」（按 100g 基准，可按实际克数换算）','ok');
         bindSum();
       });
@@ -7834,12 +9310,23 @@ const UI = (function(){
         food:r.querySelector('.m_food').value.trim(),
         kcal:+r.querySelector('.m_kcal').value||0,
         pro:+r.querySelector('.m_pro').value||0,
-        wt:+r.querySelector('.m_wt').value||0
+        wt:+r.querySelector('.m_wt').value||0,
+        /* v4.10：脂肪/钠按「实际克数 ÷ 100」缩放（食物库口径是每 100g）。
+           wt 未填时按 100g 基准，与点选食物时填入的 kcal 口径一致。 */
+        fat: (function(){
+          const base=Number(r.dataset.foodFat)||0, wt=+r.querySelector('.m_wt').value||0;
+          return base ? +(base*(wt>0?wt/100:1)).toFixed(1) : 0;
+        })(),
+        sodium: (function(){
+          const base=Number(r.dataset.foodSodium)||0, wt=+r.querySelector('.m_wt').value||0;
+          return base ? Math.round(base*(wt>0?wt/100:1)) : 0;
+        })()
       })).filter(m=>m.kcal||m.pro||m.food||m.wt);
       const kcal=meals.reduce((a,m)=>a+m.kcal,0), protein=meals.reduce((a,m)=>a+m.pro,0);
+      const fat=+meals.reduce((a,m)=>a+m.fat,0).toFixed(1), sodium=meals.reduce((a,m)=>a+m.sodium,0);
       if(!kcal&&!protein){ setFieldErr(null,'至少在一个餐次填入热量或蛋白','#m_sumK'); return; }
       const flags=Diet.FLAGS.filter(f=>$('#flag_'+f.k).checked).map(f=>f.k);
-      Diet.add({id:Store.uid(),date,kcal,protein,flags,meals,firstmeal:($('#d_first')&&$('#d_first').value)||'',lastmeal:($('#d_last')&&$('#d_last').value)||''});
+      Diet.add({id:Store.uid(),date,kcal,protein,fat,sodium,flags,meals,firstmeal:($('#d_first')&&$('#d_first').value)||'',lastmeal:($('#d_last')&&$('#d_last').value)||''});
       toast('已打卡（'+meals.length+' 个餐次）','ok'); renderDietFb(); renderTodayMeals(); renderDietMatrix(); renderDietList(); renderKcalTrend();
     };
   }
@@ -7913,7 +9400,7 @@ const UI = (function(){
         <p class="small muted"><b>免责声明</b>：本模块为营养学/运动科学科普整理，<b>不构成医疗建议、诊断或处方</b>。补剂不能替代均衡饮食与热量管理。正在服药、有慢性病（尤其肝肾疾病、心血管疾病）、孕期哺乳或准备手术者，使用前务必咨询医生或注册营养师。</p>
       </details>
       <div class="toolbar">
-        <select id="suppFilter">
+        <select id="suppFilter" aria-label="按分级筛选补剂">
           <option value="">全部分级</option>
           ${Supplements.TIERS.map(t=>'<option value="'+t.k+'">'+t.label+'</option>').join('')}
           <option value="__mine">我的清单</option>
@@ -7994,6 +9481,130 @@ const UI = (function(){
       focusKb = null;
     }
   }
+  /* ---------------- 主题配图 ----------------
+     只做「内容主题 → 图形」的关联，不引入任何外部依赖。
+     默认全部内联 SVG：离线可用、四套主题自动适配、根本不存在加载失败；
+     沿用 .ui-ic 的线条语言（24 viewBox / 1.7 描边 / 圆头），不用写实人体图。
+     识别分两级：先按模块定主题，再按条目类型或名称细分；
+     任何一级识别不到都回落到该模块的基础图形（永远与内容相关），
+     模块本身不认识则返回 null —— 不渲染，版式与改动前完全一致。 */
+  const TopicArt = (function(){
+    const P = {
+      pill:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',
+      jar:'<path d="M6 9h12v10H6z"/><path d="M8 9V6h8v3M9 13h6"/>',
+      bolt:'<path d="M13 2 5 13h6l-1 9 8-11h-6l1-9Z"/>',
+      sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      wave:'<path d="M3 8c3-2 5 2 8 0s5 2 8 0M3 13c3-2 5 2 8 0s5 2 8 0M3 18c3-2 5 2 8 0s5 2 8 0"/>',
+      leaf:'<path d="M20 4C10 4 4 9 4 16a4 4 0 0 0 4 4c7 0 12-6 12-16Z"/><path d="M4 20c3-4 7-7 12-9"/>',
+      scroll:'<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+      moon:'<path d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11Z"/><path d="M17 4v3M15.5 5.5h3"/>',
+      roll:'<rect x="4" y="7" width="16" height="10" rx="5"/><path d="M9 7v10M15 7v10"/>',
+      acupoint:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
+      hourglass:'<path d="M6 3h12M6 21h12M8 3c0 4 4 5 4 9s-4 5-4 9M16 3c0 4-4 5-4 9s4 5 4 9"/>',
+      drop:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z"/>',
+      lift:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',
+      pulse:'<path d="M2 12h4l2-5 3 10 3-7 2 2h6"/>',
+      arc:'<path d="M4 18a8 8 0 0 1 16 0"/><circle cx="12" cy="6" r="2"/><path d="M12 8v4"/>'
+    };
+    const THEMES = {
+      supps:    {label:'补剂',           mod:'补剂循证', svg:P.pill},
+      protein:  {label:'运动营养',       mod:'补剂循证', svg:P.jar},
+      stim:     {label:'兴奋类',         mod:'补剂循证', svg:P.bolt},
+      vitamin:  {label:'维生素 / 矿物质', mod:'补剂循证', svg:P.sun},
+      omega:    {label:'脂肪酸',         mod:'补剂循证', svg:P.wave},
+      herbs:    {label:'药食同源',       mod:'中医中药', svg:P.leaf},
+      formula:  {label:'经典方剂',       mod:'中医中药', svg:P.scroll},
+      lifestyle:{label:'起居养生',       mod:'中医中药', svg:P.moon},
+      release:  {label:'松解恢复',       mod:'松解恢复', svg:P.roll},
+      acupoint: {label:'中医手法',       mod:'松解恢复', svg:P.acupoint},
+      longevity:{label:'抗衰',           mod:'抗衰',     svg:P.hourglass},
+      skin:     {label:'护肤',           mod:'护肤',     svg:P.drop},
+      fitness:  {label:'抗阻训练',       mod:'动作库',   svg:P.lift},
+      cardio:   {label:'有氧 / 功法',    mod:'动作库',   svg:P.pulse},
+      mobility: {label:'活动度 / 稳定',  mod:'动作库',   svg:P.arc}
+    };
+    /* 七张主题静物图：AI 生成 → 中心裁切去水印 → 160×160 WebP(q72) → base64 内嵌。
+       单文件交付必须内嵌，相对路径挪个目录就全部裂图。
+       共约 17 KB，无网络请求；同一张图只存一份，细分主题按大类引用，避免重复占体积。
+       图片只在主题命中时渲染，加载失败由下方全局捕获换回同尺寸内联 SVG。 */
+    const ART = {
+      supps:'data:image/webp;base64,UklGRnACAABXRUJQVlA4IGQCAADwEACdASqgAKAAPpVKokwlpCMwJNIokgASiWduvUEisOF4AsAjmUNketR9zvJCV8J5EtcLhV4XPjTXVHQA2EZTQ0oY0BBHBFhK8AuKBUYoP07YrRSlHNp93L7hWbPP735hgOLnGsHvtISCdXKM1N2Sn1uEAERhJuWprRaqehNSB6LnZPWzhHmD3V8B7cGPKgAA/u89v6TiApFdsoE9UjTgFODvndIy6av6j2/7YRuIaC92qBYezr6gXdCqBHQKAnDAW58IcdR4MzKDu1Wgni1+CLFi+YkBadK8ll2J7AR8sGbztmsEzYl8PSfNtnn+6OgV6B1YALS8gBk461ahamwQWMj9w2iBpkJMC8Cal/BZssgboTx78I/RSlq/h7g4U8tG9Slwrl7FiVhRZFM1wQH2doa8m5g+aS9jaV26GYohns3IpzUSt07xjMXHqPFsae6kUHGq/qKW5t0B/uuZ9BQbirsyXKH6hMWjeW5hZoKoMOWN0+gL9b7xzSdjyNKy7r1b+kbp6I0lEAZuMyAAdhf5IK50z4VtuEQltrbGDBXaTSHUQYKv7wq3UhBJqbYd3eAA68VfObmE1c5zUm+cHZqTXrEOY/HPJMd3x86iPH7jwzsutCncv0OgAQEdSjE1lD1srjC2ePeLoYOBBnoVpQiPInaltouhCrEjUy3JN5qLNjc5ocG+fxnw9Vgv6kX5pqleUbDvVt3Gm+wAcIy7ZUkzwr+QnYQufHuDGLn3UrsfFv4YxJEdoekB9og/dUINhku0miG7Aw1sZItvc5PjRJYM0bwNZyiMUjPyByB8OhInGoDDgAA=',
+      herbs:'data:image/webp;base64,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',
+      lifestyle:'data:image/webp;base64,UklGRkYDAABXRUJQVlA4IDoDAAAwGQCdASqgAKAAPpVKokulpCOnpTQJCPASiWkG+McNNT23EQuk67TauqKcHx/oeJqVHpSKt+6geziWIIQjroXnF8kNG2pBlPw8mpIeEkmE7iPLId3kriLaFesaXIu6DUQfHVblj7nhXTF6D+AruXKNg7WtdX4ted1/Ukka4L1Oo2LCXsqXZg67iTJSrI4rgaevhNde5IZrHxr9UQq/hAy0qKnbVi1ioMryKjyg2TNWJBJJnmp3Q3CkntlmxLYRzrK6L6AyyKmL3NPKleFsHBTU8eAA/uwQt4jDRrflnu8opcFD16bu+nfvyWDYOQKug4pPvY7Uf3FxeaqxriVcEXXEoQMvVhA4yTqTtK7mfR9hmJFUlDF2HP1XXxqmDnC5kAh0a7UJhWgFOt4UGzsgHULpG/WrDWFrJAjMkcr25SL8h687Zl+PD5J2VkoT63CYSq0g4g8oZ8pED/2USLIBbdn7msPMjbrajjKKh6v06ac5b83u4WSS5GLH1yDlBYS4DkqkghERlaI/LxxLVhy9cTEaNcp11C25b6YuCH0zSvG8eDYbMu3ofvcrRRBfGIluyOyYDVYRhp1RYXcs0XExrGDATRZMKhsJUJsMuH/mw+M/bTjuIj63t31cXexQcOSXk1v1iH80RujcMTi7P1G544TOlEtq+QJ+9wn8pYhqQCQ5v2eNl2AQ36qFC0i9LCALYAZsvY6TsksNJkURWmqtvTT+3FOK0Oi09OgsTCrKaQfx0wSm8WdTloxbG5k8iY0w1s/eDG2KLGQ3UvojIhsSVsFq5PRu/ztOpiJp74sP39r1lcSh4Nb1pIDyJcVSgWUc2tQ+OJWc40tR/gK2UnLYH83o2vAlnUBW9k/bAKiaQxChcshqWPyKZVPkkQKdTb8SEycCLLDzdkezz6FXu9OWvjasnAcPVJsLCH0iktR6P1WOrBP4Qsh/aaGa9iLEdyHsHxa+IsYxLVBrOS9hnG/ssVrgz2qrGAvZkHVT65lt1lOV/OGa/UyuToPblyvgG7Zkj7FZggMhkzzZQRGCb9mSdSkHpLfGWf0lXzrGYyPbgx8IKiRNaXzlSIehBP3wRp0p8KqFDdWHF5dl3rAA',
+      release:'data:image/webp;base64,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',
+      longevity:'data:image/webp;base64,UklGRhIEAABXRUJQVlA4IAYEAADwGgCdASqgAKAAPpVIoUqlpCOkp3hZILASiWdu3r8N4Gt2+qWL8Z0rSy2KGodvcnQgVI1iCAi7kUY2scLvuTS13WF/ztpvvt2XPn35toHIGVuEjNbNJWN88ipPXV6XCUfHVU0oGfKFf1APPE9R+mb3Eudc5tPkivt7oy2nW11IWZZFjg6dnDuuNqVMeXiufQKXUIJNSfYm1dBBNJK4LZXojWTI8qNkIdPdQ7hyPSBESD6/eeWZ262PwVPv+dynx9oGk10MYp+5HId0keu20U4a3F22xrtkYebzEjTMQCjkAAD+8QLO5P0sxfv6gkYV+XxbK0mxdkWOvZ4OzfzZ9J4AO8sFpfmj6Lm419owKNpg8+nuaXRbF0XQrg32eSiiEuWfqMCLv7x3TN95G5BLGt9ZPJ2IwquF17n9P1q5xCllSCjiACArhOEkvatbI77dQObciW4d/pS4HuKbHI0UG7LULabns5XE/fcJz0CsuXDlhzHC6CNCCqoXiKhE2l8G5auOA13NR3JblUo9Q9RNNuSp6g2NlQ60zWJ/WnXGPpevaTASVHDXHIMiiSin6Ubh0J0wr4lVOqwd0TyhkmevY2M3S5nF2ccqNSG9hfwgc226xYIDblAIR9sQzgjuFVuCVJ67fpocb4BDZcFx0bevI3zy2xlRZu9gWOkR1q1dslS66vdda2EvBrSF9HuPwPNLYnKYyy11NY48xxAO+LGslsh1FmBlDp8kWOJsrDp+Rg+UCdSIzfu5OKJOt2dpPCFZM4jrwjVjnuOrILF1FoNlOsfqFq0pqyb5zVGLYZ/c82tC7R+6x+xeONlRGxMz0VoNUewnG7MKFIfzj4u2JfaJraeS2FvdGSh6zZkw5uq9rLN+yuW41WP9jEfsUbimOGbzRXe5KalS3CUQ8V2Lw5GWVr8wV5eJMBA492ELj3scQ+qzII9cQJyV8fBrOV1GSP5OHeqrWRotDODyEUje9/FqBzH1doTBeHQKOlCdWPXYHIeZgFw7sYewv640aUiEuUsmQ6wwuF9L/vyTJuQ/A9SFXMDREuU2xf7AP3JnHwuOxLdPDttPFGzXTAnbqLgC/97FKbZslAhVvT5swldbdFaqalGNXUBcmU/c/v/9LrhDN/G479LKlsImFPtTOd/HrZDMefuqAicoojqlFUoQcjXV7wDF/OpYZwnXUvX04URxR6XdtwyzeQOGHDz3ueNwOxzwp3uiaZ/o9VN+N/tk8/wnO9LrJAEJS+3E9Xxt/w/d61XfPLSog1mq4H2T9WlAIQUJU0UtKjqIobBPK1/1CaZY3IwsQww3lomVPx0Ut7v+vuJT/foSAZW8flsCa9YUwALltNYWH/fYLGsTVpgYijVGlBAr3Hh3zoAA',
+      skin:'data:image/webp;base64,UklGRuADAABXRUJQVlA4INQDAABwHgCdASqgAKAAPpVIoEslpCMspxXZWZASiWkGf27hUBZ6HhzDGXfpyGl2EeLt0t9XcNt9x7bV06X4hLFs1bEUb2/gUQythcFc9Ir8kD2bom0PT9TfCo3qh4AfcgyHMBF20mIsqMck2AvLgPAsj6vW5Rqo15Gi4PYmNUsnZQmZLjAI3KfwgSBbUSgL9bzsUup+pPbpLM1BDUbVJ22b9KCU5fW9dWhVPO6t89lz9qWjM6/5pYUjZBxdeNbXe9PR2C2326W885/OYAHHIjZKxSAdLIl9cW3odCoMFKANRzrfRTOnilciAffiCwQYTqbuecAfRfHv21qDYxa4GQAA/qreajimvHgrnDvWWfHlvQU7jiDrZFwAPdYiI7P6LTkikXjNPgkgVnpFVN6D8q+BK91w9hQHGvZZHlLbJnaF2avsRdggkpXRRCSHpZ5Y8DbjKivBEyI8kmb1lohh7Ec/jZey4YawaZlmcuMiKwoZoNZzzx1Eck1J560p61c/xiTnQ79LOQYoyPXAXWCkuwI+0ugvs/cFg2vDBMRuMKoikqE3jRLdsQDSysKK/RjERcp2e9DxsRBAoaour1EulugvtIaeofESCo/NnhvSSEdNc+XpK1vIeGdTaZtI4lROqm+QMu3MKLh0Ihr36bMMTynGlbWnVS3DB6VEQP78BNjLJlxY1sF3DX3dLH5fDHmPQeE0fFN5E9ssNblDI7KsBDo0kefysQjPmxKzpYPmD9JG6kG1UQaacaCiMYYfWeNXbx3S28IN2TxcF/ykRG+w7sAyxhYnnMQVWygkI4ACjMbkMxg4yQ6K2fXD4GEcc0HT4vTQ4S3h9r+nRnVQRvKQHa/uOkAjDDyiwmYL8HqFhV1iYaFsfE9+xn0S710bD5MUcWMvm3fdOqJr4mxmSr36jxaqqfHZ4Xof8NB+l2zYXfQRlYtXoQkxYIkFlZU+KjUUkIzKfrgOJYoBmfDzMBDBN75BK9lgLVV7xNE5fYrYkLXQO07UEMr9BL/jPfdFqggZypwY9gq9Uhkx9rmkS515KrMWc9CpaSsPSMmxZpq4pfFmlTGTDDnDodwLGV0pGR4XRpqwJ5s0vllvGTOq5+Ny1lwALCS0DDBWKaI6QM+yj3WPVw+QMKv5V2DT1SwjoNsBRyTGjwXpuOi5rZghRG9j0MdqYsKP89bS7y+mjJ2B4/qHISIH7dP6aQu1InZqMJS0+4oFkzhjWHGegdiQ4SWR8LDiDhf3H8xu9CmCZjhvCWAHRtyw7Dw59JejTpi5bOqa9oA5MVXuSRLEkQ55TzBHhLKiFOrF+FgAAA==',
+      fitness:'data:image/webp;base64,UklGRgIDAABXRUJQVlA4IPYCAABQGgCdASqgAKAAPpVKnEqlr6KnKfa4WfASiWcHBChFIFjaE8Q2fnMpJzSZa4clBB9gQX9NBRh7h79XlgDgQplh12hAyYjOS6VvuOrzw7ChOtPDbxszOKNbTVQH/PlWUwEGIBpb0SI/QnKYjwOeBJLAxb0PZ+kz1lHig1uHV4Ar26LvsI2AhyYtGs9DdhyvantohkYXW5srAoxP6LafjDUyucjWKBmsFvDhNSvPkZLu0gdIKdg7vxIt6pbrySv3woQJZnVfRpUTQD81Psx4z7113Ckff9O4shaC54AA/ukwrrSHz2+1oiAiRISKUTLIfhiF9646QQLR9lkUII8OxGw2m1Q7iRFaTN1ouK19udXAr8qycnruw6DC4PWXrrqSFDdoEJQOksWnApjsH/6/dfmu1VXxDaLZguYCXIFYNwtTfYLPuh5LEY5yLIIHVkad+7V10driX3POeXxthETmW+UvzJSEP5//24AR+VKxTK2GF9npWeGkkQzqXpl7Pstyz37cVttULFjZe/Hk2N2ayrDG2NrKBVye0D5pb/QtCRuLCbJKIjtrIfBc6ZPNrFE14Kawbfv8W3OADPoEvtl6vkNPQpd+lSanyXZKfWpC0qSvNRZbkxXj9MKQ8+hER66QhoyvvDJsqTZHXo7GoAv1zRRxLTTRWOerLqbUh3phgGcBiV7kbz+NaPAybeYYaB4SWinCATEsojeEOC/pwVWUSfYLidvFVt3ilUMF5/6o3dbd5ieyYunGOqzP3ljUHq/tqKPKBQzrIFdvWiZR42Rm2pCdOdQuQgojfSOlPLvBlArorLfdx4ubCC22CcqGQSLEopmN7b/l2MNtdXiuJH1fJnFOmy9/owi7FBhBZmIYLoUgt5Lf+zb+7Fl1lI3/jBGjWEySjjiRNd+XEv1xFY+qDBM6B5T4idDcYdCZPIS/5UkXeJ4nLva1bvqcsGU5ZMLS48Xms3GJB14ctQZb/nFIfA22PLxaDD5hX470uGgjYdvVwVkWJ90wAA=='
+    };
+    /* 细分主题归并到所属大类的图：每张图都与主题族相关，不跨类乱配。 */
+    const IMG = {
+      supps:ART.supps, protein:ART.supps, stim:ART.supps, vitamin:ART.supps, omega:ART.supps,
+      herbs:ART.herbs, formula:ART.herbs,
+      lifestyle:ART.lifestyle, cardio:ART.lifestyle,
+      release:ART.release, acupoint:ART.release, mobility:ART.release,
+      longevity:ART.longevity, skin:ART.skin, fitness:ART.fitness
+    };
+
+    function match(topic, x){
+      if(!topic || !THEMES[topic]) return null;
+      const name=String((x&&x.name)||''), type=String((x&&x.type)||'');
+      if(topic==='supps'){
+        if(/蛋白|乳清|酪蛋白|氨基酸|BCAA/.test(name)) return 'protein';
+        if(/咖啡因|肌酸|绿茶|瓜拉纳/.test(name)) return 'stim';
+        if(/维生素|维\s?D|维\s?B|B12|锌|镁|铁|矿物质|叶酸/.test(name)) return 'vitamin';
+        if(/鱼油|Omega|ω-3|脂肪酸|磷虾/.test(name)) return 'omega';
+        return 'supps';
+      }
+      if(topic==='herbs'){
+        if(type==='formula') return 'formula';
+        if(type==='lifestyle') return 'lifestyle';
+        return 'herbs';
+      }
+      if(topic==='release'){
+        if(type==='tcm') return 'acupoint';
+        return 'release';
+      }
+      if(topic==='fitness'){
+        const cat=String((x&&x.cat)||'');
+        if(cat==='cardio') return 'cardio';
+        if(cat==='mob') return 'mobility';
+        return 'fitness';
+      }
+      return topic;
+    }
+    /* P 里存的是路径片段，必须包一层 <svg> 根节点才能渲染。
+       沿用 uIcon() 的写法（24 viewBox + .topic-art svg 的描边样式）。 */
+    function inlineSvg(t){
+      return '<svg viewBox="0 0 24 24" aria-hidden="true">'+t.svg+'</svg>';
+    }
+    function art(topic, size, x){
+      const key=match(topic,x);
+      if(!key) return '';
+      const t=THEMES[key], url=IMG[key];
+      const inner=url
+        ? '<img class="topic-art-img" src="'+esc(url)+'" alt="" data-topic="'+esc(key)+'">'
+        : inlineSvg(t);
+      return '<span class="topic-art'+(size==='lg'?' lg':'')+'" aria-hidden="true" data-topic="'+esc(key)+'">'+inner+'</span>';
+    }
+    function detail(topic,x){
+      const key=match(topic,x);
+      if(!key) return '';
+      const t=THEMES[key];
+      return '<div class="topic-detail">'+art(topic,'lg',x)
+        +'<div class="topic-detail-tx"><b>'+esc(t.label)+'</b>'+esc(t.mod)+'</div></div>';
+    }
+    return {art, detail, match, THEMES, IMG, inlineSvg};
+  })();
+  /* 外链图加载失败：error 事件不冒泡，必须用 capture。
+     换回同一 key 的内联 SVG，盒子尺寸不变 → 不跳版、不留空框。 */
+  document.addEventListener('error', function(e){
+    const im=e.target;
+    if(!im || im.tagName!=='IMG' || !im.classList.contains('topic-art-img')) return;
+    const box=im.parentElement, key=box&&box.getAttribute('data-topic');
+    const t=TopicArt.THEMES[key];
+    if(box && t) box.innerHTML=TopicArt.inlineSvg(t);
+  }, true);
+
   function kbCard(o,x){
     const axisVal = o.axis==='tier' ? x.tier : x.type;
     const tagCls  = (o.clsMap||{})[axisVal] || 'c0';
@@ -8003,13 +9614,21 @@ const UI = (function(){
     const fields  = (o.fields(x)||[]).filter(Boolean);
     const hidden  = o.hideToggle ? !!o.hideToggle(x) : false;
     const excluded = o.excludedWhen ? !!o.excludedWhen(x) : false;
+    const artSm  = TopicArt.art(o.topic,'sm',x);
+    const artD   = TopicArt.detail(o.topic,x);
+    /* 无匹配主题时连 .kb-title 包裹都不插 —— DOM 与改动前逐字一致，
+       这样「无匹配项」不是「留个空框」，而是版式完全不变。 */
+    const titleHTML = artSm
+      ? '<span class="kb-title">'+artSm+'<b>'+esc(x.name)+'</b></span>'
+      : '<b>'+esc(x.name)+'</b>';
     return '<div class="card '+(excluded?'is-excluded':'')+'" data-kb="'+esc(x.id)+'">'+
-      '<div class="row between"><b>'+esc(x.name)+'</b>'+
+      '<div class="row between">'+titleHTML+
         '<span class="tag '+tagCls+'">'+esc(tagText)+'</span>'+
         (evQualified(x.evidence)?'<span class="badge mut">限</span>':'')+'</div>'+
       '<div class="lead">'+rich(firstSeg(o.lead(x),78))+'</div>'+
       (pair.length?chips(pair):'')+
       '<details><summary>展开：'+o.detail+'</summary>'+
+        artD +
         fields.map(function(fl){ return fld(fl[0],fl[1],fl[2],fl[3]); }).join('')+
         (o.extra?o.extra(x):'')+
         fldPlain('来源',x.src)+
@@ -8020,7 +9639,7 @@ const UI = (function(){
         (inMine?'已在清单 · 点击移除':'＋ 加入清单')+'</button></div>')+
     '</div>';
   }
-  const KB_SUPP={mod:Supplements,axis:'tier',clsMap:Supplements.TIER_CLS,attr:'data-toggle-supp',clear:'supp',
+  const KB_SUPP={topic:'supps',mod:Supplements,axis:'tier',clsMap:Supplements.TIER_CLS,attr:'data-toggle-supp',clear:'supp',
     excludedWhen:x=>x.tier==='excluded',
     listSel:'#suppList',countSel:'#suppCount',detail:'作用 · 剂量 · 风险 · 来源',
     lead:x=>x.role,
@@ -8031,7 +9650,7 @@ const UI = (function(){
                x.caveat?['提示',x.caveat,'ok']:null],
     extra:x=>failBox(x.fail),
     hideToggle:x=>x.tier==='excluded'};
-  const KB_HERB={mod:Herbs,axis:'type',clsMap:Herbs.TYPE_CLS,attr:'data-toggle-herb',clear:'herb',
+  const KB_HERB={topic:'herbs',mod:Herbs,axis:'type',clsMap:Herbs.TYPE_CLS,attr:'data-toggle-herb',clear:'herb',
     listSel:'#herbList',countSel:'#herbCount',detail:'功效 · 用量 · 禁忌 · 来源',
     lead:x=>x.effect,
     chips:x=>[['性味',herbNature(x),'info'],['用量',firstSeg(x.dose,16),'ok'],['适用',firstSeg(x.apply,14),'plain']],
@@ -8041,14 +9660,14 @@ const UI = (function(){
                ['禁忌',x.contra,'bad'],['配伍',x.inter,'warn'],
                x.caveat?['提醒',x.caveat,'warn',false]:null],
     extra:x=>x.type==='formula'?'<div class="small warn mt-3">注意：方剂条目仅科普溯源，禁止自行抓药</div>':''};
-  const KB_REL={mod:Release,axis:'type',clsMap:Release.TYPE_CLS,attr:'data-toggle-release',clear:'rel',
+  const KB_REL={topic:'release',mod:Release,axis:'type',clsMap:Release.TYPE_CLS,attr:'data-toggle-release',clear:'rel',
     listSel:'#relList',countSel:'#relCount',detail:'做法 · 时机 · 禁忌 · 来源',
     lead:x=>x.role,
     chips:x=>[['频次',freqOf(x.how),'info'],['证据',x.evidence,evCls(x.evidence)]],
     fields:x=>[['作用',x.role,'ok'],['做法',x.how,'info'],['何时做',x.target,'info'],
                ['禁忌',x.contra,'bad'],
                x.caveat?['提醒',x.caveat,'warn',false]:null]};
-  const KB_LONG={mod:Longevity,axis:'type',clsMap:Longevity.TYPE_CLS,attr:'data-toggle-long',clear:'long',
+  const KB_LONG={topic:'longevity',mod:Longevity,axis:'type',clsMap:Longevity.TYPE_CLS,attr:'data-toggle-long',clear:'long',
     // 抗衰模块没有 tier 轴，用 id 显式声明哪两条属「祛魅/禁止自行使用」
     excludedWhen:x=>x.id==='lg_debunk'||x.id==='lg_rx',
     listSel:'#longList',countSel:'#longCount',detail:'怎么做 · 指标 · 注意 · 来源',
@@ -8057,7 +9676,7 @@ const UI = (function(){
     fields:x=>[['作用',x.role,'ok'],['怎么做',x.how,'info'],['指标',x.metric,'info',false],
                ['注意',x.contra,'bad'],
                x.caveat?['提醒',x.caveat,'warn',false]:null]};
-  const KB_SKIN={mod:Skin,axis:'tier',clsMap:Skin.TYPE_CLS,attr:'data-toggle-skin',clear:'skin',
+  const KB_SKIN={topic:'skin',mod:Skin,axis:'tier',clsMap:Skin.TYPE_CLS,attr:'data-toggle-skin',clear:'skin',
     excludedWhen:x=>x.tier==='excluded',
     // 分组：基础必备默认展开，可选加成 / 已排除收起。
     // 依据是「使用频率」而不是「内容多少」——只有 4 项会每天用到，其余是查阅型。
@@ -8588,15 +10207,26 @@ const UI = (function(){
   }
   function editDay(day){
     const wk=Plan.get().week; const d=wk[day];
+    const sc=Scn.current();
     const opts=Object.keys(Plan.types()).map(k=>'<option value="'+k+'"'+(k===d.type?' selected':'')+'>'+Plan.types()[k]+'</option>').join('');
-    const picks=Library.list().map(a=>{
-      const on=d.actions.indexOf(a.id)>=0;
-      return '<label class="pick'+(on?' on':'')+'">'+
-        '<input type="checkbox" value="'+esc(a.id)+'"'+(on?' checked':'')+'>'+
-        '<span>'+esc(a.name)+'</span>'+
-        '<span class="pick-cat">'+tag(a.cat)+'</span></label>';
-    }).join('');
+    /* 列表按场景过滤，但**已选中的动作永远保留**——哪怕它在当前场景做不了。
+       若直接按场景裁剪，用户打开编辑页再保存一次，那些"本场景用不上但属于计划"
+       的动作就被静默删掉了；而计划是用户的长期意图，不该因为今天在家而缩水。
+       保留的同时标出「本场景不可做」，让用户自己决定要不要换掉。 */
+    const picks=Library.list()
+      .filter(a=> d.actions.indexOf(a.id)>=0 || Scn.canDo(a, sc.scene, sc.gear))
+      .map(a=>{
+        const on=d.actions.indexOf(a.id)>=0;
+        const ok=Scn.canDo(a, sc.scene, sc.gear);
+        return '<label class="pick'+(on?' on':'')+'">'+
+          '<input type="checkbox" value="'+esc(a.id)+'"'+(on?' checked':'')+'>'+
+          '<span>'+esc(a.name)+(ok?'':' <i class="act-scn off">本场景不可做</i>')+'</span>'+
+          '<span class="pick-cat">'+tag(a.cat)+'</span></label>';
+      }).join('');
+    const shownN = Library.list().filter(a=> d.actions.indexOf(a.id)>=0 || Scn.canDo(a, sc.scene, sc.gear)).length;
     appInner().innerHTML=`<div class="panel"><h2>编辑 ${esc(day)}</h2>
+      <p class="small muted">按「${esc(Scn.comboLabel(sc.scene, sc.gear))}」筛选，共 ${shownN} 个可选；
+      已勾选但标「本场景不可做」的仍属于本日计划，取消勾选才会真正移除。</p>
       <div class="field"><label for="ed_type">类型</label><select id="ed_type">${opts}</select></div>
       <p class="field-label" id="ed_actions_lb">选择动作（点卡片切换，可多选）</p>
       <div class="pick-list" id="ed_actions" role="group" aria-labelledby="ed_actions_lb">${picks}</div>

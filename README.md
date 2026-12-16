@@ -4,6 +4,8 @@
 
 `v4.14` ｜ 2026-12-16 ｜ MIT 许可
 
+![薄肌俱乐部：今日 / 记录 / 饮食界面总览](docs/images/hero.png)
+
 ---
 
 ## 项目简介
@@ -45,6 +47,30 @@
 | **动作库** | 90 个动作，按肌群与器械场景分类，附要点、常见错误与循证出处；按主题配图（静物图内嵌，离线可用） |
 | **系统** | 导入 / 导出 JSON、滚动留档（导入前自动快照，失败自动回退）；日期用自绘日历、时间用自绘选择面板，字段统一显示中文日期 / 24 小时制；移动端有品牌页头、适配底部安全区的胶囊导航，日期 / 时间输入带日历 / 时钟图标；320–1440px 九档宽度均无横向溢出 |
 
+---
+
+## 界面速览
+
+以下截图均为 **v4.14 在 390px 宽移动端、用中性示例数据实拍**；桌面端为 1280px 宽度。
+
+| 今日 · 3 件事与自适应安排 | 记录 · 逐组 / RPE / PR | 饮食 · 149 条食物库 |
+|---|---|---|
+| ![今日](docs/images/screenshot-home.png) | ![记录](docs/images/screenshot-log.png) | ![饮食](docs/images/screenshot-diet.png) |
+| **进度 · 围度与体型** | **进度 · 围度趋势图** | **周报 · 一键生成图片** |
+| ![围度与体型](docs/images/screenshot-shape.png) | ![围度趋势](docs/images/screenshot-chart.png) | ![周报图片](docs/images/screenshot-report.png) |
+
+**四套主题**：墨色（默认深色）/ 石灰（冷绿）/ 暖炭（暖棕）/ 日光（浅色），同一套结构、四套配色，换主题不丢任何状态。
+
+![四套主题](docs/images/themes.png)
+
+**桌面端（1280px）**：顶部 tabs 导航、内容居中；抽屉式弹层在宽屏下自动变成居中对话框，不再贴底。
+
+![桌面端 1280px](docs/images/desktop-home.png)
+
+---
+
+## 版本变化
+
 ### v4.14 这一轮改了什么（交互动效与手感）
 
 - **原地打卡不再闪**：首页饮水 / 精力 / 压力改为就地更新数字、进度条、`aria` 与选中态——不再整块替换两块面板（每次点按都会重播 260ms 入场、进度条过渡永远不触发的毛病没了），进度条宽度现在有 260ms 平滑过渡，焦点也不会掉回页面。
@@ -70,7 +96,7 @@
 - **健壮性**：外部数据统一走 `Schema.normalize()` 补齐字段；单页渲染异常有兜底提示；本地存储写失败会明确告知，不会静默丢数据。
 - **数据兼容**：`thinMuscle.*` 是历史遗留的 localStorage 键名，**保留不改**，否则老用户的数据会读不到。
 
-### 关于「估算」与边界
+## 关于「估算」与边界
 
 热量、TDEE、体脂率这类数字都是**按公式估算，不是实测**。页面里凡自估都会标出来，不拿估值冒充实测。
 
@@ -97,7 +123,7 @@
 ├── profile.local.js                 # 你的真实画像（被忽略，不入库）
 ├── fat-loss-plan-women.html         # 独立页面：女性减脂计划表
 ├── soft-discipline-design-philosophy.md
-├── docs/                            # 历史版本的设计、发布与迁移文档
+├── docs/                            # 设计、发布与迁移文档；docs/images/ 为 README 配图
 ├── tests/                           # 早期版本的回归脚本（见下方说明）
 └── tools/                           # 内容清单与基线数据
 ```
@@ -133,7 +159,7 @@
 - 仓库内只保留**中性示例画像**（30 岁 / 175cm / 67kg / 体脂 20% 等），不含真实姓名、邮箱、手机号、token、密钥或内网地址。
 - 所有真实数据都在使用者自己的浏览器里；页面不发起任何数据上报。
 - 「对比照」只写入本机浏览器 IndexedDB（`thinMusclePhotos`），不上传、**不进 JSON 导出**，清除浏览器数据会一并删除。
-- 开发过程记录（`.workbuddy/`）、历史版本备份、含真实数据的旧文档、截图等均被 `.gitignore` 排除。
+- 开发过程记录（`.workbuddy/`）、历史版本备份、含真实数据的旧文档与本地验收截图均被 `.gitignore` 排除；仓库内 `docs/images/` 仅保留用中性示例数据生成的界面图。
 - 若 fork 后填入个人数据，请确认 `profile.local.js` 仍处于忽略状态，不要误提交。
 
 ---
@@ -155,7 +181,7 @@
 |---|---|---|
 | [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db) | 动作起止位图（外链，按需加载） | Unlicense（公共领域） |
 | [exrx.net](https://exrx.net) | 动作权威演示外链 | 仅外链，不随本仓库分发 |
-| [react-muscle-highlighter](https://github.com/) / MuscleMap | 肌群轮廓路径（MIT 派生，代码内已署名） | MIT |
+| [soroojshehryar/react-muscle-highlighter](https://github.com/soroojshehryar/react-muscle-highlighter) / MuscleMap | 肌群轮廓路径（MIT 派生，代码内已署名） | MIT |
 
 完整的来源与署名台账见 [LICENSES.md](LICENSES.md)。演示媒体不随仓库分发，加载失败会自动隐藏，不影响离线使用。
 

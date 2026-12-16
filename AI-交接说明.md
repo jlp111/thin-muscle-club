@@ -86,12 +86,13 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 ├── profile.local.example.js      可选：文件级预置画像模板（复制成 profile.local.js 用）
 ├── soft-discipline-design-philosophy.md   设计哲学
 ├── fat-loss-plan-women.html      独立页面：女性减脂计划表（不依赖 index.html）
-├── docs/                         历史文档（版本较早，仅供溯源）
+├── docs/                         历史文档（版本较早，仅供溯源）；docs/images/ 是 README 配图（v4.14 示例数据截图，不参与运行）
 ├── tests/                        早期版本的回归脚本（需要 jsdom / playwright，未随包带依赖）
 └── tools/                        内容清单与基线数据（迁移时用于「内容零丢失」比对）
 ```
 
-`docs/` 面向更早版本，仅供溯源；`tests/verify-logic.js` 沿用 v4.13 断言（v4.14 上 68/0），`verify-dom.js` / `verify-privacy.js` 是 v3.35 时代的旧契约（未随 v4.11–v4.14 更新）；
+`docs/` 中的文字文档面向更早版本，仅供溯源；`docs/images/` 仅服务 README 展示，改界面后如需同步截图，替换同名 PNG 即可。
+`tests/verify-logic.js` 沿用 v4.13 断言（v4.14 上 68/0），`verify-dom.js` / `verify-privacy.js` 是 v3.35 时代的旧契约（未随 v4.11–v4.14 更新）；
 **改主程序时以 `index.html` 与 `README.md` 为准**。
 
 ---

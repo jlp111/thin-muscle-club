@@ -86,7 +86,21 @@ function makeLS() {
 
 const LS = makeLS();
 const warnings = [];
-const sandbox = { localStorage: LS, console: { log: console.log, warn: (...a) => warnings.push(a.map(String).join(' ')), error: () => {} } };
+/* v4.13：逻辑切片里除了数据模块，也包含 v4.12 引入的日期/时间选择器（它在模块顶层
+   注册了 document.addEventListener('pointerdown', …)）。纯 Node 沙箱原本没有 document，
+   会在切片执行的第一行就 ReferenceError。这里给一个只记录不干活的最小 DOM 桩，
+   逻辑断言本身不动。 */
+const noop = () => {};
+const stubEl = { addEventListener: noop, removeEventListener: noop, setAttribute: noop, getAttribute: () => null,
+  classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, style: {}, value: '', textContent: '' };
+const documentStub = { addEventListener: noop, removeEventListener: noop, querySelector: () => null,
+  querySelectorAll: () => [], getElementById: () => null, createElement: () => stubEl,
+  documentElement: stubEl, body: stubEl, readyState: 'complete' };
+const windowStub = { addEventListener: noop, removeEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }),
+  setTimeout: setTimeout, clearTimeout: clearTimeout, innerWidth: 390 };
+const sandbox = { localStorage: LS, console: { log: console.log, warn: (...a) => warnings.push(a.map(String).join(' ')), error: () => {} },
+  document: documentStub, window: windowStub, navigator: { userAgent: 'node-test' },
+  matchMedia: windowStub.matchMedia, setTimeout: setTimeout, clearTimeout: clearTimeout };
 vm.createContext(sandbox);
 const M = vm.runInNewContext(
   code + '\n;({Util,Store,Library,Plan,Log,Diet,Progress,Supplements,Adapt,Body});', sandbox);
@@ -253,11 +267,13 @@ ok('kcal=0 时消息非空', m1.msg.length > 0, JSON.stringify(m1.msg));
 ok('kcal=0 时明确提示"热量未填写"', m1.msg.indexOf('热量未填写') >= 0, m1.msg);
 const m2 = M.Diet.match({ date: '2026-09-15', kcal: 1500, protein: 130, flags: [] });
 ok('热量不足仍报"摄入偏低"', m2.msg.indexOf('摄入偏低') >= 0, m2.msg);
-const m3 = M.Diet.match({ date: '2026-09-15', kcal: 2000, protein: 130, flags: [] });
+/* v4.13：目标已锁到 TARGET_LOCK（休息日 1780-1950 kcal / 蛋白 155g），
+   原断言用 2000 kcal + 130g 蛋白是更早目标下的数据，已过期；改用落在当前区间内的样本。 */
+const m3 = M.Diet.match({ date: '2026-09-15', kcal: 1900, protein: 160, flags: [] });
 ok('达标时给出达标判定（无训练记录→休息日口径）', m3.msg.indexOf('达标') >= 0 && m3.level === 'ok', m3.msg);
-// 补一条：当日有训练记录时应走训练日口径（蛋白门槛 120g）
+// 补一条：当日有训练记录时应走训练日口径（蛋白门槛 155g）
 M.Store.set(d => { d.logs = [{ id: 'L1', date: '2026-09-15', dayType: 'push', entries: [], rating: 8, recovery: '' }]; });
-const m4 = M.Diet.match({ date: '2026-09-15', kcal: 2000, protein: 130, flags: [] });
+const m4 = M.Diet.match({ date: '2026-09-15', kcal: 1900, protein: 160, flags: [] });
 ok('有训练记录时走训练日口径', m4.isTrain === true && m4.msg.indexOf('训练日') >= 0, m4.msg);
 ok('任何输入下 msg 均非空', [m1, m2, m3, m4].every(x => x.msg.length > 0));
 

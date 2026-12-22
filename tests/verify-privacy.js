@@ -24,7 +24,12 @@ try {
   ({ JSDOM } = require('jsdom'));
 } catch (e) {
   const alt = path.join(process.env.HOME || '', '.workbuddy/binaries/node/workspace/node_modules/jsdom');
-  ({ JSDOM } = require(alt));
+  try { ({ JSDOM } = require(alt)); }
+  catch (e2) {
+    console.error('缺少 jsdom（旧版 jsdom 回归已降级为可选）。');
+    console.error('  npm install jsdom   或在任意目录 npm i jsdom 后设置 NODE_PATH');
+    process.exit(2);
+  }
 }
 
 let pass = 0, fail = 0;

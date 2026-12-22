@@ -1,0 +1,863 @@
+{
+  "chromium": {
+    "matrix": {
+      "matrix": [
+        {
+          "viewport": "320 小屏手机",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "360 安卓手机",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "375 iPhone SE",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "390 iPhone 14",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "430 大屏手机",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "768 iPad 竖屏",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "820 iPad Air",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "1024 平板横屏",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "1280 笔记本",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "1440 桌面",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "1920 桌面",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "844 横屏手机",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        }
+      ],
+      "themes": [
+        {
+          "viewport": 390,
+          "theme": "dark",
+          "applied": "dark",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 390,
+          "theme": "lime",
+          "applied": "lime",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 390,
+          "theme": "light",
+          "applied": "light",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 1440,
+          "theme": "dark",
+          "applied": "dark",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 1440,
+          "theme": "lime",
+          "applied": "lime",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 1440,
+          "theme": "light",
+          "applied": "light",
+          "overflow": [],
+          "errors": 0
+        }
+      ],
+      "issues": [
+        {
+          "viewport": "320 小屏手机",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        },
+        {
+          "viewport": "360 安卓手机",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        },
+        {
+          "viewport": "375 iPhone SE",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        },
+        {
+          "viewport": "390 iPhone 14",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        },
+        {
+          "viewport": "430 大屏手机",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        }
+      ]
+    },
+    "functional": {
+      "default_theme": "light",
+      "theme_menu": [
+        "墨蓝",
+        "野径",
+        "纸本*"
+      ],
+      "choose_dark": {
+        "theme": "dark",
+        "saved": "dark",
+        "label": "主题：墨蓝"
+      },
+      "reload_dark": "dark",
+      "back_light": "light",
+      "water": {
+        "changed": true,
+        "minus_back": false
+      },
+      "backup_export": {
+        "ok": true,
+        "filename": "thin-muscle-backup-2026-12-22.json",
+        "chars": 95713,
+        "keys": [
+          "profile",
+          "library",
+          "plan",
+          "logs",
+          "metrics",
+          "diet"
+        ],
+        "io_chars": 95713,
+        "fold_open": false
+      },
+      "import_preview": {
+        "show": true,
+        "text": "检测到可导入的备份 · 2026-12-22 导出 · 薄肌"
+      },
+      "import_invalid_err": "JSON 语法错误：请检查是否为完整对象（以 { 开头、} 结尾）",
+      "report_sheet": {
+        "exists": true,
+        "img": true,
+        "w": 720,
+        "h": 1220
+      },
+      "idb_supported": true,
+      "photo_upload": {
+        "imgs": 2,
+        "text": ""
+      },
+      "photo_persist": {
+        "imgs": 2,
+        "text": ""
+      },
+      "no_storage": {
+        "len": 755,
+        "hasHome": true,
+        "toast": ""
+      },
+      "no_idb": {
+        "supported": false,
+        "text": "",
+        "len": 1087
+      },
+      "offline_file": {
+        "len": 755,
+        "theme": "light",
+        "hasHome": true,
+        "nonfile_requests": []
+      },
+      "errors": []
+    },
+    "touch_small": [
+      {
+        "route": "log",
+        "tag": "SELECT",
+        "cls": "vhide",
+        "w": 22,
+        "h": 44,
+        "name": "训练日（周几）",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 1 组重",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 1 组次",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 2 组重",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 2 组次",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 3 组重",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 3 组次",
+        "after": null
+      },
+      {
+        "route": "diet",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 15,
+        "h": 15,
+        "name": "",
+        "after": null
+      },
+      {
+        "route": "diet",
+        "tag": "INPUT",
+        "fs": 15,
+        "id": "flag_oil"
+      },
+      {
+        "route": "diet",
+        "tag": "INPUT",
+        "fs": 15,
+        "id": "flag_nosugar"
+      },
+      {
+        "route": "diet",
+        "tag": "INPUT",
+        "fs": 15,
+        "id": "flag_veg"
+      }
+    ],
+    "legacy_css": {
+      "removed_lines": 2,
+      "info": {
+        "hvBg": "rgba(0, 0, 0, 0)",
+        "hvImg": "linear-gradient(135deg, rgb(25",
+        "icBg": "rgb(255, 252, 245)",
+        "sw": 390,
+        "cw": 390
+      },
+      "errors": []
+    }
+  },
+  "firefox": {
+    "matrix": {
+      "matrix": [
+        {
+          "viewport": "320 小屏手机",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "360 安卓手机",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "375 iPhone SE",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "390 iPhone 14",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "430 大屏手机",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 3
+        },
+        {
+          "viewport": "768 iPad 竖屏",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "820 iPad Air",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "1024 平板横屏",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "1280 笔记本",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "1440 桌面",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "1920 桌面",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        },
+        {
+          "viewport": "844 横屏手机",
+          "theme": "light",
+          "routes": 15,
+          "bad": 0,
+          "pageerrors": 0,
+          "console_errors": 0,
+          "external": 0,
+          "small_inputs": 0
+        }
+      ],
+      "themes": [
+        {
+          "viewport": 390,
+          "theme": "dark",
+          "applied": "dark",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 390,
+          "theme": "lime",
+          "applied": "lime",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 390,
+          "theme": "light",
+          "applied": "light",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 1440,
+          "theme": "dark",
+          "applied": "dark",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 1440,
+          "theme": "lime",
+          "applied": "lime",
+          "overflow": [],
+          "errors": 0
+        },
+        {
+          "viewport": 1440,
+          "theme": "light",
+          "applied": "light",
+          "overflow": [],
+          "errors": 0
+        }
+      ],
+      "issues": [
+        {
+          "viewport": "320 小屏手机",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        },
+        {
+          "viewport": "360 安卓手机",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        },
+        {
+          "viewport": "375 iPhone SE",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        },
+        {
+          "viewport": "390 iPhone 14",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        },
+        {
+          "viewport": "430 大屏手机",
+          "bad": [],
+          "pageerrors": [],
+          "console_errors": [],
+          "external": [],
+          "small_inputs": {
+            "flag_oil:15": [
+              "diet"
+            ],
+            "flag_nosugar:15": [
+              "diet"
+            ],
+            "flag_veg:15": [
+              "diet"
+            ]
+          }
+        }
+      ]
+    },
+    "functional": {
+      "default_theme": "light",
+      "theme_menu": [
+        "墨蓝",
+        "野径",
+        "纸本*"
+      ],
+      "choose_dark": {
+        "theme": "dark",
+        "saved": "dark",
+        "label": "主题：墨蓝"
+      },
+      "reload_dark": "dark",
+      "back_light": "light",
+      "water": {
+        "changed": true,
+        "minus_back": false
+      },
+      "backup_export": {
+        "ok": true,
+        "filename": "thin-muscle-backup-2026-12-22.json",
+        "chars": 95713,
+        "keys": [
+          "profile",
+          "library",
+          "plan",
+          "logs",
+          "metrics",
+          "diet"
+        ],
+        "io_chars": 95713,
+        "fold_open": false
+      },
+      "import_preview": {
+        "show": true,
+        "text": "检测到可导入的备份 · 2026-12-22 导出 · 薄肌"
+      },
+      "import_invalid_err": "JSON 语法错误：请检查是否为完整对象（以 { 开头、} 结尾）",
+      "report_sheet": {
+        "exists": true,
+        "img": true,
+        "w": 720,
+        "h": 1220
+      },
+      "idb_supported": true,
+      "photo_upload": {
+        "imgs": 2,
+        "text": ""
+      },
+      "photo_persist": {
+        "imgs": 2,
+        "text": ""
+      },
+      "no_storage": {
+        "len": 755,
+        "hasHome": true,
+        "toast": ""
+      },
+      "no_idb": {
+        "supported": false,
+        "text": "",
+        "len": 1087
+      },
+      "offline_file": {
+        "len": 755,
+        "theme": "light",
+        "hasHome": true,
+        "nonfile_requests": []
+      },
+      "errors": []
+    },
+    "touch_small": [
+      {
+        "route": "log",
+        "tag": "SELECT",
+        "cls": "vhide",
+        "w": 22,
+        "h": 44,
+        "name": "训练日（周几）",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 1 组重",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 1 组次",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 2 组重",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 2 组次",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 3 组重",
+        "after": null
+      },
+      {
+        "route": "log",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 31,
+        "h": 44,
+        "name": "弹力带侧向行走 第 3 组次",
+        "after": null
+      },
+      {
+        "route": "diet",
+        "tag": "INPUT",
+        "cls": "",
+        "w": 15,
+        "h": 15,
+        "name": "",
+        "after": null
+      },
+      {
+        "route": "diet",
+        "tag": "INPUT",
+        "fs": 15,
+        "id": "flag_oil"
+      },
+      {
+        "route": "diet",
+        "tag": "INPUT",
+        "fs": 15,
+        "id": "flag_nosugar"
+      },
+      {
+        "route": "diet",
+        "tag": "INPUT",
+        "fs": 15,
+        "id": "flag_veg"
+      }
+    ]
+  }
+}

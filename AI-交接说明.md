@@ -1,4 +1,4 @@
-# 薄肌俱乐部 v4.14 · 给 AI 的交接说明
+# 薄肌俱乐部 v4.14 工作目录（当前版本 v5.23）· 给 AI 的交接说明
 
 > 本文写给**接过这个项目的 AI 或开发者**。读完这一页，你应该知道：它是什么、
 > 哪些东西不能动、代码在哪、要改某个功能该动哪一段、改完怎么验证。
@@ -11,14 +11,14 @@
 | 项 | 值 |
 |---|---|
 | 项目 | 薄肌俱乐部（ThinMuscle）—— 个人训练与身体档案，单文件离线 Web 应用 |
-| 版本 | `v4.14`（2026-12-16） |
-| 唯一运行时文件 | `index.html`（897,255 字节 / 12,048 行，其中 `<style>` 到 2943 行、主脚本 2984–12047 行） |
+| 版本 | `v5.23`（2026-12-22，进度页三个折叠项的 +/− 号与标题垂直居中对齐；目录名沿用 v4.14）；历史记录 `v5.22`、`v5.21`、`v5.20`、`v5.19`、`v5.18`、`v5.17`、`v5.16`、`v5.15`、`v5.14` … `v5.0`、`v4.14` |
+| 唯一运行时文件 | `index.html`（约 1,097,535 字节 / 15,192 行；`<style>` 9–5010 行，主脚本 5063–15190 行；行号随版本漂移，优先按函数名搜索） |
 | 技术栈 | 纯原生 HTML + CSS + JavaScript，无框架、无构建、无依赖、无网络请求 |
-| 数据 | 全部在 `localStorage`（主库 `thinMuscle.trainSys.v1`），可导出 / 导入 JSON；**对比照单独存本机 IndexedDB `thinMusclePhotos`，不进 JSON** |
-| 主题 | 4 套：墨色 dark / 石灰 lime / 暖炭 ember / 日光 light |
-| 页面 | 底部 5 个主 tab（今日 / 记录 / 饮食 / 养护 / 我的）+ 10 个二级页 |
-| 内置数据 | 动作 90 · **食物 149**（6 类，带 `alias` 别名与 `serv` 常用份量）· 补剂 17 · 中医 11 · 松解 17 · 抗衰 20 · 护肤 17 |
-| 验证 | 逻辑回归 `tests/verify-logic.js` 68 / 68 通过；Playwright 交互回归 + 9 档宽度（320–1440）零溢出零报错（见 §10） |
+| 数据 | 主数据在 `localStorage`（主库 `thinMuscle.trainSys.v1`），可导出 / 导入 JSON；**对比照与头像单独存本机 IndexedDB `thinMusclePhotos`（photos / avatar 两个 store），不进 JSON** |
+| 主题 | 3 套：墨蓝 `dark` / 野径 `lime` / 纸本 `light`（默认） |
+| 页面 | 底部 5 个主 tab（今日 / 记录 / 饮食 / 养护 / 我的）+ 10 个二级页（共 15 路由） |
+| 内置数据 | 动作 90（健身房全套 82 个）· **食物 149**（6 类，带 `alias` 别名与 `serv` 常用份量）· 补剂 17 · 中医 11 · 松解 17 · 抗衰 20 · 护肤 17 |
+| 验证 | `sh tests/run.sh`：逻辑回归 68 / 68、静态语法 13 / 13、Playwright 端到端 137 / 137（Chromium，320/390/1440，三主题）通过；jsdom 脱敏回归缺依赖时明确跳过；验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§23 为 v5.23） |
 
 ---
 
@@ -45,15 +45,15 @@
    `thinMuscle.tab.v1`、`thinMuscle.logDraft.v1`、`thinMuscle.backup.v1.<时间戳>`。
    键名是历史遗留，改了老用户数据就读不到。
 3. **任何动态拼进 HTML 的字符串必须过 `esc()`**（在 UI 模块里）。用户输入/导入数据均不可信。
-4. **颜色只用 CSS 变量**（`var(--txt-1)` 之类），不要写死 `#hex`。四套主题靠变量切换，
+4. **颜色只用 CSS 变量**（`var(--txt-1)` 之类），不要写死 `#hex`。三套主题（墨蓝 / 野径 / 纸本）靠变量切换，
    写死颜色会在其它主题里瞎掉。唯一的字面色只允许出现在主题定义块与控制条自己里。
 5. **`Schema.normalize()` 是新字段的入口**。任何要持久化的新字段必须同步加进白名单，
    否则用户改个名字保存一次就静默丢失。已在 4.10 踩过（fat/carb/sodium 必须同时进
    foods 与 diet 两处白名单）。
 6. **移动端优先**：320px 起无横向溢出；触控目标 ≥32px（偏好 44px）；输入框字号 16px
    （否则 iOS 聚焦会强制放大整页）。这几条是 v4.11–v4.12 的实测结论，别改回去。
-7. **版本号唯一来源**：`const APP_VERSION`（UI 模块顶部）。HTML 的 `<span id="ver">`
-   留空，由 init 注入。改一处即可，别写第三处。
+7. **版本号两处必须同源**：`const APP_VERSION`（主脚本顶部）与 HTML 的 `<span id="ver">`
+   当前都写 `v5.23`，`tests/verify-syntax.js` 会断言两者一致；不要只改一处。
 8. **内容有立场**：知识库带 A/B/C/D 证据等级、禁忌提醒与「请先就医」边界；
    不写"治愈/保证"式文案；方剂类只做溯源科普。改内容时保持这个口吻。
 
@@ -69,8 +69,8 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 
 不需要 `npm install`，不需要构建。建议 Chrome / Edge / Safari 最新版。
 
-数据全在浏览器里，换设备用「我的 → 备份与设置」导出 / 导入 JSON。
-首次打开是内置的中性示例画像（30 岁 / 175cm / 67kg / 体脂 20%）。
+数据存在浏览器本地。换设备用「我的 → 备份与设置」导出 / 导入 JSON：导出只有真正触发下载后才记为已备份；导入可直接选 JSON 文件或展开高级区粘贴，先预览再确认。对比照在 IndexedDB，不随 JSON 导出导入，需在「管理照片」逐张保存。
+首次打开是内置的中性示例画像（30 岁 / 175cm / 67kg / 体脂 20%），若尚未改过资料，首页会显示示例画像提示卡。
 
 ---
 
@@ -86,14 +86,15 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 ├── profile.local.example.js      可选：文件级预置画像模板（复制成 profile.local.js 用）
 ├── soft-discipline-design-philosophy.md   设计哲学
 ├── fat-loss-plan-women.html      独立页面：女性减脂计划表（不依赖 index.html）
-├── docs/                         历史文档（版本较早，仅供溯源）；docs/images/ 是 README 配图（v4.14 示例数据截图，不参与运行）
-├── tests/                        早期版本的回归脚本（需要 jsdom / playwright，未随包带依赖）
+├── docs/                         历史文档与验收记录；docs/images/ 是 README 配图（v4.14 示例数据截图，不参与运行）；当前截图在 docs/ui-refactor/shots/
+├── tests/                        回归脚本（verify-logic.js / verify-syntax.js / verify-e2e.py / run.sh 等）
 └── tools/                        内容清单与基线数据（迁移时用于「内容零丢失」比对）
 ```
 
-`docs/` 中的文字文档面向更早版本，仅供溯源；`docs/images/` 仅服务 README 展示，改界面后如需同步截图，替换同名 PNG 即可。
-`tests/verify-logic.js` 沿用 v4.13 断言（v4.14 上 68/0），`verify-dom.js` / `verify-privacy.js` 是 v3.35 时代的旧契约（未随 v4.11–v4.14 更新）；
-**改主程序时以 `index.html` 与 `README.md` 为准**。
+`docs/` 中的早期文字文档面向旧版本，仅供溯源；`docs/ui-refactor/v5.5-验收记录.md` 持续追加到 v5.23。
+`tests/verify-logic.js` 保留 68 条断言；`tests/verify-syntax.js` 为 v5.16 新增零依赖静态/语法检查；`tests/verify-e2e.py` 为 v5.16 新增 Playwright 端到端回归（v5.23 增至 137 项）；`tests/run.sh` 是统一入口。
+`tests/verify-dom.js` / `verify-integration.js` / `verify-visual.js` 的 DOM 契约停留在旧版，不再默认执行；`verify-privacy.js` 需要可选依赖 jsdom，缺失时退出码 2 并由 `run.sh` 明确跳过。
+**改主程序时以 `index.html`、`README.md` 与本文件顶部速览为准**。
 
 ---
 
@@ -103,9 +104,9 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 
 | 段 | 行号（约） | 说明 |
 |---|---|---|
-| `<style>` | 8–2906 | 全部 CSS：令牌、组件、四套主题、响应式；**末尾是 v4.12 区块 + v4.13 区块**（按注释搜 `v4.13 —`） |
-| `<body>` 骨架 | 2919–2946 | 页头、tabs、`#app`、底部导航、弹层容器 |
-| 主脚本 | 2947–11870 | 全部逻辑与渲染（行号随改动漂移，按模块注释搜） |
+| `<style>` | 9–4986 | 全部 CSS：令牌、组件、三套主题、响应式；末尾含 v5.16 样式段（搜 `v5.16`），v5.17 起已移除面板/章节装饰横杠规则 |
+| `<body>` 骨架 | 5001–5036 | 页头、`#app`、`#appInner`、底部导航、弹层容器 |
+| 主脚本 | 5037–15052 | 全部逻辑与渲染（行号随改动漂移，按函数名/模块注释搜） |
 
 主脚本里按 IIFE 模块组织，顺序即依赖顺序（靠前的被靠后的调用）：
 
@@ -130,19 +131,21 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 | `Milestones` | 6646 | v4.13：6 项里程碑（`list()` 返回 `{k,name,desc,ok,prog,note}`） |
 | `Insights` | 6695 | v4.13：首页「今日 3 件事」确定性规则（`today()` 最多 3 条，带 `to` 跳转） |
 | `Supplements` / `Herbs` / `Release` / `Longevity` / `Skin` / `Care` | 6748 起 | 五个养护模块 + 养护页聚合 |
-| `Theme` | 6974 | 四主题切换（label: 墨色/石灰/暖炭/日光） |
-| `UI` | 7028–11870 | 路由、渲染、事件、几乎所有页面函数（`SwipeTab` 在 7029 起） |
+| `Theme` | 搜 `const Theme` | 三主题切换（墨蓝 `dark` / 野径 `lime` / 纸本 `light`，默认 `light`） |
+| `UI` | 主脚本后半 | 路由、渲染、事件、几乎所有页面函数（行号漂移，按函数名搜索） |
 
-`UI` 内部关键锚点：
+`UI` 内部关键锚点（按名称搜索，不要按旧行号定位）：
 
-| 名称 | 行号 | 用途 |
-|---|---|---|
-| `APP_VERSION` | 7212 | 版本号唯一来源 |
-| `TAB_GROUPS` / `SUB_OF` | 7217 起 | 底部 5 tab 定义；二级页归属 |
-| `Pages` | 7777 | 15 个页面的渲染函数登记表（`home/care/me/plan/library/log/diet/progress/report/supps/herbs/release/longevity/skin/data`） |
-| 首页新块 | 搜 `todayTipsHTML` / `homeWellHTML` / `refreshHomeDynamic` | 今日 3 件事 / 每日状态（局部替换，不整页重渲） |
-| 饮食新块 | 搜 `mealToolsHTML` / `updatePortion` / `fillFromMeal` / `openFoodSheet` | 复制昨天 / 上次、份量芯片、食物弹窗（149 条 + 常吃 + 自定义存我的食物） |
-| `esc()` / `rich()` | 6451 / 6534 | HTML 转义、受限富文本 |
+| 名称 | 用途 |
+|---|---|
+| `APP_VERSION` | 版本号（与 HTML `<span id="ver">` 保持同源） |
+| `TAB_GROUPS` / `SUB_OF` | 底部 5 tab 定义；二级页归属 |
+| `Pages` | 15 个页面的渲染函数登记表（`home/care/me/plan/library/log/diet/progress/report/supps/herbs/release/longevity/skin/data`） |
+| 首页新块 | 搜 `todayTipsHTML` / `homeWellHTML` / `refreshHomeMetrics` / `.demo-banner` | 今日 3 件事 / 每日状态 / Hero 两项指标 / 示例画像提示 |
+| 饮食新块 | 搜 `fillDay` / `clearMealForm` / `fillFromMeal` / `updateHungryHint` / `openFoodSheet` | 整日回填 / 多餐保存 / 复制昨天·上次 / 实时合计 / 食物弹窗 |
+| 备份新块 | 搜 `exportJSON` / `previewImportJSON` / `#impFile` / `[data-photo-dl]` | 非破坏性导出、文件选择导入预览、照片逐张下载 |
+| 计划 / 知识库 | 搜 `#ed_search` / `#planWeekFold` / `renderKBList` / `searchInput` | 单日编辑筛选、周表折叠、五知识库搜索 |
+| `esc()` / `rich()` | HTML 转义、受限富文本 |
 | `GLOSSARY` | 7131 | 术语对照表（概览页底部折叠） |
 | `DS2` / `DS` | 7650 / 7667 | 动作演示图映射（外链，失败自动隐藏） |
 | `assessPace` | 3178 | 减重速度安全阈值（每周 0.5–1 kg） |
@@ -279,8 +282,8 @@ console.log('scripts='+i+' err='+bad);"
 
 **真实浏览器**：用 Chrome headless / Playwright 打开 `index.html#/<tab>` 实测
 （本项目的验证习惯是「真实数据 + 截图确认」，不靠肉眼猜）。
-建议至少覆盖：13 个 tab × 320/360/390/414/430 五档宽度、四套主题、
-输入框聚焦、`details` 展开、导出/导入 JSON。
+建议至少覆盖：15 个路由 × 320/390/1440 三档宽度、三套主题（墨蓝 / 野径 / 纸本）、
+输入框聚焦、`details` 展开、导出/导入 JSON（含失败分支）、照片 IndexedDB 上传与下载。
 
 **v4.14 实测结果**（本轮 · 交互动效整改）：
 - 语法：`audit/checkjs.py` → `scripts= 2 err= 0`。
@@ -309,14 +312,29 @@ console.log('scripts='+i+' err='+bad);"
     填 RPE→保存→编辑历史→再练破 PR→删除；围度录入→围度图切换；上传两张对比照；时间弹层选 23:00/07:00→自动算 8h→打卡；
     呼吸计时器启停；周报图片导出 720×1220）→ 全通过。
   - `audit/smoke3.py`：今日 3 件事点击跳转、睡眠面板「2 分钟呼吸」快捷键定位、打印按钮、别名搜索（地瓜/巴旦木/西红柿/牛奶）、刷新持久化、四套主题截图。
-- **`tests/verify-dom.js` / `verify-privacy.js` 是 v3.35 时代的旧契约，已不适用于当前页面结构**
-  （DOM 测试找 4 个 `.nav-glabel` 分组、源文件正则不带空格；脱敏测试把默认画像旧文案当硬编码），
-  `run.sh` 跑到这两项会失败，属历史遗留，不要按它们改界面。
+- **历史遗留说明（v4.14 时期）**：`tests/verify-dom.js` / `verify-privacy.js` 曾是 v3.35 时代旧契约，当时 `run.sh` 跑到会失败；v5.16 已将 `run.sh` 改为逻辑 + 语法 + E2E + 可选脱敏，旧 DOM 脚本不再默认执行。
 
 ---
 
 ## 11. 最近版本改了什么（避免改回去）
 
+- **v5.23**（2026-12-22 · 进度页折叠号对齐）：`.prog-more>summary,.prog-extra>summary` 的 `align-items` 由 `baseline` 改为 `center`，`::before` 的 `+ / −` 圆形折叠号在 44px 触控行内与右侧标题垂直居中，修复柔韧自测、围度与体型、对比照三处错位。E2E 新增 2 项折叠标题对齐检查（137 项）；版本号两处同改 `v5.23`。
+- **v5.22**（2026-12-22 · 筛选工具栏统一胶囊风格）：删除 `#libSearch` 的 10px 圆角 / `--input-fill` / 内阴影专属规则与移动端 `#libSearch` 字号补丁；在 v5.14 下拉框统一规则后新增 `.toolbar>input` 胶囊样式（`border:0`、999px 圆角、`var(--surface-1)`、40px 高，触屏/≤767px 为 44px、`padding:0 14px`、`font-weight:500`、`line-height:1.2`、`box-shadow:none!important`，hover `surface-2`，focus 2px `--ring`），覆盖动作库及补剂 / 中医 / 松解 / 抗衰 / 护肤五个知识库工具栏；不设 `font-size`，桌面继承 14px、移动端继承全局 16px 防 iOS 聚焦放大。动作库搜索框补齐 `type="search" autocomplete="off" enterkeyhint="search"`。E2E 新增 2 项工具栏一致性检查（135 项）；版本号两处同改 `v5.22`。
+- **v5.21**（2026-12-22 · 我的页头像上传）：`Photos` 模块的 IndexedDB 从 v1 升到 v2，保留 `photos` store 并新增 `avatar` store（固定 key `me`）；新增 `compressAvatar(file,256)`（居中裁方形 JPEG 0.85）、`getAvatar/putAvatar/removeAvatar`，均不进入 `Photos.list()`，因此对比照计数不受影响。`me()` 中 `.me-av` 改为 `<button data-avatar-btn>`，内含名字首字/`<img id="meAvImg">`/相机角标，名字下方 `.me-av-links` 提供 `[data-avatar-pick]` 与 `[data-avatar-del]`；`applyAvatar()` 管理 blob URL 与 aria-label，`mountAvatar()` 绑定文件选择、压缩入库、移除确认与异步回显（`avatarSeq` 防旧读取覆盖新上传）。头像只存本机 IndexedDB，不写入 `Store`/localStorage/JSON 备份；备份页与导入预览文案已同步说明。E2E 新增头像上传/回显/移除 6 项检查（133 项）；版本号两处同改 `v5.21`。
+- **v5.20**（2026-12-22 · Hero 标题加粗）：首页 Hero 标题 `.hv-day`（`#hvDay`）的最终生效规则位于 v5.0 重构层，`font-family:var(--ff-serif)`（内嵌思源宋体可变字重 200–900），字重由 `300` 改为 `600`；字号 28px、行高 1.25、字距 `-.02em`、三主题标题色均未改。E2E 新增标题 `font-weight=600` 检查（127 项）；版本号两处同改 `v5.20`。
+- **v5.19**（2026-12-22 · 快捷打卡图标化）：首页 `.hv-quick-btn` 文字左侧的 `::before` 6px 圆圈改为 16px 线性图标 `<svg class="qic"><use href="#ni-..."/></svg>`；`todayDone` 每项增加 `icon` 字段：训练 `ni-lift`、饮食 `ni-food`、睡眠新增 `ni-moon`、体测新增 `ni-scale`（24×24 描边符号，与既有 `ni-*` 图标同风格）。未完成 `.qic` 用 `--txt-3`，完成态 `.hv-quick-btn.on .qic` 用 `--accent` 且描边 1.9；图标 `aria-hidden`，按钮 `aria-label` 与 `aria-pressed` 保持不变。E2E 新增快捷打卡图标检查（126 项）；版本号两处同改 `v5.19`。
+- **v5.18**（2026-12-22 · 首页 Hero 边缘修复）：`.hv` 基础样式由 `border:1px solid var(--line-1)` 改为 `border:0`，并从 `.hv,.hv-meta>span,...{border-color:transparent}` 扁平化规则中移除 `.hv`。原因是保留 1px 透明边框叠加圆角与渐变背景时，左上/顶部边缘会出现 1px 发糊亮线；若后续还想“去描边”，请直接 `border:0`，不要用透明边框占位。高对比模式 `prefers-contrast:more` 仍以 `!important` 恢复 1px 可见描边。E2E 新增 Hero 无透明描边检查；版本号两处同改 `v5.18`。
+- **v5.17**（2026-12-22 · 去掉标题装饰横杠）：删除 `#appInner>.panel::after`（22×2 主题色短横杠）、`.sec-head::before`（章节标题短横杠）及窄屏覆盖；同步移除 `.page-head`、`#appInner>.panel>h2`、`.sec-head` 为横杠预留的 `padding-top:14px`，标题直接落在面板留白上。E2E 新增全站路由伪元素检查；版本号两处同改 `v5.17`。
+- **v5.16**（2026-12-22 · 可用性审计修复 + 回归工程）：
+  - 饮食 `diet()` 新增 `fillDay(date)` / `clearMealForm()`：初始与切换日期都回填整日；同日保存合并多餐、清空某餐即移除；`#dietDayNote` 提示当天状态；按钮在「保存打卡 / 更新当天记录」间切换；`updateHungryHint(totalKcal)` 由实时合计驱动。
+  - 备份：`Store.exportJSON(override)` 非破坏性覆盖 `lastBackupAt`，只在 `a.click()` 真正触发下载后才写入并更新卡片；失败展开高级区提示可复制且记为未备份；`#impFile` 直接选文件，`previewImportJSON` 预览含来源文件名与照片不随 JSON 提醒；`[data-photo-dl]` 下载单张对比照；数据页文案区分 localStorage 与 IndexedDB 并异步显示照片张数。
+  - 计划：移除重复的第二个周表 `.panel`，改为主面板内 `#planWeekFold` 折叠；`editDay()` 加 `#ed_search/#ed_cat/#ed_only/#ed_clear/#ed_count/#ed_empty`，隐藏项保存不丢。
+  - 记录：`#logModeNote` 说明补记 / 跟练；RPE 行改「体感 RPE 可选」，未选时 `.rpe-hint` 隐藏。
+  - 首页：`.hv-stats` 去掉重复饮水；空数据且示例画像时显示 `.demo-banner`；养护副标题说明「›」进模块管理清单；五知识库 toolbar 都加搜索并支持空态清除。
+  - P2：饮食合计文案指向真实入口；`.lib-cat-bar` 渐隐与 scroll snap；`.meal-nums .input-unit` 46px 高。
+  - 测试：新增 `tests/verify-syntax.js`（13 项）与 `tests/verify-e2e.py`（123 项）；`verify-privacy.js` 缺 jsdom 干净退出 2；`tests/run.sh` 改为逻辑 + 语法 + E2E + 可选脱敏。版本号两处同改 `v5.16`。
+- **v5.13–v5.15**（2026-12-22）：底部导航改全宽贴底 60px（含安全区）；计划/动作库场景改胶囊单选；全站下拉框统一轻量化外观；编辑资料弹层输入框焦点环与 `#pf_goal` 边界修复；主题收敛为墨蓝 / 野径 / 纸本，默认纸本。细节见 `docs/ui-refactor/v5.5-验收记录.md` §13–§16。
+- **v5.0**（2026-12-21 · Human-Craft UI 整站视觉重构）：设计方向「训练刊物 · FIELD LOG」，重绘四主题令牌、首页 2D Bento 构图、饮水进度环、悬浮五格 dock、全站面板/表单/卡片/知识库；符号清理为内联 SVG 与 CSS 图形，阅读字号 ≥12px，触控热区按 44px 重排。未改数据字段与存储键，`verify-logic.js` 68/68 通过，静态审计 0 findings，320–1440px 无横向溢出与脚本报错。详见 `docs/ui-refactor/v5.0-验收记录.md`。
 - **v4.14**（2026-12-16 · 交互动效与手感打磨，不改数据字段）：
   1. **面板入场只跟导航**：CSS `.panel{animation:tm-in}` → `#app.route-enter .panel{animation:tm-in}`；
      `render()` 里 `navEnter = cur !== lastRenderedCur && !skipEnter`，且先 `ap.classList.remove('route-enter')` 再重建 DOM，

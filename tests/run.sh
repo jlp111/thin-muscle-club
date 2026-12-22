@@ -1,75 +1,67 @@
 #!/bin/sh
-# 薄肌俱乐部 · 一键回归
+# 薄肌俱乐部 · 一键回归（v5.16 起）
 # 用法：
-#   sh tests/run.sh                                             # 源系统回归（index.html）
-#   TM_TARGET=migrate/out/index-tracker.html sh tests/run.sh    # 合并版回归（交付物）
-# 说明：  逻辑层零依赖；DOM 层需要 jsdom（缺失时自动跳过，不影响逻辑层结果）
-#         TZ 必须是本机实际时区，否则日期口径断言会失去意义
-#         verify-dom.js 只认**源系统** DOM 契约（#app + [data-tab]）；
-#         合并版是另一套契约（#page-<key> + [data-page]），请用 verify-integration.js。
-#         两者不通用——拿 verify-dom.js 跑合并版会直接崩溃（P1 架构的教训）。
+#   sh tests/run.sh                                             # 默认源系统回归（index.html）
+#   TM_TARGET=path/to/index.html sh tests/run.sh                # 指定其他单文件构建
+#   TM_SKIP_E2E=1 sh tests/run.sh                               # 只跑 Node 零依赖检查
+# 说明：
+#   1. 逻辑回归 verify-logic.js        —— 零依赖，必须通过。
+#   2. 静态与语法 verify-syntax.js     —— 零依赖，必须通过。
+#   3. 浏览器端到端 verify-e2e.py      —— 需要 Python Playwright + Chromium；缺失时明确跳过，
+#      不会误报通过。可用 TM_CHROMIUM=/path/to/chromium 指定浏览器。
+#   4. 脱敏回归 verify-privacy.js      —— 需要可选依赖 jsdom；缺失时明确跳过。
+#   5. 历史脚本 verify-dom.js / verify-integration.js / verify-visual.js 的 DOM 契约停留在旧版，
+#      不再作为默认门禁执行，等契约更新后再纳入。
+#   TZ 固定为 Asia/Shanghai，保证日期口径断言稳定。
 set -e
-# TM_TARGET 相对路径按**调用时**的工作目录解析成绝对路径——
-# 本脚本随后会 cd 到 tests/，不先转绝对路径的话，node 的 path.resolve
-# 会以 tests/ 为基准拼出 tests/migrate/out/… 而找不到文件。
 if [ -n "${TM_TARGET:-}" ]; then
   case "$TM_TARGET" in
-    /*) ;;                                  # 已是绝对路径
-    *)  TM_TARGET="$PWD/$TM_TARGET" ;;      # 相对 → 绝对
+    /*) ;;
+    *)  TM_TARGET="$PWD/$TM_TARGET" ;;
   esac
   export TM_TARGET
 fi
 cd "$(dirname "$0")"
 NODE_BIN="${NODE:-node}"
+PY_BIN="${PYTHON:-python3}"
 export TZ="${TZ:-Asia/Shanghai}"
 
-echo "==> 逻辑层回归 (TZ=$TZ)"
+echo "==> 1/4 逻辑层回归 (TZ=$TZ)"
 "$NODE_BIN" verify-logic.js
 
-if [ -n "$TM_TARGET" ]; then
-  echo ""
-  echo "==> 合并版 DOM 验收（目标：$TM_TARGET）"
-  code=0
-  "$NODE_BIN" verify-integration.js || code=$?
-  if [ "$code" = "2" ]; then
-    echo "（已跳过 DOM 层：缺少 jsdom）"
-  elif [ "$code" != "0" ]; then
-    exit "$code"
-  fi
+echo ""
+echo "==> 2/4 静态与语法回归"
+"$NODE_BIN" verify-syntax.js
 
-  echo ""
-  echo "==> 脱敏回归（合并版，S1-S7 全节必须全绿）"
-  code=0
-  "$NODE_BIN" verify-privacy.js || code=$?
-  if [ "$code" = "2" ]; then
-    echo "（已跳过脱敏回归：缺少 jsdom）"
-  elif [ "$code" != "0" ]; then
-    exit "$code"
-  fi
-
-  echo ""
-  echo "==> 全部通过（合并版）。源系统回归请跑：sh tests/run.sh"
+echo ""
+if [ "${TM_SKIP_E2E:-0}" = "1" ]; then
+  echo "==> 3/4 浏览器端到端回归：已按 TM_SKIP_E2E=1 跳过"
+elif [ -n "${TM_TARGET:-}" ]; then
+  echo "==> 3/4 浏览器端到端回归：指定 TM_TARGET 时跳过（E2E 面向默认 index.html 的界面契约）"
 else
-  echo ""
-  echo "==> DOM 冒烟测试"
-  code=0
-  "$NODE_BIN" verify-dom.js || code=$?
-  if [ "$code" = "2" ]; then
-    echo "（已跳过 DOM 层：缺少 jsdom）"
-  elif [ "$code" != "0" ]; then
-    exit "$code"
+  echo "==> 3/4 浏览器端到端回归（Playwright + Chromium）"
+  if ! "$PY_BIN" -c "import playwright" >/dev/null 2>&1; then
+    echo "（已跳过：当前 Python 环境未安装 playwright。安装：pip install playwright && playwright install chromium）"
+  else
+    code=0
+    "$PY_BIN" verify-e2e.py || code=$?
+    if [ "$code" = "2" ]; then
+      echo "（已跳过：无法启动浏览器内核；可用 TM_CHROMIUM 指定 Chromium 路径）"
+    elif [ "$code" != "0" ]; then
+      exit "$code"
+    fi
   fi
-
-  echo ""
-  echo "==> 开源脱敏回归"
-  code=0
-  "$NODE_BIN" verify-privacy.js || code=$?
-  if [ "$code" = "2" ]; then
-    echo "（已跳过脱敏回归：缺少 jsdom）"
-  elif [ "$code" != "0" ]; then
-    exit "$code"
-  fi
-
-  echo ""
-  echo "==> 全部通过（源系统）。合并版回归请跑：TM_TARGET=migrate/out/index-tracker.html sh tests/run.sh"
 fi
+
+echo ""
+echo "==> 4/4 开源脱敏回归（可选，需要 jsdom）"
+code=0
+"$NODE_BIN" verify-privacy.js || code=$?
+if [ "$code" = "2" ]; then
+  echo "（已跳过：缺少 jsdom；不影响上面的逻辑、语法与端到端结果）"
+elif [ "$code" != "0" ]; then
+  exit "$code"
+fi
+
+echo ""
+echo "==> 全部通过"

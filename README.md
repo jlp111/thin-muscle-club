@@ -2,7 +2,7 @@
 
 **一份只属于你的训练与身体档案。** 双击 `index.html` 就能用——不安装、不构建、不联网，数据也不出设备。
 
-`v5.30` ｜ 2026-12-23 ｜ MIT 许可
+`v5.31` ｜ 2026-12-23 ｜ MIT 许可
 
 ![薄肌俱乐部：今日 / 记录 / 饮食界面总览](docs/images/hero.png)
 
@@ -52,7 +52,7 @@
 
 ## 界面速览
 
-以下 `docs/images/` 截图保留为 **v4.14 历史界面**；**v5.30 当前界面实拍**见 `docs/ui-refactor/shots/` 的 `v530-log-360-light-done-x4.png`（360 CSS px / DPR4，1440×3168，紧凑版「已全部完成」）、`v530-log-360-{light,dark,lime}-done.png`、`v530-log-360-light.png`、`v530-log-{320,390}-light-done.png`、`v530-diet-date-360-light.png`（自绘日期面板），共 8 张；v5.29 移动端适配验收见 `v529-*.png`（20 张：360 三主题、320/390/1440、步进器、首页、动作库、份量快捷等），v5.28 插图验收见 `v528-*.png`，完整验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§30 为 v5.30）。
+以下 `docs/images/` 截图保留为 **v4.14 历史界面**；**v5.31 当前界面实拍**见 `docs/ui-refactor/shots/` 的 `v531-diet-date-360-light.png`、`v531-diet-date-panel-360-light.png`（自绘日期面板展开）、`v531-diet-date-picked-360-light.png`（点选后更新中文日期）、`v531-progress-date-360-light.png`（体测日期字段），共 4 张；v5.30 紧凑完成按钮见 `v530-*`（8 张），v5.29 移动端适配验收见 `v529-*.png`（20 张），v5.28 插图验收见 `v528-*.png`，完整验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§31 为 v5.31）。
 
 **三套主题**：墨蓝（`dark`，默认深色）/ 野径（`lime`，户外绿）/ 纸本（`light`，默认浅色），同一套结构、三套配色，换主题不丢任何状态。
 
@@ -65,6 +65,13 @@
 ---
 
 ## 版本变化
+
+### v5.31 这一轮改了什么（日期字段彻底去原生控件）
+
+- 饮食 / 体测 / 柔韧 / 舌象四个日期字段由 `<input type="date">` 改为 `type="text" data-dtype="date"`（`readonly` + `inputmode="none"` + `autocomplete="off"`），值仍是 `YYYY-MM-DD`、`change` 事件与读写逻辑不变，显示层仍由 `.dt-wrap` 展示中文日期与日历图标。自绘日历成为唯一日期选择器，不再给 Android WebView 任何原生日期控件可乘之机。
+- `DatePick` 选择器、`fmtDT` / `decorateDTFields` / `markWideFields` 以及相关 CSS 统一改用 `data-dtype="date"` 判定；触屏打开面板后不再自动聚焦日期格，并给滚动关闭加 300ms 落位保护（窗口内只重排不误关），避免部分 WebView 忽略 `preventScroll` 导致「刚打开就被滚动关掉」。桌面键盘焦点与方向键操作不变。
+- 实测 360px 触屏：点 `#d_date` 只打开 1 个自绘面板，`activeElement=BODY`，紧接的 scroll 不关闭面板；选 12 月 20 日后值/中文提示同步更新，再次可开；体测 `#m_date`、舌象 `#t_date` 正常；桌面键盘 Enter / 方向键 / Enter 仍可选中并把焦点还给字段。
+- 回归 169 项全通过；新增 `v531-*` 验收截图 4 张。
 
 ### v5.30 这一轮改了什么（紧凑完成按钮 + 修日期反复弹窗）
 

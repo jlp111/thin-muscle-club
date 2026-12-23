@@ -1,4 +1,4 @@
-# 薄肌俱乐部 v4.14 工作目录（当前版本 v5.30）· 给 AI 的交接说明
+# 薄肌俱乐部 v4.14 工作目录（当前版本 v5.31）· 给 AI 的交接说明
 
 > 本文写给**接过这个项目的 AI 或开发者**。读完这一页，你应该知道：它是什么、
 > 哪些东西不能动、代码在哪、要改某个功能该动哪一段、改完怎么验证。
@@ -11,14 +11,14 @@
 | 项 | 值 |
 |---|---|
 | 项目 | 薄肌俱乐部（ThinMuscle）—— 个人训练与身体档案，单文件离线 Web 应用 |
-| 版本 | `v5.30`（2026-12-23，360px 移动端跟进：记录头部完成按钮收成 28px 紧凑胶囊 + 修复触屏选日期反复弹日历；目录名沿用 v4.14）；历史记录 `v5.29`、`v5.28`、`v5.27`、`v5.26`、`v5.25`、`v5.24`、`v5.23`、`v5.22`、`v5.21`、`v5.20`、`v5.19`、`v5.18`、`v5.17`、`v5.16`、`v5.15` … `v5.0`、`v4.14` |
+| 版本 | `v5.31`（2026-12-23，日期字段彻底去原生控件：四个日期字段改为 `type=text data-dtype=date`，自绘日历唯一接管 + 触屏不自动聚焦/滚动落位保护；目录名沿用 v4.14）；历史记录 `v5.30`、`v5.29`、`v5.28`、`v5.27`、`v5.26`、`v5.25`、`v5.24`、`v5.23`、`v5.22`、`v5.21`、`v5.20`、`v5.19`、`v5.18`、`v5.17`、`v5.16`、`v5.15` … `v5.0`、`v4.14` |
 | 唯一运行时文件 | `index.html`（约 1,526,303 字节 / 15,334 行；`<style>` 9–5022 行，主脚本 5022–15334 行；行号随版本漂移，优先按函数名搜索） |
 | 技术栈 | 纯原生 HTML + CSS + JavaScript，无框架、无构建、无依赖、无网络请求 |
 | 数据 | 主数据在 `localStorage`（主库 `thinMuscle.trainSys.v1`），可导出 / 导入 JSON；**对比照与头像单独存本机 IndexedDB `thinMusclePhotos`（photos / avatar 两个 store），不进 JSON** |
 | 主题 | 3 套：墨蓝 `dark` / 野径 `lime` / 纸本 `light`（默认） |
 | 页面 | 底部 5 个主 tab（今日 / 记录 / 饮食 / 养护 / 我的）+ 10 个二级页（共 15 路由） |
 | 内置数据 | 动作 90（健身房全套 82 个）· **食物 149**（6 类，带 `alias` 别名与 `serv` 常用份量）· 补剂 17 · 中医 11 · 松解 17 · 抗衰 20 · 护肤 17 |
-| 验证 | `sh tests/run.sh`：逻辑回归 68 / 68、静态语法 13 / 13、Playwright 端到端 169 / 169（Chromium，320/390/1440，三主题）通过；jsdom 脱敏回归缺依赖时明确跳过；验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§30 为 v5.30） |
+| 验证 | `sh tests/run.sh`：逻辑回归 68 / 68、静态语法 13 / 13、Playwright 端到端 169 / 169（Chromium，320/390/1440，三主题）通过；jsdom 脱敏回归缺依赖时明确跳过；验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§31 为 v5.31） |
 
 ---
 
@@ -53,7 +53,7 @@
 6. **移动端优先**：320px 起无横向溢出；触控目标 ≥32px（偏好 44px）；输入框字号 16px
    （否则 iOS 聚焦会强制放大整页）。这几条是 v4.11–v4.12 的实测结论，别改回去。
 7. **版本号两处必须同源**：`const APP_VERSION`（主脚本顶部）与 HTML 的 `<span id="ver">`
-   当前都写 `v5.30`，`tests/verify-syntax.js` 会断言两者一致；不要只改一处。
+   当前都写 `v5.31`，`tests/verify-syntax.js` 会断言两者一致；不要只改一处。
 8. **内容有立场**：知识库带 A/B/C/D 证据等级、禁忌提醒与「请先就医」边界；
    不写"治愈/保证"式文案；方剂类只做溯源科普。改内容时保持这个口吻。
 
@@ -91,8 +91,8 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 └── tools/                        内容清单与基线数据（迁移时用于「内容零丢失」比对）
 ```
 
-`docs/` 中的早期文字文档面向旧版本，仅供溯源；`docs/ui-refactor/v5.5-验收记录.md` 持续追加到 v5.30。
-`tests/verify-logic.js` 保留 68 条断言；`tests/verify-syntax.js` 为 v5.16 新增零依赖静态/语法检查；`tests/verify-e2e.py` 为 v5.16 新增 Playwright 端到端回归（v5.26 增至 169 项，v5.30 仍为 169 项）；`tests/run.sh` 是统一入口。
+`docs/` 中的早期文字文档面向旧版本，仅供溯源；`docs/ui-refactor/v5.5-验收记录.md` 持续追加到 v5.31。
+`tests/verify-logic.js` 保留 68 条断言；`tests/verify-syntax.js` 为 v5.16 新增零依赖静态/语法检查；`tests/verify-e2e.py` 为 v5.16 新增 Playwright 端到端回归（v5.26 增至 169 项，v5.31 仍为 169 项）；`tests/run.sh` 是统一入口。
 `tests/verify-dom.js` / `verify-integration.js` / `verify-visual.js` 的 DOM 契约停留在旧版，不再默认执行；`verify-privacy.js` 需要可选依赖 jsdom，缺失时退出码 2 并由 `run.sh` 明确跳过。
 **改主程序时以 `index.html`、`README.md` 与本文件顶部速览为准**。
 
@@ -104,7 +104,7 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 
 | 段 | 行号（约） | 说明 |
 |---|---|---|
-| `<style>` | 9–5022 | 全部 CSS：令牌、组件、三套主题、响应式；v5.29 改单行步进器并新增末尾移动端层，v5.30 补紧凑完成按钮（搜 `v5.30`） |
+| `<style>` | 9–5022 | 全部 CSS：令牌、组件、三套主题、响应式；v5.29 改单行步进器并新增末尾移动端层，v5.30 补紧凑完成按钮，v5.31 日期字段改 data-dtype 选择器（搜 `v5.30` / `v5.31`） |
 | `<body>` 骨架 | 5022–5049 | 页头、`#app`、`#appInner`、底部导航、弹层容器 |
 | 主脚本 | 5022–15334 | 全部逻辑与渲染（行号随改动漂移，按函数名/模块注释搜） |
 
@@ -462,3 +462,5 @@ console.log('scripts='+i+' err='+bad);"
 **先别改**。先通读 `README.md`、`§2 硬约束`、`§5 架构地图`，跑一遍 §10 的语法校验，
 用浏览器打开 `index.html` 看四个主题和五个主 tab，再决定动哪一段。
 改完一定跑 §10；改颜色先想主题；改数据先想 `normalize`；改布局先想 320px。
+- **v5.31**（2026-12-23 · 日期字段彻底去原生控件）：`#m_date/#f_date/#d_date/#t_date` 从 `type=date` 改为 `type=text data-dtype=date`（`readonly inputmode=none autocomplete=off`，value 仍 `YYYY-MM-DD`）；`DatePick` 新增 `isDateInput()`，pointerdown/click/keydown/commit 全改选择器；全局 `fmtDT/decorateDTFields/markWideFields` 改 `isDateDT()` / `data-dtype` 判定；CSS `.dt-wrap>input[data-dtype="date"]` 同步透明文字与 padding。触屏 `paint()` 不自动聚焦日期格，`onScroll` 首 300ms 只 `place()` 不关闭。E2E 169 项全通过；新增 `v531-*` 截图 4 张。
+

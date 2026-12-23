@@ -617,6 +617,7 @@ main{max-width:var(--container);margin:0 auto;padding:var(--sp-6) var(--sp-5) va
      这里必须用 .f-wide 提高特异性：全局 `input[type=date]{max-width:15rem}` 在样式表里
      位置更靠后，同特异性下会反过来压住这条（第一版就是这么失效的）。 */
   .field-row>.field.f-wide>input[type=date],
+  .field-row>.field.f-wide>input[data-dtype="date"],
   .field-row>.field.f-wide>input[type=datetime-local]{max-width:none}
 }
 .field-err{display:none;margin-top:var(--sp-1);font-size:var(--fs-sm);
@@ -2533,7 +2534,7 @@ html[data-theme="light"] .btn[disabled]:active{
 
 /* ---- 3. 日期 / 时间字段的中文展示层（桌面 14px，手机 16px 由上一段覆盖）---- */
 .dt-wrap{position:relative;display:block;width:100%;min-width:0}
-.dt-wrap>input[type=date],.dt-wrap>input[type=time]{width:100%;max-width:none;min-width:0;
+.dt-wrap>input[type=date],.dt-wrap>input[data-dtype="date"],.dt-wrap>input[type=time]{width:100%;max-width:none;min-width:0;
   appearance:none;-webkit-appearance:none;
   padding-left:11px;padding-right:38px;color:transparent!important;
   -webkit-text-fill-color:transparent}
@@ -5051,7 +5052,7 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
   <div data-page-node-id="aBcCqtIsLynoEWVeA2lUnD" class="nav-inner">
     <div data-page-node-id="F7bJSOXf3qEyIdHioRZxfW" class="nav-brand">
       <h1 data-page-node-id="kEx8GuA7fDdqFdJ0Jc09QS" class="brand">薄肌俱乐部</h1>
-      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.30</span>
+      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.31</span>
     </div>
     <div class="nav-actions">
       <button type="button" class="privacy-btn" id="privacyBtn" aria-pressed="false" aria-label="遮住敏感数字" title="遮住敏感数字（隐藏体重、体脂等）">
@@ -5133,6 +5134,12 @@ const DatePick = (function(){
   let panel = null, cur = null;                      /* cur:{el,view,y,m,sel,focus} */
   const pad = Util.pad;
 
+  /* v5.31：日期字段改为 type=text + data-dtype=date（自绘面板全权接管），
+     彻底绕开部分 Android WebView 对 input[type=date] 无视 readonly/preventDefault
+     仍弹原生选择器的问题；value 仍是 YYYY-MM-DD，读写与 change 链不变。 */
+  function isDateInput(el){
+    return !!(el && el.matches && el.matches('input[type="date"],input[data-dtype="date"]'));
+  }
   function isoOf(y, m, d){ return y + '-' + pad(m) + '-' + pad(d); }
   function parse(v){
     if(!Util.isDateStr(v)) return null;
@@ -5243,7 +5250,10 @@ const DatePick = (function(){
     /* 先定位再聚焦：面板初始在 left:-9999px，若先聚焦、浏览器又忽略
        preventScroll，页面会横向滚一下，而滚动监听会立刻把面板关掉。 */
     place();
-    if(target){ try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); } }
+    /* v5.31：触屏不自动聚焦日期格——部分 WebView 忽略 preventScroll，聚焦会把页面
+       滚一下，而滚动监听会立刻把面板关掉，表现成“刚打开日历就消失/反复弹”。
+       桌面鼠标与键盘仍聚焦当前格，方向键可直接移动。 */
+    if(target && !cur.touch){ try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); } }
   }
 
   function step(n){
@@ -5280,7 +5290,7 @@ const DatePick = (function(){
        程序化聚焦再次弹原生日期选择器，表现成「选完又进日历」，永远关不掉。 */
     if(wasTouch) return;
     const again = el.id ? document.getElementById(el.id) : null;
-    const t = (again && again.matches && again.matches('input[type="date"]')) ? again : (el.isConnected ? el : null);
+    const t = (again && isDateInput(again)) ? again : (el.isConnected ? el : null);
     if(t){ try{ t.focus({preventScroll:true}); }catch(e){} }
   }
 
@@ -5360,7 +5370,13 @@ const DatePick = (function(){
     if(cur && e.target === cur.el) return;        /* 点同一个框 = 收起，交给下面的 trigger */
     close(false);
   }
-  function onScroll(){ close(false); }
+  function onScroll(){
+    if(!cur) return;
+    /* 打开后的首 300ms 是面板落位与浏览器视图修正的窗口：只跟随重排，不误关；
+       之后用户主动滚动页面才收起，避免面板悬在错误位置。 */
+    if(Date.now() - cur.openedAt < 300){ place(); return; }
+    close(false);
+  }
 
   function build(){
     const el = document.createElement('div');
@@ -5389,8 +5405,10 @@ const DatePick = (function(){
     if(cur && cur.el === el){ close(true); return; }     /* 再点一次 = 收起 */
     close(false);
     const v = parse(el.value) || parse(Util.localDate());
+    const viaTouch = via === 'touch' || via === 'pen'
+      || (via === 'pointer' && !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches));
     cur = {el:el, view:'d', y:v.y, m:v.m,
-           touch:(via === 'touch' || via === 'pen'),
+           touch:viaTouch, openedAt:Date.now(),
            sel: parse(el.value) ? el.value : '',
            focus: parse(el.value) ? el.value : Util.localDate()};
     panel = build();
@@ -5422,22 +5440,22 @@ const DatePick = (function(){
 
   /* —— 全局触发（委托，表单重建后无需重新绑定） —— */
   document.addEventListener('pointerdown', function(e){
-    const el = e.target && e.target.closest && e.target.closest('input[type="date"]');
+    const el = e.target && e.target.closest && e.target.closest('input[type="date"],input[data-dtype="date"]');
     if(!el || el.disabled) return;
     /* 拦掉原生选择器。readonly 是第二道保险（见 markWideFields），
        因为部分 Android WebView 上 preventDefault 拦不住日期选择器。 */
     e.preventDefault();
-    open(el, e.pointerType || 'mouse');
+    open(el, e.pointerType || 'pointer');
   }, true);
   /* v5.30：部分 Android WebView 在 pointerdown 拦截后仍会补发 click，click 的默认聚焦
      可能唤起原生日期选择器；这里再拦一道，统一只走自绘面板。 */
   document.addEventListener('click', function(e){
-    const el = e.target && e.target.closest && e.target.closest('input[type="date"]');
+    const el = e.target && e.target.closest && e.target.closest('input[type="date"],input[data-dtype="date"]');
     if(el && !el.disabled) e.preventDefault();
   }, true);
   document.addEventListener('keydown', function(e){
     const el = e.target;
-    if(!el || !el.matches || !el.matches('input[type="date"]')) return;
+    if(!isDateInput(el)) return;
     if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown'){
       e.preventDefault();
       open(el, 'key');
@@ -9461,7 +9479,7 @@ const UI = (function(){
   // 版本号唯一来源：顶部展示与迁移注释都以这里为准（R14）
   /* v4.11：版本号唯一来源。HTML 里的 <span id="ver"> 会在 init 时被这里覆盖，
      两处都改才一致 —— 曾经出现 HTML 写 v3.35、JS 写 v4.6、README 写 v4.10 的三方漂移。 */
-  const APP_VERSION = 'v5.30';
+  const APP_VERSION = 'v5.31';
   /* Tab 定义（单一真相）：分组、组内顺序、显示名都在这一处。
      新增 Tab = 这里加一条 + 在 Pages 里登记同名渲染函数，不再需要改两个数组。*/
   /* v3.37：底栏收成 5 项（今日/记录/饮食/养护/我的），其余 8 个模块改为二级页。
@@ -10196,8 +10214,9 @@ const UI = (function(){
      外面包一层 .dt-wrap：把 input 文字设为透明，叠一行中文格式化文本 +
      右侧图标；input / change 时同步。只做展示层，不接管点击
      （pointerdown 仍由 DatePick / TimePick 捕获）。 */
+  function isDateDT(el){ return el.type === 'date' || el.getAttribute('data-dtype') === 'date'; }
   function fmtDT(el, val){
-    if(el.type === 'date'){
+    if(isDateDT(el)){
       if(!Util.isDateStr(val)) return '';
       const p = val.split('-').map(Number);
       const t = new Date(p[0], p[1]-1, p[2]);
@@ -10207,7 +10226,7 @@ const UI = (function(){
     return /^\d{2}:\d{2}/.test(val||'') ? String(val).slice(0,5) : '';
   }
   function decorateDTFields(box){
-    box.querySelectorAll('input[type="date"],input[type="time"]').forEach(function(el){
+    box.querySelectorAll('input[type="date"],input[data-dtype="date"],input[type="time"]').forEach(function(el){
       if(el.parentElement && el.parentElement.classList.contains('dt-wrap')) return;
       const wrap = document.createElement('span');
       wrap.className = 'dt-wrap';
@@ -10221,12 +10240,12 @@ const UI = (function(){
       ic.setAttribute('aria-hidden','true');
       ic.setAttribute('focusable','false');
       const use = document.createElementNS('http://www.w3.org/2000/svg','use');
-      use.setAttribute('href', el.type === 'date' ? '#ni-cal' : '#ni-clock');
+      use.setAttribute('href', isDateDT(el) ? '#ni-cal' : '#ni-clock');
       ic.appendChild(use);
       wrap.appendChild(val); wrap.appendChild(ic);
       const sync = function(){
         const t = fmtDT(el, el.value);
-        val.textContent = t || (el.type === 'date' ? '选择日期' : '选择时间');
+        val.textContent = t || (isDateDT(el) ? '选择日期' : '选择时间');
         val.classList.toggle('is-empty', !t);
       };
       el.addEventListener('input', sync);
@@ -10247,11 +10266,13 @@ const UI = (function(){
       el.setAttribute('aria-haspopup','dialog');
       el.setAttribute('aria-expanded','false');
     });
-    box.querySelectorAll('input[type="date"],input[type="datetime-local"]').forEach(function(el){
-      /* 日期一律走自绘面板（DatePick）：readOnly 才挡得住 Android 的原生选择器，
-         也让「点一下会发生什么」在各平台一致。value / change 的绑定完全不变。 */
-      if(el.type === 'date'){
+    box.querySelectorAll('input[type="date"],input[data-dtype="date"],input[type="datetime-local"]').forEach(function(el){
+      /* 日期一律走自绘面板（DatePick）：v5.31 起字段本身是 type=text + data-dtype=date，
+         不再给 WebView 任何原生日期控件可乘之机；value / change 的绑定完全不变。 */
+      if(el.type === 'date' || el.getAttribute('data-dtype') === 'date'){
         el.readOnly = true;
+        el.setAttribute('inputmode', 'none');
+        el.setAttribute('autocomplete', 'off');
         el.setAttribute('aria-haspopup', 'dialog');
         if(!el.hasAttribute('aria-expanded')) el.setAttribute('aria-expanded', 'false');
       }
@@ -12460,7 +12481,7 @@ const UI = (function(){
       <h3 class="mt-7">记录新的一次体测</h3>
       <p class="small muted">同一日期重复录入会覆盖。体重晨起空腹称；腰围在肚脐水平量；围度用软尺贴合皮肤、不勒紧。</p>
       <div class="field-row">
-        <div class="field"><label for="m_date">日期</label><input id="m_date" type="date" value="${Util.localDate()}">
+        <div class="field"><label for="m_date">日期</label><input id="m_date" type="text" data-dtype="date" readonly inputmode="none" autocomplete="off" value="${Util.localDate()}">
           <span class="field-err" id="m_date_err"></span></div>
         <div class="field"><label for="m_weight">体重 kg</label><input id="m_weight" type="number" step="0.1" placeholder="如 70"></div>
         <div class="field"><label for="m_bf">体脂 %</label><input id="m_bf" type="number" step="0.1" placeholder="如 20"></div>
@@ -12482,7 +12503,7 @@ const UI = (function(){
         <div class="fold-body">
           <p class="small muted">坐位体前屈：坐姿体前屈，手掌超过脚尖的 cm（可为负，越大越好）；深蹲髋高：蹲到最低点时髋部离地面的 cm（越小越深）。每 2 周同条件测一次。</p>
           <div class="field-row">
-            <div class="field"><label for="f_date">日期</label><input id="f_date" type="date" value="${Util.localDate()}"></div>
+            <div class="field"><label for="f_date">日期</label><input id="f_date" type="text" data-dtype="date" readonly inputmode="none" autocomplete="off" value="${Util.localDate()}"></div>
             <div class="field"><label for="f_sitreach">坐位体前屈 cm</label><input id="f_sitreach" type="number" step="0.5" placeholder="如 3 或 -5"></div>
             <div class="field"><label for="f_squat">深蹲髋高 cm</label><input id="f_squat" type="number" step="0.5" placeholder="如 25"></div>
           </div>
@@ -13416,7 +13437,7 @@ const UI = (function(){
       <div class="page-head-art" aria-hidden="true">${Art.svg('diet')}</div>
       </div>
       <div class="field-row">
-        <div class="field"><label for="d_date">日期</label><input id="d_date" type="date" value="${today}">
+        <div class="field"><label for="d_date">日期</label><input id="d_date" type="text" data-dtype="date" readonly inputmode="none" autocomplete="off" value="${today}">
           <span class="field-err" id="d_date_err"></span></div>
         <div class="field"><label for="d_first">首餐时间</label><input id="d_first" type="time" value="08:00"></div>
         <div class="field"><label for="d_last">末餐时间</label><input id="d_last" type="time" value="20:00"></div>
@@ -14381,7 +14402,7 @@ const UI = (function(){
             <summary>记录 / 查看舌象</summary>
             <div class="fold-body">
               <div class="field-row">
-                <div class="field"><label for="t_date">日期</label><input id="t_date" type="date" value="${Util.localDate()}"></div>
+                <div class="field"><label for="t_date">日期</label><input id="t_date" type="text" data-dtype="date" readonly inputmode="none" autocomplete="off" value="${Util.localDate()}"></div>
                 <div class="field"><label for="t_coat">苔色</label><select id="t_coat"><option>白腻</option><option>白腻微黄</option><option>淡白</option><option>黄腻</option><option>少苔</option></select></div>
                 <div class="field"><label for="t_thick">厚薄</label><select id="t_thick"><option>薄</option><option selected>中</option><option>厚</option></select></div>
               </div>

@@ -23,7 +23,7 @@
  12. 动作库与五个知识库筛选工具栏：搜索框与下拉框统一为同款胶囊样式
  13. 进度页折叠项：折叠号「+ / −」与右侧标题垂直居中对齐
  14. 训练打卡：完成一组即时落库、完成态/刷新接回、动作间距、周/月报打卡日历
- 15. 记录页一键完成全部组、刷新接回、加组后再一键完成与首页快捷栏完成态
+ 15. 记录页一键完成全部组、刷新接回、加组后再一键完成与首页快捷栏完成态（无圆点）
 """
 import json
 import os
@@ -603,14 +603,14 @@ def test_allcheck(browser):
     quick = page.evaluate("""() => [...document.querySelectorAll('.hv-quick-btn')].map(b => {
         const cs = getComputedStyle(b), af = getComputedStyle(b, '::after');
         return {t: b.textContent.trim(), cls: b.className, bg: cs.backgroundColor,
+                aria: b.getAttribute('aria-label') || '',
                 after: af.content, aw: af.width, ah: af.height};
     })""")
     train_q = next((q for q in quick if q["t"] == "训练"), None)
-    check("首页训练已完成时按钮与饮食/睡眠/体测同底色，只用右上角小绿点标记完成",
-          bool(train_q and "on" in train_q["cls"] and train_q["bg"] == quick[1]["bg"]
-               and len({q["bg"] for q in quick}) == 1
-               and train_q["after"] not in ("none", "normal") and train_q["aw"] == "6px" and train_q["ah"] == "6px"
-               and all(q["after"] in ("none", "normal") for q in quick if q["t"] != "训练")), quick)
+    check("首页训练已完成时与其它入口同底色，且所有快捷按钮不再显示右上角完成圆点",
+          bool(train_q and "on" in train_q["cls"] and "今日已完成" in train_q["aria"]
+               and train_q["bg"] == quick[1]["bg"] and len({q["bg"] for q in quick}) == 1
+               and all(q["after"] in ("none", "normal") for q in quick)), quick)
     check("首页快捷栏与新记录页 390px 无横向溢出、无脚本错误",
           no_x_overflow(page) and len(page._errors) == 0, page._errors[:2])
     ctx.close()

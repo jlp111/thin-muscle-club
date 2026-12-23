@@ -1,4 +1,4 @@
-# 薄肌俱乐部 v4.14 工作目录（当前版本 v5.23）· 给 AI 的交接说明
+# 薄肌俱乐部 v4.14 工作目录（当前版本 v5.24）· 给 AI 的交接说明
 
 > 本文写给**接过这个项目的 AI 或开发者**。读完这一页，你应该知道：它是什么、
 > 哪些东西不能动、代码在哪、要改某个功能该动哪一段、改完怎么验证。
@@ -11,14 +11,14 @@
 | 项 | 值 |
 |---|---|
 | 项目 | 薄肌俱乐部（ThinMuscle）—— 个人训练与身体档案，单文件离线 Web 应用 |
-| 版本 | `v5.23`（2026-12-22，进度页三个折叠项的 +/− 号与标题垂直居中对齐；目录名沿用 v4.14）；历史记录 `v5.22`、`v5.21`、`v5.20`、`v5.19`、`v5.18`、`v5.17`、`v5.16`、`v5.15`、`v5.14` … `v5.0`、`v4.14` |
-| 唯一运行时文件 | `index.html`（约 1,097,535 字节 / 15,192 行；`<style>` 9–5010 行，主脚本 5063–15190 行；行号随版本漂移，优先按函数名搜索） |
+| 版本 | `v5.24`（2026-12-23，记录页去掉跟练/休息倒计时/逐组勾选，改完数字直接保存；目录名沿用 v4.14）；历史记录 `v5.22`、`v5.21`、`v5.20`、`v5.19`、`v5.18`、`v5.17`、`v5.16`、`v5.15`、`v5.14` … `v5.0`、`v4.14` |
+| 唯一运行时文件 | `index.html`（约 1,079,981 字节 / 14,914 行；`<style>` 9–5010 行，主脚本 5063–15190 行；行号随版本漂移，优先按函数名搜索） |
 | 技术栈 | 纯原生 HTML + CSS + JavaScript，无框架、无构建、无依赖、无网络请求 |
 | 数据 | 主数据在 `localStorage`（主库 `thinMuscle.trainSys.v1`），可导出 / 导入 JSON；**对比照与头像单独存本机 IndexedDB `thinMusclePhotos`（photos / avatar 两个 store），不进 JSON** |
 | 主题 | 3 套：墨蓝 `dark` / 野径 `lime` / 纸本 `light`（默认） |
 | 页面 | 底部 5 个主 tab（今日 / 记录 / 饮食 / 养护 / 我的）+ 10 个二级页（共 15 路由） |
 | 内置数据 | 动作 90（健身房全套 82 个）· **食物 149**（6 类，带 `alias` 别名与 `serv` 常用份量）· 补剂 17 · 中医 11 · 松解 17 · 抗衰 20 · 护肤 17 |
-| 验证 | `sh tests/run.sh`：逻辑回归 68 / 68、静态语法 13 / 13、Playwright 端到端 137 / 137（Chromium，320/390/1440，三主题）通过；jsdom 脱敏回归缺依赖时明确跳过；验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§23 为 v5.23） |
+| 验证 | `sh tests/run.sh`：逻辑回归 68 / 68、静态语法 13 / 13、Playwright 端到端 138 / 138（Chromium，320/390/1440，三主题）通过；jsdom 脱敏回归缺依赖时明确跳过；验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§24 为 v5.24） |
 
 ---
 
@@ -53,7 +53,7 @@
 6. **移动端优先**：320px 起无横向溢出；触控目标 ≥32px（偏好 44px）；输入框字号 16px
    （否则 iOS 聚焦会强制放大整页）。这几条是 v4.11–v4.12 的实测结论，别改回去。
 7. **版本号两处必须同源**：`const APP_VERSION`（主脚本顶部）与 HTML 的 `<span id="ver">`
-   当前都写 `v5.23`，`tests/verify-syntax.js` 会断言两者一致；不要只改一处。
+   当前都写 `v5.24`，`tests/verify-syntax.js` 会断言两者一致；不要只改一处。
 8. **内容有立场**：知识库带 A/B/C/D 证据等级、禁忌提醒与「请先就医」边界；
    不写"治愈/保证"式文案；方剂类只做溯源科普。改内容时保持这个口吻。
 
@@ -91,8 +91,8 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 └── tools/                        内容清单与基线数据（迁移时用于「内容零丢失」比对）
 ```
 
-`docs/` 中的早期文字文档面向旧版本，仅供溯源；`docs/ui-refactor/v5.5-验收记录.md` 持续追加到 v5.23。
-`tests/verify-logic.js` 保留 68 条断言；`tests/verify-syntax.js` 为 v5.16 新增零依赖静态/语法检查；`tests/verify-e2e.py` 为 v5.16 新增 Playwright 端到端回归（v5.23 增至 137 项）；`tests/run.sh` 是统一入口。
+`docs/` 中的早期文字文档面向旧版本，仅供溯源；`docs/ui-refactor/v5.5-验收记录.md` 持续追加到 v5.24。
+`tests/verify-logic.js` 保留 68 条断言；`tests/verify-syntax.js` 为 v5.16 新增零依赖静态/语法检查；`tests/verify-e2e.py` 为 v5.16 新增 Playwright 端到端回归（v5.24 增至 138 项）；`tests/run.sh` 是统一入口。
 `tests/verify-dom.js` / `verify-integration.js` / `verify-visual.js` 的 DOM 契约停留在旧版，不再默认执行；`verify-privacy.js` 需要可选依赖 jsdom，缺失时退出码 2 并由 `run.sh` 明确跳过。
 **改主程序时以 `index.html`、`README.md` 与本文件顶部速览为准**。
 
@@ -318,6 +318,7 @@ console.log('scripts='+i+' err='+bad);"
 
 ## 11. 最近版本改了什么（避免改回去）
 
+- **v5.24**（2026-12-23 · 记录页去掉跟练与逐组勾选）：删除 `followMode`、`[data-follow]` 跟练按钮、组间休息节拍器（`restStart/restTick/restStop`、`#restBar`、`is-resting`）与逐组完成勾选（`.chk`、`.aprog` 进度条、`on` 状态、`updateActProg`）；组行从 4 列改为 3 列「组 / 数值 / 次数」（单值动作 `.one` 为 2 列），`#logModeNote` 改为静态的「改完数字直接点底部保存；没做的组减掉，或把数字清空即可跳过。」；保存改为对所有填了重量或次数的 `.sr` 行直接落库，空行跳过；草稿只存 `{w,r}` 并忽略旧草稿的 `on`。E2E `test_log` 重写并覆盖无旧控件、三列表头、步进器、免勾选直接保存、草稿回填（138 项）；版本号两处同改 `v5.24`。
 - **v5.23**（2026-12-22 · 进度页折叠号对齐）：`.prog-more>summary,.prog-extra>summary` 的 `align-items` 由 `baseline` 改为 `center`，`::before` 的 `+ / −` 圆形折叠号在 44px 触控行内与右侧标题垂直居中，修复柔韧自测、围度与体型、对比照三处错位。E2E 新增 2 项折叠标题对齐检查（137 项）；版本号两处同改 `v5.23`。
 - **v5.22**（2026-12-22 · 筛选工具栏统一胶囊风格）：删除 `#libSearch` 的 10px 圆角 / `--input-fill` / 内阴影专属规则与移动端 `#libSearch` 字号补丁；在 v5.14 下拉框统一规则后新增 `.toolbar>input` 胶囊样式（`border:0`、999px 圆角、`var(--surface-1)`、40px 高，触屏/≤767px 为 44px、`padding:0 14px`、`font-weight:500`、`line-height:1.2`、`box-shadow:none!important`，hover `surface-2`，focus 2px `--ring`），覆盖动作库及补剂 / 中医 / 松解 / 抗衰 / 护肤五个知识库工具栏；不设 `font-size`，桌面继承 14px、移动端继承全局 16px 防 iOS 聚焦放大。动作库搜索框补齐 `type="search" autocomplete="off" enterkeyhint="search"`。E2E 新增 2 项工具栏一致性检查（135 项）；版本号两处同改 `v5.22`。
 - **v5.21**（2026-12-22 · 我的页头像上传）：`Photos` 模块的 IndexedDB 从 v1 升到 v2，保留 `photos` store 并新增 `avatar` store（固定 key `me`）；新增 `compressAvatar(file,256)`（居中裁方形 JPEG 0.85）、`getAvatar/putAvatar/removeAvatar`，均不进入 `Photos.list()`，因此对比照计数不受影响。`me()` 中 `.me-av` 改为 `<button data-avatar-btn>`，内含名字首字/`<img id="meAvImg">`/相机角标，名字下方 `.me-av-links` 提供 `[data-avatar-pick]` 与 `[data-avatar-del]`；`applyAvatar()` 管理 blob URL 与 aria-label，`mountAvatar()` 绑定文件选择、压缩入库、移除确认与异步回显（`avatarSeq` 防旧读取覆盖新上传）。头像只存本机 IndexedDB，不写入 `Store`/localStorage/JSON 备份；备份页与导入预览文案已同步说明。E2E 新增头像上传/回显/移除 6 项检查（133 项）；版本号两处同改 `v5.21`。

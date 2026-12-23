@@ -13,7 +13,7 @@
   2. 饮食同日多餐保存、刷新回填、清空某餐再保存移除、切换日期
   3. 备份：下载受阻不记已备份；成功导出文件名/内容/状态；选择 JSON 文件导入预览与确认；非法文件拒绝
   4. 计划页单周对照表折叠；单日编辑搜索/筛选/空态/重置；隐藏项保存不丢失
-  5. 记录页补记/跟练说明、RPE 提示按选择显隐、跟练模式全不勾
+  5. 记录页直接记录（无跟练/完成勾选/休息条）、RPE 提示与草稿回填
   6. 五个知识库页搜索、空态、清除恢复
   7. 呼吸计时器开始/暂停/重置
   8. 三主题切换（纸本 → 墨蓝 → 野径 → 纸本）与 localStorage 持久化
@@ -347,11 +347,18 @@ def test_plan(browser):
 
 
 def test_log(browser):
-    section("5. 记录页模式说明与 RPE 压缩")
+    section("5. 记录页直接记录与 RPE 压缩")
     ctx, page = open_page(browser)
     goto(page, "log", 260)
     note = page.locator("#logModeNote").inner_text()
-    check("默认补记模式有清晰说明", "补记模式" in note and "默认全勾" in note, note)
+    leftover = page.evaluate("""() => ({
+        follow: document.querySelectorAll('[data-follow], .ap-follow, .aprog').length,
+        chk: document.querySelectorAll('#logForm .chk, #logForm [data-chk]').length,
+        rest: document.querySelectorAll('#restBar, .restbar').length
+    })""")
+    check("记录页只保留训练记录（无跟练 / 无完成勾选 / 无休息条）",
+          leftover["follow"] == 0 and leftover["chk"] == 0 and leftover["rest"] == 0 and "直接点底部保存" in note,
+          f"{leftover} note={note!r}")
     check("默认 RPE 提示行隐藏（省出一行高度）", page.locator(".rpe-row").count() > 0 and all(page.locator(".rpe-hint").evaluate_all("els=>els.map(e=>e.hidden)")))
     page.locator(".rpe-row .rpe-chip").first.click()
     page.wait_for_timeout(80)
@@ -370,20 +377,30 @@ def test_log(browser):
     page.locator(".rpe-row .rpe-chip").first.click()
     page.wait_for_timeout(80)
     check("再点取消 RPE 后提示重新隐藏", hint.evaluate("e=>e.hidden"))
-    total = page.locator("#logForm .chk").count()
-    checked = page.locator("#logForm .chk.on").count()
-    check("补记模式默认全勾", total > 0 and total == checked, f"{checked}/{total}")
-    page.locator("[data-follow]").click()
-    page.wait_for_timeout(220)
-    check("切到跟练模式：说明更新且所有组从空勾开始",
-          "跟练模式" in page.locator("#logModeNote").inner_text() and page.locator("#logForm .chk.on").count() == 0
-          and page.locator("[data-follow]").get_attribute("aria-pressed") == "true",
-          f"on={page.locator('#logForm .chk.on').count()} note={page.locator('#logModeNote').inner_text()!r}")
-    page.locator("[data-follow]").click()
-    page.wait_for_timeout(220)
-    check("切回补记模式恢复全勾",
-          "补记模式" in page.locator("#logModeNote").inner_text()
-          and page.locator("#logForm .chk.on").count() == page.locator("#logForm .chk").count())
+    legend = [x.strip() for x in page.locator(".log-legend span").all_inner_texts()]
+    check("组行表头改为 组 / 数值 / 次数 三列", legend == ["组", "数值", "次数"], legend)
+    w_in = page.locator("#logForm input[data-w]").first
+    w_before = float(w_in.input_value())
+    page.locator("#logForm .st[data-step='1']").first.click()
+    page.wait_for_timeout(120)
+    check("步进器只改数值，不再需要额外点完成", float(w_in.input_value()) == w_before + 2.5
+          and page.locator("#logForm .chk").count() == 0, w_in.input_value())
+    w_in.fill("21")
+    page.locator("#saveLog").click()
+    page.wait_for_timeout(400)
+    logs = read_store(page).get("logs", [])
+    saved = logs[-1] if logs else {}
+    first_sets = (saved.get("entries") or [{}])[0].get("sets", [])
+    check("不点完成按钮，改完数字保存即写入整组训练记录",
+          len(logs) == 1 and len(first_sets) >= 3 and first_sets[0].get("weight") == 21, first_sets[:2])
+    page.locator("#logForm input[data-w]").first.fill("22.5")
+    page.wait_for_timeout(520)
+    draft = json.loads(page.evaluate("() => localStorage.getItem('thinMuscle.logDraft.v1') || '{}'"))
+    first_draft_set = (((draft.get("2026-12-23") or {}).get("acts") or [{}])[0].get("sets") or [{}])[0]
+    page.reload()
+    page.wait_for_timeout(450)
+    restored = page.locator("#logForm input[data-w]").first.input_value()
+    check("移除勾选后未保存草稿仍能回填数值", restored == "22.5" and "on" not in first_draft_set, f"{first_draft_set} restored={restored}")
     check("记录页无脚本错误", len(page._errors) == 0, page._errors[:3])
     ctx.close()
 

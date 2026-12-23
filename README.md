@@ -2,7 +2,7 @@
 
 **一份只属于你的训练与身体档案。** 双击 `index.html` 就能用——不安装、不构建、不联网，数据也不出设备。
 
-`v5.25` ｜ 2026-12-23 ｜ MIT 许可
+`v5.26` ｜ 2026-12-23 ｜ MIT 许可
 
 ![薄肌俱乐部：今日 / 记录 / 饮食界面总览](docs/images/hero.png)
 
@@ -52,7 +52,7 @@
 
 ## 界面速览
 
-以下 `docs/images/` 截图保留为 **v4.14 历史界面**；**v5.25 当前界面实拍**见 `docs/ui-refactor/shots/` 的 `v525-log-*.png`（记录页打卡按钮、完成态印章与加大后的标题间距）与 `v525-report-*.png`（周 / 月训练打卡日历与明细），覆盖 390px 三主题、320px 与 1440px；v5.24 三列组行截图见 `v524-log-*.png`，v5.23 进度页折叠号截图见 `v523-*.png`，v5.22 筛选工具栏截图见 `v522-*.png`，完整验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§25 为 v5.25）。
+以下 `docs/images/` 截图保留为 **v4.14 历史界面**；**v5.26 当前界面实拍**见 `docs/ui-refactor/shots/` 的 `v526-log-*.png`（记录页头部「一键完成」按钮与全部完成态）与 `v526-home-quick-*.png`（首页快捷栏完成态同底色与小绿点），覆盖 390px 三主题、320px 与 1440px；v5.25 打卡按钮与周/月历截图见 `v525-log-*.png` / `v525-report-*.png`，v5.24 三列组行截图见 `v524-log-*.png`，完整验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§26 为 v5.26）。
 
 **三套主题**：墨蓝（`dark`，默认深色）/ 野径（`lime`，户外绿）/ 纸本（`light`，默认浅色），同一套结构、三套配色，换主题不丢任何状态。
 
@@ -65,6 +65,13 @@
 ---
 
 ## 版本变化
+
+### v5.26 这一轮改了什么（记录页一键完成与快捷栏完成态）
+
+- 记录页头部右侧新增「一键完成」按钮：一次把当前表单里所有已填数值的组一起打卡，所有动作卡同时进入完成态（绿勾、已完成印章、按钮禁用），并即时写入同一条训练记录；全部完成后按钮变为禁用的「已全部完成」。
+- 若某组数值被清空，点「一键完成」会提示并聚焦到该组，不会把空组算进完成数；全部完成后又加一组，头部按钮会恢复「一键完成」，再点一次即可把新增组一起补完，仍更新同一条记录。
+- 首页快捷栏的完成态改为与其它入口相同的底色：训练今日有记录时不再整块变蓝，只在右上角显示一颗小绿点、图标高亮为强调色，避免看起来像被选中的 tab。
+- 端到端回归新增 `test_allcheck`（总计 169 项）。
 
 ### v5.25 这一轮改了什么（记录页组打卡与周/月汇总）
 
@@ -213,7 +220,7 @@
 sh tests/run.sh                                  # 逻辑 + 静态语法 + 浏览器端到端（可用时）+ 可选 jsdom 脱敏
 TZ=Asia/Shanghai node tests/verify-logic.js      # 仅逻辑层，68 条断言，零依赖
 TZ=Asia/Shanghai node tests/verify-syntax.js     # 仅静态/语法检查，零依赖
-TZ=Asia/Shanghai python3 tests/verify-e2e.py     # 仅 Playwright Chromium 端到端（156 项）
+TZ=Asia/Shanghai python3 tests/verify-e2e.py     # 仅 Playwright Chromium 端到端（169 项）
 ```
 
 `verify-e2e.py` 需要 Python `playwright` 与 Chromium（可用 `TM_CHROMIUM` 指定路径），缺依赖时 `run.sh` 会明确跳过而不是报通过；`verify-privacy.js` 需要可选的 `jsdom`。`verify-dom.js` / `verify-integration.js` / `verify-visual.js` 的 DOM 契约停留在旧版，已不再作为默认门禁执行。

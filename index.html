@@ -3691,14 +3691,16 @@ body.is-mobile #app{padding-bottom:calc(var(--pad-nav) + 22px)}
 .hv-stats b{font-family:var(--ff-num);font-weight:600;color:var(--txt-1);font-variant-numeric:tabular-nums}
 .hv-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .hv-quick-btn{
+  position:relative;
   min-height:44px;padding:0 6px;border:1px solid var(--line-1);border-radius:10px;
   background:var(--surface-1);color:var(--txt-2);font-size:12px;font-weight:500;
   display:flex;align-items:center;justify-content:center;gap:5px;
   transition:background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),color 160ms var(--ease-out);
 }
 .hv-quick-btn .qic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.78;transition:opacity 160ms var(--ease-out),stroke 160ms var(--ease-out);color:var(--txt-3)}
-.hv-quick-btn.on{color:var(--txt-1);border-color:var(--accent-bd);background:var(--accent-bg)}
+.hv-quick-btn.on{color:var(--txt-1);border-color:transparent;background:var(--surface-2)}
 .hv-quick-btn.on .qic{opacity:1;stroke:var(--accent);stroke-width:1.9}
+.hv-quick-btn.on::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--st-ok);box-shadow:0 0 0 2px var(--surface-2)}
 .hv-meta{display:flex;flex-direction:row;gap:10px;margin:0 0 16px}
 .hv-meta>span{
   flex:1;min-height:0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:8px;
@@ -4308,7 +4310,9 @@ html[data-brand-state="done"]{--brand-ring:var(--st-ok)}
 .tip-act:hover{background:var(--surface-3);border-color:transparent;color:var(--txt-1)}
 .tip-act.primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
 .tip-act.primary:hover{background:var(--accent-hi);border-color:transparent;color:var(--on-accent)}
-.hv-quick-btn.on{background:var(--accent-bg);border-color:transparent;color:var(--txt-1)}
+.hv-quick-btn.on{background:var(--surface-2);border-color:transparent;color:var(--txt-1)}
+.hv-quick-btn.on:hover{background:var(--surface-3)}
+.hv-quick-btn.on:hover::after{box-shadow:0 0 0 2px var(--surface-3)}
 #tabs .tab.active{box-shadow:none;background:var(--surface-2)}
 
 /* 日期 / 评分 / 每日状态选择芯片：软填充替代外描边 */
@@ -4992,6 +4996,22 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
   .tc-cell{height:56px}
   .tc-mcell{height:46px}
 }
+/* ===== v5.26：记录头部「一键完成」；首页快捷栏完成态统一底色 ===== */
+.log-session-hd{display:block}
+.log-session-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.log-session-top .log-kicker{margin:0;min-width:0}
+.log-session-hd h3{margin-top:4px}
+.log-session-top .edit-cancel{margin-top:0}
+#logForm .log-allbtn{position:relative;flex:0 0 auto;gap:5px;padding:0 12px;border-radius:999px;
+  background:var(--accent-bg)!important;border-color:var(--accent-bd)!important;color:var(--accent)!important;
+  font-size:12.5px;font-weight:600;box-shadow:none!important}
+#logForm .log-allbtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#logForm .log-allbtn:hover{background:var(--accent-bg)!important;border-color:var(--accent)!important;color:var(--accent)!important}
+#logForm .log-allbtn:active{transform:none}
+#logForm .log-allbtn::after{content:"";position:absolute;inset:-4px}
+#logForm .log-allbtn.done,#logForm .log-allbtn.done[disabled]{background:var(--st-ok-bg)!important;background-image:none!important;
+  border-color:var(--st-ok-bd)!important;color:var(--st-ok)!important;opacity:1!important;cursor:default;box-shadow:none!important}
 </style><script data-page-node-id="UN02DWeP1ctUJXdgkr1Bjj" data-pnid-children="P13XIY4C3fETjWqbmhyY3n">
 /* 主题初始化：必须在首次绘制前设定 data-theme，否则会闪一下默认配色（FOUC）。
    放在 head 内联执行 —— 此时 body 尚未解析，不产生可见闪烁。
@@ -5024,7 +5044,7 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
   <div data-page-node-id="aBcCqtIsLynoEWVeA2lUnD" class="nav-inner">
     <div data-page-node-id="F7bJSOXf3qEyIdHioRZxfW" class="nav-brand">
       <h1 data-page-node-id="kEx8GuA7fDdqFdJ0Jc09QS" class="brand">薄肌俱乐部</h1>
-      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.25</span>
+      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.26</span>
     </div>
     <div class="nav-actions">
       <button type="button" class="privacy-btn" id="privacyBtn" aria-pressed="false" aria-label="遮住敏感数字" title="遮住敏感数字（隐藏体重、体脂等）">
@@ -9422,7 +9442,7 @@ const UI = (function(){
   // 版本号唯一来源：顶部展示与迁移注释都以这里为准（R14）
   /* v4.11：版本号唯一来源。HTML 里的 <span id="ver"> 会在 init 时被这里覆盖，
      两处都改才一致 —— 曾经出现 HTML 写 v3.35、JS 写 v4.6、README 写 v4.10 的三方漂移。 */
-  const APP_VERSION = 'v5.25';
+  const APP_VERSION = 'v5.26';
   /* Tab 定义（单一真相）：分组、组内顺序、显示名都在这一处。
      新增 Tab = 这里加一条 + 在 Pages 里登记同名渲染函数，不再需要改两个数组。*/
   /* v3.37：底栏收成 5 项（今日/记录/饮食/养护/我的），其余 8 个模块改为二级页。
@@ -11833,6 +11853,17 @@ const UI = (function(){
       const no=r.querySelector('.no');
       if(no) no.setAttribute('aria-label','第 '+(i+1)+' 组'+(r.classList.contains('is-done')?'已完成':''));
     });
+    refreshLogAllBtn(box.closest('#logForm'));
+  }
+  function refreshLogAllBtn(form){
+    form=form||$('#logForm'); if(!form) return;
+    const btn=form.querySelector('#completeAllSets'); if(!btn) return;
+    const rows=[...form.querySelectorAll('.act .sr')];
+    const all=rows.length>0 && rows.every(r=>r.classList.contains('is-done'));
+    btn.disabled=all;
+    btn.classList.toggle('done',all);
+    btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'+(all?'已全部完成':'一键完成');
+    btn.setAttribute('aria-label', all?'全部动作已完成':'一键完成全部动作并计入记录');
   }
   function syncLiveLog(opts){
     opts=opts||{};
@@ -11905,6 +11936,47 @@ const UI = (function(){
     const total=rows.length, done=rows.filter(r=>r.classList.contains('is-done')).length;
     const prTxt=(res.prHits && res.prHits.length) ? ' · 新纪录 '+res.prHits.map(h=>h.maxW+'kg').join('、') : '';
     toast((done>=total ? '「'+name+'」'+total+' 组全部完成' : '第 '+(idx+1)+' 组已打卡')+' · 已计入记录'+prTxt,'ok');
+    draftQueue();
+  }
+  /* 一键完成：把当前表单所有已填数值的组一起打卡并即时落库。
+     默认计划会预填每组数值；若某组被清空，先提示补全，避免把空组算进完成数。 */
+  function completeAllSets(){
+    const form=$('#logForm'); if(!form || editingLogId) return;
+    const acts=[...form.querySelectorAll('.act')];
+    if(!acts.length) return;
+    const rows=[...form.querySelectorAll('.act .sr')];
+    const rowHasValue=r=>{
+      const w=r.querySelector('input[data-w]'), rp=r.querySelector('input[data-r]');
+      return !!((w && +w.value) || (rp && +rp.value));
+    };
+    const blank=rows.find(r=>!rowHasValue(r));
+    if(blank){
+      const box=blank.closest('.act');
+      const idx=[...box.querySelectorAll('.sr')].indexOf(blank)+1;
+      const name=(box.querySelector('.act-top b')||{}).textContent||'动作';
+      toast('「'+name+'」第 '+idx+' 组还没填数值，先补上','warn');
+      const inp=blank.querySelector('input[data-w]')||blank.querySelector('input[data-r]');
+      try{ inp.focus(); }catch(e){}
+      return;
+    }
+    const newly=[];
+    rows.forEach(r=>{
+      if(!r.classList.contains('is-done')){
+        r.classList.add('is-done','just-done');
+        newly.push(r);
+      }
+    });
+    setTimeout(()=>{ newly.forEach(r=>r.classList.remove('just-done')); }, 520);
+    acts.forEach(refreshAct);
+    const res=syncLiveLog({renderHistory:true});
+    if(!res){
+      newly.forEach(r=>r.classList.remove('is-done','just-done'));
+      acts.forEach(refreshAct);
+      toast('这次打卡没有保存成功，请再试一次','bad');
+      return;
+    }
+    const prTxt=(res.prHits && res.prHits.length) ? ' · 新纪录 '+res.prHits.map(h=>h.maxW+'kg').join('、') : '';
+    toast('全部 '+acts.length+' 个动作 · '+rows.length+' 组已打卡 · 已计入记录'+prTxt,'ok');
     draftQueue();
   }
   /* 组行模板：渲染与「加一组」共用同一个函数。以前加行要照抄一遍结构，
@@ -12058,11 +12130,16 @@ const UI = (function(){
         + '</div>';
     }).join('');
 
+    const allCheckIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+    const headAction=editing
+      ? '<button type="button" class="btn ghost sm edit-cancel" id="cancelEditLog">取消编辑</button>'
+      : '<button type="button" class="btn ghost sm log-allbtn" id="completeAllSets" aria-label="一键完成全部动作并计入记录">'+allCheckIcon+'一键完成</button>';
     $('#logForm').innerHTML = '<div class="log-session'+(editing?' is-editing':'')+'">'
-      + '<div class="log-session-hd"><p class="log-kicker">'+(editing?'编辑训练记录':'本次训练')
+      + '<div class="log-session-hd"><div class="log-session-top"><p class="log-kicker">'+(editing?'编辑训练记录':'本次训练')
       + (editing?'':'<span class="act-scn" style="margin-left:8px">'+esc(Scn.comboLabel(Scn.current().scene, Scn.current().gear))+'</span>')+'</p>'
+      + headAction+'</div>'
       + '<h3>'+(editing ? esc(day)+' · 编辑已保存的记录' : esc(day)+' · '+esc(Plan.types()[wk.type]||wk.type))+'</h3>'
-      + (editing?'<button type="button" class="btn ghost sm edit-cancel" id="cancelEditLog">取消编辑</button>':'')+'</div>'
+      + '</div>'
       + '<p class="small muted draft-note log-mode-note" id="logModeNote">改完数字直接点底部保存；没做的组减掉，或把数字清空即可跳过。</p>'
       + (resolved && resolved.substituted
           ? '<p class="small muted draft-note">'+resolved.substituted+' 个动作按当前场景等价替换（计划本身未改动，换回场景即恢复）</p>'
@@ -12217,6 +12294,8 @@ const UI = (function(){
       const del=e.target.closest('#logForm [data-del-set]');
       const drop=e.target.closest('#logForm [data-draft-drop]');
       const check=e.target.closest('#logForm [data-check-set]');
+      const allThen=e.target.closest('#logForm #completeAllSets');
+      if(allThen){ if(!allThen.disabled) completeAllSets(); return; }
       if(check){ const box=check.closest('.act'); if(box && !check.disabled) markNextSet(box); return; }
       if(add){ const box=add.closest('.act'); if(box) addSetRow(box); return; }
       if(del){ const box=del.closest('.act'); if(box) delLastSetRow(box); return; }

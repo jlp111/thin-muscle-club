@@ -23,6 +23,7 @@
  12. 动作库与五个知识库筛选工具栏：搜索框与下拉框统一为同款胶囊样式
  13. 进度页折叠项：折叠号「+ / −」与右侧标题垂直居中对齐
  14. 训练打卡：完成一组即时落库、完成态/刷新接回、动作间距、周/月报打卡日历
+ 15. 记录页一键完成全部组、刷新接回、加组后再一键完成与首页快捷栏完成态
 """
 import json
 import os
@@ -517,6 +518,120 @@ def test_checkin(browser):
     ctx.close()
 
 
+def test_allcheck(browser):
+    section("15. 记录页一键完成全部动作与首页快捷栏完成态")
+    ctx, page = open_page(browser)
+    goto(page, "log", 320)
+    acts_count = page.locator("#logForm .act").count()
+    sets_count = page.locator("#logForm .sr").count()
+    geo = page.evaluate("""() => {
+        const b = document.querySelector('#completeAllSets');
+        const k = document.querySelector('.log-session-top .log-kicker');
+        const c = document.querySelector('#logForm .log-session');
+        if (!b || !k || !c) return null;
+        const rb = b.getBoundingClientRect(), rk = k.getBoundingClientRect(), rc = c.getBoundingClientRect();
+        return {txt: b.textContent.trim(), bx: rb.x, by: rb.y, br: rb.right, kr: rk.right,
+                cy: Math.abs((rb.top + rb.bottom) / 2 - (rk.top + rk.bottom) / 2),
+                within: rb.right <= rc.right && rb.left >= rc.left};
+    }""")
+    check("记录头部右侧显示「一键完成」按钮，与左侧说明同一行且位于卡片内",
+          bool(geo and geo["txt"] == "一键完成" and geo["bx"] > geo["kr"] and geo["cy"] < 4 and geo["within"]), geo)
+    check("初始所有组未打卡、头部按钮可用、各动作按钮为完成第 1 组",
+          page.locator("#logForm .sr.is-done").count() == 0
+          and page.locator("#completeAllSets").is_enabled()
+          and page.locator("#logForm [data-check-set]").first.inner_text().strip() == "完成第 1 组")
+    # 空数值组先拦截，不产生半完成状态
+    first_row = page.locator("#logForm .act").first.locator(".sr").first
+    first_row.locator("input[data-w]").fill("")
+    first_row.locator("input[data-r]").fill("")
+    page.locator("#completeAllSets").click(); page.wait_for_timeout(180)
+    toast = page.locator("#toast").inner_text()
+    check("有组未填数值时一键完成会提示并聚焦该组，不标记任何组也不生成记录",
+          page.locator("#logForm .sr.is-done").count() == 0
+          and "器械划船" in toast and "第 1 组还没填数值" in toast
+          and page.evaluate("() => document.activeElement && document.activeElement.getAttribute('aria-label')") == "器械划船 第 1 组重量"
+          and len(read_store(page).get("logs", [])) == 0, toast)
+    first_row.locator("input[data-w]").fill("15")
+    first_row.locator("input[data-r]").fill("12")
+    page.locator("#completeAllSets").click(); page.wait_for_timeout(320)
+    logs = read_store(page).get("logs", [])
+    toast = page.locator("#toast").inner_text()
+    total_sets = sum(len(e.get("sets", [])) for e in logs[-1].get("entries", [])) if logs else 0
+    check("点「一键完成」一次打卡全部动作的全部组：所有组绿勾、整卡印章可见、按钮禁用",
+          page.locator("#logForm .sr.is-done").count() == sets_count
+          and page.locator("#logForm .act.is-complete").count() == acts_count
+          and page.locator("#logForm [data-check-set]:disabled").count() == acts_count
+          and page.locator("#completeAllSets").is_disabled()
+          and page.locator("#completeAllSets").inner_text().strip() == "已全部完成"
+          and "已全部完成" in page.locator(".log-session-top").inner_text(), toast)
+    check("一键完成只生成 1 条训练记录，动作数与完成组数同界面一致，历史与日期条即时更新",
+          len(logs) == 1 and len(logs[-1].get("entries", [])) == acts_count and total_sets == sets_count
+          and f"全部 {acts_count} 个动作 · {sets_count} 组已打卡 · 已计入记录" in toast
+          and "器械划船" in page.locator("#logHistory").inner_text()
+          and page.locator("#wstrip .wday.is-sel .dot.on").count() == 1,
+          f"logs={len(logs)} sets={total_sets}/{sets_count}")
+    page.wait_for_timeout(480)
+    page.reload(); page.wait_for_timeout(700)
+    check("刷新后一键完成的 25 组完成态与已全部完成按钮保留，仍只有 1 条记录",
+          page.locator("#logForm .sr.is-done").count() == sets_count
+          and page.locator("#logForm .act.is-complete").count() == acts_count
+          and page.locator("#completeAllSets").is_disabled()
+          and "已接回上次未完成的打卡" in page.locator("#draftNote").inner_text()
+          and len(read_store(page).get("logs", [])) == 1)
+    # 完成后加一组：头部按钮恢复可点，再点一次把新增组一并完成且不重复建记录
+    first_act = page.locator("#logForm .act").first
+    first_act.locator("[data-add-set]").click(); page.wait_for_timeout(160)
+    check("全部完成后加一组：头部恢复「一键完成」，该动作恢复「完成第 4 组」",
+          page.locator("#completeAllSets").is_enabled()
+          and page.locator("#completeAllSets").inner_text().strip() == "一键完成"
+          and first_act.locator("[data-check-set]").inner_text().strip() == "完成第 4 组")
+    page.locator("#completeAllSets").click(); page.wait_for_timeout(280)
+    logs = read_store(page).get("logs", [])
+    total_sets2 = sum(len(e.get("sets", [])) for e in logs[-1].get("entries", [])) if logs else 0
+    check("加组后再一键完成：同一条记录更新为多 1 组，不新增重复记录，头部再次变为已全部完成",
+          len(logs) == 1 and total_sets2 == sets_count + 1
+          and page.locator("#logForm .sr.is-done").count() == sets_count + 1
+          and page.locator("#completeAllSets").is_disabled(), f"sets={total_sets2}")
+    # 编辑历史记录时不显示一键完成（已有组均已标记）
+    page.locator("#logHistory [data-edit-log]").first.click(); page.wait_for_timeout(320)
+    check("编辑已保存记录时头部只显示取消编辑，不显示一键完成",
+          page.locator("#completeAllSets").count() == 0 and page.locator("#cancelEditLog").count() == 1)
+    page.locator("#cancelEditLog").click(); page.wait_for_timeout(260)
+
+    # 首页快捷栏：训练已完成时与其它按钮同底色，仅右上角加小绿点
+    goto(page, "home", 320)
+    quick = page.evaluate("""() => [...document.querySelectorAll('.hv-quick-btn')].map(b => {
+        const cs = getComputedStyle(b), af = getComputedStyle(b, '::after');
+        return {t: b.textContent.trim(), cls: b.className, bg: cs.backgroundColor,
+                after: af.content, aw: af.width, ah: af.height};
+    })""")
+    train_q = next((q for q in quick if q["t"] == "训练"), None)
+    check("首页训练已完成时按钮与饮食/睡眠/体测同底色，只用右上角小绿点标记完成",
+          bool(train_q and "on" in train_q["cls"] and train_q["bg"] == quick[1]["bg"]
+               and len({q["bg"] for q in quick}) == 1
+               and train_q["after"] not in ("none", "normal") and train_q["aw"] == "6px" and train_q["ah"] == "6px"
+               and all(q["after"] in ("none", "normal") for q in quick if q["t"] != "训练")), quick)
+    check("首页快捷栏与新记录页 390px 无横向溢出、无脚本错误",
+          no_x_overflow(page) and len(page._errors) == 0, page._errors[:2])
+    ctx.close()
+
+    # 320 / 1440 宽度
+    for width, height in ((320, 700), (1440, 900)):
+        ctx, page = open_page(browser, width=width, height=height)
+        goto(page, "log", 320)
+        page.locator("#completeAllSets").click(); page.wait_for_timeout(260)
+        fits = page.evaluate("""() => {
+            const b = document.querySelector('#completeAllSets'), c = document.querySelector('#logForm .log-session');
+            if (!b || !c) return false;
+            const rb = b.getBoundingClientRect(), rc = c.getBoundingClientRect();
+            return rb.left >= rc.left && rb.right <= rc.right && rb.top >= rc.top && rb.bottom <= rc.bottom;
+        }""")
+        check(f"{width}px 下记录头部一键完成按钮在卡片内且一键完成后无横向溢出、无脚本错误",
+              fits and no_x_overflow(page) and page.locator("#logForm .sr.is-done").count() == page.locator("#logForm .sr").count()
+              and len(page._errors) == 0, page._errors[:2])
+        ctx.close()
+
+
 def test_kb(browser):
     section("6. 五个知识库搜索与清除")
     ctx, page = open_page(browser)
@@ -780,6 +895,7 @@ def main():
                 test_plan(browser)
                 test_log(browser)
                 test_checkin(browser)
+                test_allcheck(browser)
                 test_kb(browser)
                 test_progress_and_theme(browser)
                 test_profile(browser)

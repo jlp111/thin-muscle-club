@@ -20,7 +20,7 @@
    sh tests/run.sh
    ```
    `run.sh` 依次跑逻辑回归、静态/语法回归、浏览器端到端（Playwright + Chromium，可用时）与可选 jsdom 脱敏；缺失依赖会明确跳过。同时按项目既有流程验证 320–1440px 宽度、三套主题（墨蓝 dark / 野径 lime / 纸本 light，默认纸本）与核心交互。
-5. 当前版本号为 `v5.29`，改版本时同时更新 `const APP_VERSION` 与 `<span id="ver">` 两处（`verify-syntax.js` 会检查同源）。
+5. 当前版本号为 `v5.30`，改版本时同时更新 `const APP_VERSION` 与 `<span id="ver">` 两处（`verify-syntax.js` 会检查同源）。
 
 ### 本项目的硬约束
 

@@ -4982,6 +4982,13 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
 .fold-warmup>summary,.card.lib-card details>summary{align-items:flex-start;padding:8px 0}
 .fold-warmup>summary::before,.card.lib-card details>summary::before{margin-top:7px}
 .fold-warmup>summary>span,.card.lib-card details>summary>span{min-width:0}
+/* v5.30：记录头部「一键完成/已全部完成」收成 28px 紧凑胶囊，和左侧「本次训练 · 健身房」同一视觉量级；
+   触控热区由 ::after 向下外扩到 44px，不牺牲可点面积。 */
+@media (pointer:coarse),(max-width:767px){
+  #logForm .log-allbtn{height:28px;min-height:28px;padding:0 10px;gap:4px;font-size:12px;line-height:1}
+  #logForm .log-allbtn svg{width:12px;height:12px}
+  #logForm .log-allbtn::after{inset:-8px -4px}
+}
 @media (max-width:767px){
   .lib-toolbar{gap:8px}
   .lib-toolbar>input{flex:0 0 100%;max-width:none;width:100%}
@@ -5044,7 +5051,7 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
   <div data-page-node-id="aBcCqtIsLynoEWVeA2lUnD" class="nav-inner">
     <div data-page-node-id="F7bJSOXf3qEyIdHioRZxfW" class="nav-brand">
       <h1 data-page-node-id="kEx8GuA7fDdqFdJ0Jc09QS" class="brand">薄肌俱乐部</h1>
-      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.29</span>
+      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.30</span>
     </div>
     <div class="nav-actions">
       <button type="button" class="privacy-btn" id="privacyBtn" aria-pressed="false" aria-label="遮住敏感数字" title="遮住敏感数字（隐藏体重、体脂等）">
@@ -5261,13 +5268,17 @@ const DatePick = (function(){
 
   function commit(iso){
     const el = cur.el;
+    const wasTouch = !!cur.touch;
     close(false);                       /* 先关：change 里可能重建整张表单 */
     cur = null;
     el.value = iso;
     try{ el.dispatchEvent(new Event('input', {bubbles:true})); }catch(e){}
     try{ el.dispatchEvent(new Event('change', {bubbles:true})); }catch(e){}
     /* 记录页在 change 里重建表单，旧节点已 detach：按 id 找回新节点再还给焦点，
-       否则焦点会掉到 body，键盘用户得从头 Tab 一遍。 */
+       否则焦点会掉到 body，键盘用户得从头 Tab 一遍。
+       v5.30：触屏选完不再把焦点还给 input[type=date]——部分 Android WebView 会因
+       程序化聚焦再次弹原生日期选择器，表现成「选完又进日历」，永远关不掉。 */
+    if(wasTouch) return;
     const again = el.id ? document.getElementById(el.id) : null;
     const t = (again && again.matches && again.matches('input[type="date"]')) ? again : (el.isConnected ? el : null);
     if(t){ try{ t.focus({preventScroll:true}); }catch(e){} }
@@ -5277,14 +5288,14 @@ const DatePick = (function(){
     const b = e.target.closest && e.target.closest('button');
     if(!b || !panel.contains(b)) return;
     if(b.hasAttribute('data-nav')){ step(+b.getAttribute('data-nav')); return; }
-    if(b.hasAttribute('data-today')){ commit(Util.localDate()); return; }
+    if(b.hasAttribute('data-today')){ e.preventDefault(); e.stopPropagation(); commit(Util.localDate()); return; }
     if(b.hasAttribute('data-title')){
       if(cur.view === 'd'){ cur.view = 'm'; cur.focus = String(cur.m); }
       else if(cur.view === 'm'){ cur.view = 'y'; cur.focus = String(cur.y); }
       else { cur.view = 'd'; cur.focus = cur.sel || Util.localDate(); }
       paint(); return;
     }
-    if(b.hasAttribute('data-d')){ commit(b.getAttribute('data-d')); return; }
+    if(b.hasAttribute('data-d')){ e.preventDefault(); e.stopPropagation(); commit(b.getAttribute('data-d')); return; }
     if(b.hasAttribute('data-m')){
       cur.m = +b.getAttribute('data-m');
       const pd = (parse(cur.sel) || {}).d || 1;
@@ -5374,11 +5385,12 @@ const DatePick = (function(){
     return el;
   }
 
-  function open(el){
+  function open(el, via){
     if(cur && cur.el === el){ close(true); return; }     /* 再点一次 = 收起 */
     close(false);
     const v = parse(el.value) || parse(Util.localDate());
     cur = {el:el, view:'d', y:v.y, m:v.m,
+           touch:(via === 'touch' || via === 'pen'),
            sel: parse(el.value) ? el.value : '',
            focus: parse(el.value) ? el.value : Util.localDate()};
     panel = build();
@@ -5393,6 +5405,7 @@ const DatePick = (function(){
 
   function close(refocus){
     const el = cur && cur.el;
+    const wasTouch = !!(cur && cur.touch);
     if(panel){
       panel.removeEventListener('click', onClick);
       panel.removeEventListener('keydown', onKey);
@@ -5404,7 +5417,7 @@ const DatePick = (function(){
     window.removeEventListener('resize', place);
     if(el) el.setAttribute('aria-expanded', 'false');
     cur = null;
-    if(refocus && el && el.isConnected){ try{ el.focus({preventScroll:true}); }catch(e){} }
+    if(refocus && !wasTouch && el && el.isConnected){ try{ el.focus({preventScroll:true}); }catch(e){} }
   }
 
   /* —— 全局触发（委托，表单重建后无需重新绑定） —— */
@@ -5414,14 +5427,20 @@ const DatePick = (function(){
     /* 拦掉原生选择器。readonly 是第二道保险（见 markWideFields），
        因为部分 Android WebView 上 preventDefault 拦不住日期选择器。 */
     e.preventDefault();
-    open(el);
+    open(el, e.pointerType || 'mouse');
+  }, true);
+  /* v5.30：部分 Android WebView 在 pointerdown 拦截后仍会补发 click，click 的默认聚焦
+     可能唤起原生日期选择器；这里再拦一道，统一只走自绘面板。 */
+  document.addEventListener('click', function(e){
+    const el = e.target && e.target.closest && e.target.closest('input[type="date"]');
+    if(el && !el.disabled) e.preventDefault();
   }, true);
   document.addEventListener('keydown', function(e){
     const el = e.target;
     if(!el || !el.matches || !el.matches('input[type="date"]')) return;
     if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown'){
       e.preventDefault();
-      open(el);
+      open(el, 'key');
     }
   });
 
@@ -9442,7 +9461,7 @@ const UI = (function(){
   // 版本号唯一来源：顶部展示与迁移注释都以这里为准（R14）
   /* v4.11：版本号唯一来源。HTML 里的 <span id="ver"> 会在 init 时被这里覆盖，
      两处都改才一致 —— 曾经出现 HTML 写 v3.35、JS 写 v4.6、README 写 v4.10 的三方漂移。 */
-  const APP_VERSION = 'v5.29';
+  const APP_VERSION = 'v5.30';
   /* Tab 定义（单一真相）：分组、组内顺序、显示名都在这一处。
      新增 Tab = 这里加一条 + 在 Pages 里登记同名渲染函数，不再需要改两个数组。*/
   /* v3.37：底栏收成 5 项（今日/记录/饮食/养护/我的），其余 8 个模块改为二级页。

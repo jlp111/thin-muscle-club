@@ -1,4 +1,4 @@
-# 薄肌俱乐部 v4.14 工作目录（当前版本 v5.27）· 给 AI 的交接说明
+# 薄肌俱乐部 v4.14 工作目录（当前版本 v5.28）· 给 AI 的交接说明
 
 > 本文写给**接过这个项目的 AI 或开发者**。读完这一页，你应该知道：它是什么、
 > 哪些东西不能动、代码在哪、要改某个功能该动哪一段、改完怎么验证。
@@ -11,14 +11,14 @@
 | 项 | 值 |
 |---|---|
 | 项目 | 薄肌俱乐部（ThinMuscle）—— 个人训练与身体档案，单文件离线 Web 应用 |
-| 版本 | `v5.27`（2026-12-23，移除首页快捷栏右上角完成圆点，四个入口保持同底色；目录名沿用 v4.14）；历史记录 `v5.26`、`v5.25`、`v5.24`、`v5.23`、`v5.22`、`v5.21`、`v5.20`、`v5.19`、`v5.18`、`v5.17`、`v5.16`、`v5.15` … `v5.0`、`v4.14` |
-| 唯一运行时文件 | `index.html`（约 1,104,522 字节 / 15,310 行；`<style>` 9–5012 行，主脚本 5012–15310 行；行号随版本漂移，优先按函数名搜索） |
+| 版本 | `v5.28`（2026-12-23，全站插图重塑为统一水彩手绘，21 张透明 WebP 内嵌；目录名沿用 v4.14）；历史记录 `v5.27`、`v5.26`、`v5.25`、`v5.24`、`v5.23`、`v5.22`、`v5.21`、`v5.20`、`v5.19`、`v5.18`、`v5.17`、`v5.16`、`v5.15` … `v5.0`、`v4.14` |
+| 唯一运行时文件 | `index.html`（约 1,525,226 字节 / 15,307 行；`<style>` 9–5009 行，主脚本 5009–15307 行；行号随版本漂移，优先按函数名搜索） |
 | 技术栈 | 纯原生 HTML + CSS + JavaScript，无框架、无构建、无依赖、无网络请求 |
 | 数据 | 主数据在 `localStorage`（主库 `thinMuscle.trainSys.v1`），可导出 / 导入 JSON；**对比照与头像单独存本机 IndexedDB `thinMusclePhotos`（photos / avatar 两个 store），不进 JSON** |
 | 主题 | 3 套：墨蓝 `dark` / 野径 `lime` / 纸本 `light`（默认） |
 | 页面 | 底部 5 个主 tab（今日 / 记录 / 饮食 / 养护 / 我的）+ 10 个二级页（共 15 路由） |
 | 内置数据 | 动作 90（健身房全套 82 个）· **食物 149**（6 类，带 `alias` 别名与 `serv` 常用份量）· 补剂 17 · 中医 11 · 松解 17 · 抗衰 20 · 护肤 17 |
-| 验证 | `sh tests/run.sh`：逻辑回归 68 / 68、静态语法 13 / 13、Playwright 端到端 169 / 169（Chromium，320/390/1440，三主题）通过；jsdom 脱敏回归缺依赖时明确跳过；验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§27 为 v5.27） |
+| 验证 | `sh tests/run.sh`：逻辑回归 68 / 68、静态语法 13 / 13、Playwright 端到端 169 / 169（Chromium，320/390/1440，三主题）通过；jsdom 脱敏回归缺依赖时明确跳过；验收记录见 `docs/ui-refactor/v5.5-验收记录.md`（§28 为 v5.28） |
 
 ---
 
@@ -53,7 +53,7 @@
 6. **移动端优先**：320px 起无横向溢出；触控目标 ≥32px（偏好 44px）；输入框字号 16px
    （否则 iOS 聚焦会强制放大整页）。这几条是 v4.11–v4.12 的实测结论，别改回去。
 7. **版本号两处必须同源**：`const APP_VERSION`（主脚本顶部）与 HTML 的 `<span id="ver">`
-   当前都写 `v5.27`，`tests/verify-syntax.js` 会断言两者一致；不要只改一处。
+   当前都写 `v5.28`，`tests/verify-syntax.js` 会断言两者一致；不要只改一处。
 8. **内容有立场**：知识库带 A/B/C/D 证据等级、禁忌提醒与「请先就医」边界；
    不写"治愈/保证"式文案；方剂类只做溯源科普。改内容时保持这个口吻。
 
@@ -91,8 +91,8 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 └── tools/                        内容清单与基线数据（迁移时用于「内容零丢失」比对）
 ```
 
-`docs/` 中的早期文字文档面向旧版本，仅供溯源；`docs/ui-refactor/v5.5-验收记录.md` 持续追加到 v5.27。
-`tests/verify-logic.js` 保留 68 条断言；`tests/verify-syntax.js` 为 v5.16 新增零依赖静态/语法检查；`tests/verify-e2e.py` 为 v5.16 新增 Playwright 端到端回归（v5.26 增至 169 项）；`tests/run.sh` 是统一入口。
+`docs/` 中的早期文字文档面向旧版本，仅供溯源；`docs/ui-refactor/v5.5-验收记录.md` 持续追加到 v5.28。
+`tests/verify-logic.js` 保留 68 条断言；`tests/verify-syntax.js` 为 v5.16 新增零依赖静态/语法检查；`tests/verify-e2e.py` 为 v5.16 新增 Playwright 端到端回归（v5.26 增至 169 项，v5.28 仍为 169 项）；`tests/run.sh` 是统一入口。
 `tests/verify-dom.js` / `verify-integration.js` / `verify-visual.js` 的 DOM 契约停留在旧版，不再默认执行；`verify-privacy.js` 需要可选依赖 jsdom，缺失时退出码 2 并由 `run.sh` 明确跳过。
 **改主程序时以 `index.html`、`README.md` 与本文件顶部速览为准**。
 
@@ -104,9 +104,9 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 
 | 段 | 行号（约） | 说明 |
 |---|---|---|
-| `<style>` | 9–4986 | 全部 CSS：令牌、组件、三套主题、响应式；末尾含 v5.16 样式段（搜 `v5.16`），v5.17 起已移除面板/章节装饰横杠规则 |
+| `<style>` | 9–5009 | 全部 CSS：令牌、组件、三套主题、响应式；v5.28 新增 `.art-img` 与主题静物图尺寸规则（搜 `v5.28`） |
 | `<body>` 骨架 | 5001–5036 | 页头、`#app`、`#appInner`、底部导航、弹层容器 |
-| 主脚本 | 5037–15052 | 全部逻辑与渲染（行号随改动漂移，按函数名/模块注释搜） |
+| 主脚本 | 5009–15307 | 全部逻辑与渲染（行号随改动漂移，按函数名/模块注释搜） |
 
 主脚本里按 IIFE 模块组织，顺序即依赖顺序（靠前的被靠后的调用）：
 
@@ -152,8 +152,8 @@ python3 -m http.server 8000      # 访问 http://localhost:8000/index.html
 | `assessScope` | 3230 | BMI 分层与适用边界（孕哺/未成年/慢病→先就医） |
 | `assessPlateau` | 5496 | 平台期排查（近 14 天 <0.3kg 判定停滞） |
 | `assessMaintain` | 5560 | 维持期 + 警戒线（目标 +3kg，用历史最低判「到过目标」） |
-| `THEMES` / `ART` / `IMG` | 9530 / 9551 / 9561 | 主题图形（内联 SVG 几何符号）与 7 张内嵌静物图 |
-| `TopicArt` | 约 9500 段 | 主题配图渐进增强：有图显示图，缺图/失败换同尺寸 SVG，无匹配不渲染 |
+| `Art` / `Art.ART` | 9510 / 9511 | v5.28：14 张三主题通用的透明 WebP 水彩插图（base64 内嵌），`Art.svg(kind)` 返回 `<img class="art-img">`，未知 kind 回落 `generic` |
+| `TopicArt` / `THEMES` / `ART` / `IMG` | 14136 起 | v5.28：七类主题静物重绘为 144×144 透明 WebP；`TopicArt.art(topic,size,x)` 按 `IMG` 归并引用，加载失败仍回退同尺寸内联 SVG；无匹配不渲染 |
 
 ---
 
@@ -318,6 +318,7 @@ console.log('scripts='+i+' err='+bad);"
 
 ## 11. 最近版本改了什么（避免改回去）
 
+- **v5.28**（2026-12-23 · 全站插图重塑）：`Art` 的内部 `SCENES` 内联 SVG 整套替换为 `ART` 14 张透明 WebP（320×320，base64 内嵌）+ `<img class="art-img">`；覆盖首页六类训练 Hero、记录/饮食/养护/数据页头、空态（记录 log / 体测 metric / 饮食 diet / 搜索 search / 留档 data / 通用 generic）与「我的」罗盘。`TopicArt.ART` 7 张旧 160×160 静物换为统一水彩画风 144×144 WebP，`TopicArt` 尺寸提到 40/52/60px（≤374px 36/48px），主题图取消深色 `brightness/saturate` 滤镜与方框底色，改为透明底 + 奶油纸圆盘。`.hv-art` / `.page-head-art` / `.identity-art` / `.empty-art` 取消 `opacity:.9`，补 `.art-img{object-fit:contain}`；页头移动端 72→84px（≤359 66px），Hero 维持 80/68px 避免副标题换行。21 张图共约 329KB，仍离线零请求。E2E 169 项全通过；新增 `v528-*` 截图 16 张。
 - **v5.27**（2026-12-23 · 去掉快捷栏完成圆点）：删除 `.hv-quick-btn` 的 `position:relative`、`.hv-quick-btn.on::after` 6px 绿点与 hover 下的 `::after` 阴影，保留 `.hv-quick-btn.on` 同底色 `--surface-2`、hover `--surface-3`、图标 `--accent` 与 `aria-label="训练，今日已完成"` 语义。`test_allcheck` 改为断言四个快捷按钮 `::after` 均为 `none` 且训练按钮仍带完成态语义（仍 169 项）；版本号两处同改 `v5.27`。
 - **v5.26**（2026-12-23 · 记录页一键完成与快捷栏完成态）：记录头部 `.log-session-hd` 改为 `.log-session-top` 左右布局，右侧新增 `#completeAllSets`「一键完成」（编辑模式仍为取消编辑）；`completeAllSets()` 先校验全部 `.sr` 都填了数值，再给所有组加 `.is-done/.just-done`、逐卡 `refreshAct()` 并 `syncLiveLog()` 一次落库；`refreshLogAllBtn()` 在每次 `refreshAct()` 末尾同步按钮状态（全部完成→禁用「已全部完成」，加组后自动恢复）。首页 `.hv-quick-btn.on` 取消整块 `--accent-bg`，改为与其它入口同底色 `--surface-2`，右上角 `::after` 6px `--st-ok` 小绿点 + 图标 `--accent`。E2E 新增 `test_allcheck`（156→169 项）；版本号两处同改 `v5.26`。
 - **v5.25**（2026-12-23 · 记录页组打卡与周/月汇总）：记录页每个 `.act` 增加 `.act-done-stamp`「已完成」印章与 `.act-checkin` 控制条（进度 `已完成 x/N 组` + `[data-check-set]`「完成第 N 组」主按钮）；点一下当前未打卡组即加 `.is-done`（组号 `--st-ok` 绿底对勾、输入框成功态底色、`setDonePop` 轻弹）。`liveLogId` 维护当前表单对应的记录：`syncLiveLog()` 用 `formEntries(form,true)` 只收集已打卡组，`Log.add` 一次、之后 `Log.update` 同一条；加组、减组（删到已打卡组会重算）、已打卡组改数值（500ms 防抖 `queueLiveSync`）都会同步；底部保存用 `formEntries(form,false)` 收集所有填了数字的组，若已有 `liveLogId` 则更新同一条不新增。草稿新增每组 `done` 与 `logId`，`draftRestore` 接回已完成组与 `liveLogId`；编辑已保存记录时全部组预标 `.is-done`。周报页 `trainCheckinData()` / `checkinReportHTML()` 新增 `#trainCheckin`「训练打卡」面板，`reportPeriod` 在 `week` / `month` 间切换（`[data-tc-range]`），展示打卡天数 / 训练次数 / 完成组数、周历或 7 列月历、逐日动作明细；`skipEnter=true; render()` 原地重绘。间距：`#logForm .act-ctx + .sr{padding-top:12px}`、`.act-top + .act-ctx{margin-top:6px}`、移动端 `.field{gap:6px}`、`.meal-num-k{margin-bottom:4px}`。E2E 新增 `test_checkin` 18 项（156 项）；版本号两处同改 `v5.25`。

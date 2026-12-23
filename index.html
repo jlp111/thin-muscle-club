@@ -4902,6 +4902,96 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
 .demo-banner-tx{flex:1 1 190px;min-width:0}
 .demo-banner .btn{flex:0 0 auto}
 
+/* ===== v5.25：记录页间隙修正、组打卡按钮与完成态；周报/月报训练打卡 ===== */
+/* 记录页：动作标题（目标/上次说明）与第一组输入框拉开呼吸感 */
+#logForm .act-top{gap:6px 8px}
+#logForm .act-top + .act-ctx{margin-top:6px}
+#logForm .act-ctx + .sr{padding-top:12px}
+#logForm .log-mode-note{margin-top:8px}
+/* 同类问题一起收：移动端字段标签到输入框 4→6px，饮食分餐小标签到数值框 2→4px */
+@media (max-width:767px){ .field{gap:6px} }
+.meal-num-k{margin-bottom:4px}
+/* 动作标题右侧的「已完成」印章：全部组完成才出现 */
+#logForm .act-done-stamp{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:2px 8px;
+  border-radius:999px;border:1px solid var(--st-ok-bd);background:var(--st-ok-bg);color:var(--st-ok);
+  font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;opacity:0;transform:scale(.92);
+  transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
+#logForm .act-done-stamp::before{content:"";width:4px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:rotate(42deg) translateY(-1px)}
+#logForm .act.is-complete .act-done-stamp{opacity:1;transform:none}
+/* 已打卡组：组号变成绿底对勾，输入框染成功态底色，不再是「看不出做没做」的纯文字行 */
+#logForm .act .sr{transition:background-color 180ms var(--ease-out)}
+#logForm .act .sr.is-done .no{position:relative;background:var(--st-ok);color:transparent;box-shadow:0 0 0 3px var(--st-ok-bg)}
+#logForm .act .sr.is-done .no::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:7px;
+  border:solid var(--on-accent);border-width:0 1.8px 1.8px 0;transform:translate(-50%,-58%) rotate(42deg)}
+#logForm .act .sr.is-done .stepper{background:var(--st-ok-bg);box-shadow:inset 0 0 0 1px var(--st-ok-bd)}
+#logForm .act .sr.is-done .stepper:focus-within{box-shadow:inset 0 0 0 1px var(--st-ok-bd),0 0 0 var(--ring-w) var(--ring)}
+#logForm .act .sr.just-done .no{animation:setDonePop 380ms var(--ease-out)}
+@keyframes setDonePop{0%{transform:scale(.55)}62%{transform:scale(1.16)}100%{transform:scale(1)}}
+/* 打卡控制条：左侧进度 + 右侧主按钮，单次点击完成当前组并落库 */
+#logForm .act-checkin{display:flex;align-items:center;gap:10px;margin-top:10px}
+#logForm .act-checkin-tx{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:12px;line-height:1.45;color:var(--txt-3)}
+#logForm .act-checkin-prog{white-space:nowrap}
+#logForm .act-checkin-prog b{font-family:var(--ff-num);font-weight:600;color:var(--txt-1);font-variant-numeric:tabular-nums}
+#logForm .act.is-complete .act-checkin-prog b{color:var(--st-ok)}
+#logForm .act-checkin-sub{font-size:11.5px;color:var(--txt-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#logForm .act-check-btn{flex:1 1 auto;max-width:200px;min-width:0;min-height:40px;height:40px;padding:0 14px;
+  border-radius:10px;font-size:13px;font-weight:600;box-shadow:none}
+#logForm .act-check-btn:hover{box-shadow:none}
+@media (pointer:coarse),(max-width:767px){ #logForm .act-check-btn{min-height:44px;height:44px} }
+#logForm .act-check-btn.done,#logForm .act-check-btn.done[disabled]{background:var(--st-ok-bg)!important;background-image:none!important;
+  border-color:var(--st-ok-bd)!important;color:var(--st-ok)!important;opacity:1!important;cursor:default;transform:none;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){
+  #logForm .act-done-stamp{transition:none}
+  #logForm .act .sr.just-done .no{animation:none!important}
+}
+/* 周报 / 月报：训练打卡日历与明细 */
+.tc-panel{margin-top:18px;padding:14px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface-2)}
+.tc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tc-title{display:flex;align-items:baseline;gap:8px;min-width:0}
+.tc-title h3{margin:0;font-family:var(--ff-display);font-size:18px;line-height:1.3;color:var(--txt-1)}
+.tc-range{font-size:12px;color:var(--txt-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tc-seg{margin-bottom:0!important}
+.tc-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tc-sum>div{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:10px;background:var(--surface-1);
+  border:1px solid var(--line-1);min-width:0}
+.tc-sum b{font-family:var(--ff-num);font-size:22px;line-height:1.1;font-weight:600;color:var(--txt-1);font-variant-numeric:tabular-nums}
+.tc-sum span{font-size:11.5px;line-height:1.3;color:var(--txt-3);white-space:nowrap}
+.tc-cal{max-width:480px;margin:0 auto}
+.tc-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.tc-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;height:60px;
+  border-radius:12px;background:var(--surface-1);border:1px solid var(--line-1);color:var(--txt-3);font-size:11px;line-height:1.2}
+.tc-dn{font-family:var(--ff-num);font-size:15px;font-weight:600;color:var(--txt-2);font-variant-numeric:tabular-nums}
+.tc-cell.is-today{border-color:var(--accent-bd)}
+.tc-cell.on{background:var(--st-ok-bg);border-color:var(--st-ok-bd)}
+.tc-cell.on .tc-dn{color:var(--st-ok)}
+.tc-mk{display:none;position:relative;width:14px;height:14px;border-radius:50%;background:var(--st-ok)}
+.tc-cell.on .tc-mk{display:inline-block}
+.tc-mk::after{content:"";position:absolute;left:5px;top:3px;width:3px;height:6px;
+  border:solid var(--on-accent);border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
+.tc-mhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px;text-align:center;font-size:11px;color:var(--txt-3)}
+.tc-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.tc-blank{display:block;height:48px}
+.tc-mcell{height:48px;border-radius:10px;gap:0;padding:4px 0}
+.tc-mcell .tc-dn{font-size:13px}
+.tc-msets{font-size:10px;line-height:1.1;color:var(--st-ok);font-weight:600;white-space:nowrap}
+.tc-mcell.is-fut{opacity:.45}
+.tc-detail{margin-top:14px;border-top:1px solid var(--line-1);padding-top:12px}
+.tc-detail-hd{font-size:12px;font-weight:600;color:var(--txt-2);margin-bottom:4px}
+.tc-logrow{display:flex;align-items:flex-start;gap:8px;padding:7px 0;font-size:13px;line-height:1.5}
+.tc-logrow + .tc-logrow{border-top:1px dashed var(--line-1)}
+.tc-logd{flex:0 0 auto;color:var(--txt-2);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:1px}
+.tc-logd b{color:var(--txt-1);font-weight:600}
+.tc-loga{flex:1 1 auto;min-width:0;color:var(--txt-2);overflow-wrap:anywhere}
+.tc-logn{flex:0 0 auto;color:var(--st-ok);font-size:12px;font-weight:600;white-space:nowrap;padding-top:1px}
+.tc-empty{margin:0;line-height:1.6}
+@media (max-width:374px){
+  .tc-panel{padding:12px}
+  .tc-sum>div{padding:8px}
+  .tc-sum b{font-size:20px}
+  .tc-cell{height:56px}
+  .tc-mcell{height:46px}
+}
 </style><script data-page-node-id="UN02DWeP1ctUJXdgkr1Bjj" data-pnid-children="P13XIY4C3fETjWqbmhyY3n">
 /* 主题初始化：必须在首次绘制前设定 data-theme，否则会闪一下默认配色（FOUC）。
    放在 head 内联执行 —— 此时 body 尚未解析，不产生可见闪烁。
@@ -4934,7 +5024,7 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
   <div data-page-node-id="aBcCqtIsLynoEWVeA2lUnD" class="nav-inner">
     <div data-page-node-id="F7bJSOXf3qEyIdHioRZxfW" class="nav-brand">
       <h1 data-page-node-id="kEx8GuA7fDdqFdJ0Jc09QS" class="brand">薄肌俱乐部</h1>
-      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.24</span>
+      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.25</span>
     </div>
     <div class="nav-actions">
       <button type="button" class="privacy-btn" id="privacyBtn" aria-pressed="false" aria-label="遮住敏感数字" title="遮住敏感数字（隐藏体重、体脂等）">
@@ -9332,7 +9422,7 @@ const UI = (function(){
   // 版本号唯一来源：顶部展示与迁移注释都以这里为准（R14）
   /* v4.11：版本号唯一来源。HTML 里的 <span id="ver"> 会在 init 时被这里覆盖，
      两处都改才一致 —— 曾经出现 HTML 写 v3.35、JS 写 v4.6、README 写 v4.10 的三方漂移。 */
-  const APP_VERSION = 'v5.24';
+  const APP_VERSION = 'v5.25';
   /* Tab 定义（单一真相）：分组、组内顺序、显示名都在这一处。
      新增 Tab = 这里加一条 + 在 Pages 里登记同名渲染函数，不再需要改两个数组。*/
   /* v3.37：底栏收成 5 项（今日/记录/饮食/养护/我的），其余 8 个模块改为二级页。
@@ -11323,6 +11413,9 @@ const UI = (function(){
   let logSel = '';
   /* v4.13：历史训练编辑（null=普通记录模式）；RPE_HINT 为 6-10 体感含义 */
   let editingLogId = null;
+  /* v5.25：打卡即时落库时当前表单对应的记录 id；刷新/切日后由草稿接回 */
+  let liveLogId = null;
+  let liveSyncT = null;
   const RPE_HINT = {6:'很轻松',7:'轻松',8:'吃力',9:'很吃力',10:'极限'};
   const WD_LABEL = '一二三四五六日';                     /* 周一为一 */
   function weekOffset(key){
@@ -11565,7 +11658,7 @@ const UI = (function(){
     form.querySelectorAll('.act').forEach(a=>{
       a.querySelectorAll('.sr').forEach(r=>{
         const w=r.querySelector('input[data-w]'), rp=r.querySelector('input[data-r]');
-        parts.push((w?w.value:'')+'/'+(rp?rp.value:''));
+        parts.push((w?w.value:'')+'/'+(rp?rp.value:'')+(r.classList.contains('is-done')?'|1':'|0'));
       });
       const rr=a.querySelector('.rpe-row'); parts.push('p'+(rr?rr.getAttribute('data-rpe')||'':''));
     });
@@ -11579,13 +11672,13 @@ const UI = (function(){
       const sets=[];
       a.querySelectorAll('.sr').forEach(r=>{
         const w=r.querySelector('input[data-w]'), rp=r.querySelector('input[data-r]');
-        sets.push({w: w?w.value:'', r: rp?rp.value:''});
+        sets.push({w: w?w.value:'', r: rp?rp.value:'', done: r.classList.contains('is-done')?1:0});
       });
       const rr=a.querySelector('.rpe-row');
       acts.push({id:a.getAttribute('data-act'), sets:sets, rpe: rr?rr.getAttribute('data-rpe')||'':''});
     });
     const rt=$('#logRate'), rc=$('#logRec');
-    return {at:Date.now(), acts:acts, rating: rt?rt.value:'', recovery: rc?rc.value:''};
+    return {at:Date.now(), acts:acts, rating: rt?rt.value:'', recovery: rc?rc.value:'', logId: liveLogId||''};
   }
   function draftFlush(){
     clearTimeout(draftT); draftT=null;
@@ -11605,6 +11698,8 @@ const UI = (function(){
   function draftRestore(form, day){
     const d=draftRead()[day]; if(!d || !Array.isArray(d.acts)) return false;
     let hit=0;
+    const liveOk = !!(d.logId && (Store.get().logs||[]).some(l=>l && l.id===d.logId));
+    if(liveOk) liveLogId=d.logId;
     d.acts.forEach(rec=>{
       if(!rec || !rec.id) return;
       const box=form.querySelector('.act[data-act="'+String(rec.id).replace(/["\\]/g,'')+'"]');
@@ -11614,8 +11709,8 @@ const UI = (function(){
       while(sp && Array.isArray(rec.sets) && rows.length<rec.sets.length){
         const last=rows[rows.length-1];
         const lw=last&&last.querySelector('input[data-w]'), lr=last&&last.querySelector('input[data-r]');
-        const foot=box.querySelector('.act-foot'); if(!foot) break;
-        foot.insertAdjacentHTML('beforebegin',
+        const anchor=box.querySelector('.act-checkin')||box.querySelector('.act-foot'); if(!anchor) break;
+        anchor.insertAdjacentHTML('beforebegin',
           setRowHtml(a, sp, rows.length, lw?lw.value:'', lr?lr.value:''));
         rows=[].slice.call(box.querySelectorAll('.sr'));
       }
@@ -11624,6 +11719,7 @@ const UI = (function(){
         const w=r.querySelector('input[data-w]'), rp=r.querySelector('input[data-r]');
         if(w && st.w!=null) w.value=st.w;
         if(rp && st.r!=null) rp.value=st.r;
+        if(st.done) r.classList.add('is-done');
         hit++;
       });
       if(rec.rpe){
@@ -11635,6 +11731,7 @@ const UI = (function(){
         }
       }
       syncSetFoot(box);
+      refreshAct(box);
     });
     if(!hit) return false;
     const rt=$('#logRate'), rc=$('#logRec');
@@ -11642,7 +11739,7 @@ const UI = (function(){
     if(rc && d.recovery!=null) rc.value=d.recovery;
     const note=$('#draftNote');
     if(note){ note.hidden=false;
-      note.innerHTML='<span>已接回上次未保存的记录 · '
+      note.innerHTML='<span>'+(liveOk?'已接回上次未完成的打卡 · ':'已接回上次未保存的记录 · ')
         +new Date(d.at||Date.now()).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})
         +'（草稿只存在这台设备上，保存后自动清除）</span>'
         +'<button type="button" class="wmore" data-draft-drop>丢弃草稿</button>'; }
@@ -11672,25 +11769,152 @@ const UI = (function(){
     const dw=sp.weight?defaultWeight(a):null;
     const foot=box.querySelector('.act-foot'); if(!foot) return;
     foot.insertAdjacentHTML('beforebegin', setRowHtml(a, sp, rows.length,
-      lw?lw.value:(dw==null?'':dw), lr?lr.value:(sp.def==null?'':sp.def)));
-    syncSetFoot(box); draftQueue();
+      lw?lw.value:(dw==null?'':dw), lr?lr.value:(sp.def==null?'':sp.def), false));
+    syncSetFoot(box); refreshAct(box); draftQueue();
   }
   function delLastSetRow(box){
     const min=Math.max(1, +box.getAttribute('data-min')||1);
     const rows=[].slice.call(box.querySelectorAll('.sr'));
     if(rows.length<=min) return;
-    rows[rows.length-1].remove();
-    syncSetFoot(box); draftQueue();
+    const last=rows[rows.length-1];
+    const wasDone=last.classList.contains('is-done');
+    last.remove();
+    syncSetFoot(box); refreshAct(box);
+    if(wasDone && (liveLogId || editingLogId)){
+      const res=syncLiveLog({renderHistory:true});
+      if(!res) draftQueue();
+    }
+    draftQueue();
   }
 
+  /* ---- v5.25：动作组打卡 ----
+     每组完成就点「完成第 N 组」：组号变对勾，整卡打上「已完成」印章，
+     并把已经打卡的组立即写入今天的训练记录（同一份表单只维护一条记录，
+     后续打卡/加减组/改数字都更新它，而不是每次新增一条）。
+     未打卡的组不写入；底部「保存这次训练」仍可一次性保存全部填了数字的组。 */
+  function formEntries(form, onlyDone){
+    const entries=[];
+    if(!form) return entries;
+    form.querySelectorAll('.act').forEach(box=>{
+      const aid=box.getAttribute('data-act');
+      const unit=box.getAttribute('data-unit')||'次';
+      const rows=[...box.querySelectorAll('.sr')].filter(r=>!onlyDone || r.classList.contains('is-done'));
+      const sets=rows.map(r=>{
+        const w=r.querySelector('input[data-w]'), rp=r.querySelector('input[data-r]');
+        return {weight: w?(+w.value||0):0, reps: rp?(+rp.value||0):0};
+      }).filter(st=>st.weight||st.reps);
+      if(!sets.length) return;
+      const rpeRow=box.querySelector('.rpe-row');
+      const rpeRaw=rpeRow ? rpeRow.getAttribute('data-rpe') : '';
+      const rpe=(rpeRaw===''||rpeRaw==null) ? null : Number(rpeRaw);
+      const nameEl=box.querySelector('.act-top b');
+      entries.push({actionId:aid, actionName:(Library.byId(aid)||{}).name||(nameEl?nameEl.textContent:'')||aid, unit:unit, sets:sets, rpe:rpe, pr:false});
+    });
+    return entries;
+  }
+  function refreshAct(box){
+    if(!box) return;
+    const rows=[...box.querySelectorAll('.sr')];
+    const total=rows.length, done=rows.filter(r=>r.classList.contains('is-done')).length;
+    const complete=total>0 && done>=total;
+    box.classList.toggle('is-complete', complete);
+    const prog=box.querySelector('.act-checkin-prog');
+    if(prog) prog.innerHTML='已完成 <b>'+done+'</b>/'+total+' 组';
+    const sub=box.querySelector('.act-checkin-sub');
+    if(sub) sub.textContent = complete ? '已计入记录' : (done>0 ? '继续下一组' : '完成一组点一下');
+    const btn=box.querySelector('[data-check-set]');
+    if(btn){
+      btn.disabled=complete;
+      btn.classList.toggle('done', complete);
+      btn.textContent=complete ? '已完成' : '完成第 '+(done+1)+' 组';
+      btn.setAttribute('aria-label', complete ? '本动作已完成' : '完成第 '+(done+1)+' 组并打卡');
+    }
+    rows.forEach((r,i)=>{
+      const no=r.querySelector('.no');
+      if(no) no.setAttribute('aria-label','第 '+(i+1)+' 组'+(r.classList.contains('is-done')?'已完成':''));
+    });
+  }
+  function syncLiveLog(opts){
+    opts=opts||{};
+    const form=$('#logForm'); if(!form) return null;
+    const logs=Store.get().logs||[];
+    const editing=editingLogId ? (logs.find(l=>l && l.id===editingLogId)||null) : null;
+    if(editingLogId && !editing) return null;
+    const day=editing ? editing.date : (form.getAttribute('data-log-date')||logSel||Util.localDate());
+    const entries=formEntries(form,true);
+    const targetId=editing ? editing.id : liveLogId;
+    if(!entries.length){
+      if(liveLogId && !editing && (Store.get().logs||[]).some(l=>l && l.id===liveLogId)){
+        Log.remove(liveLogId); liveLogId=null;
+        if(opts.renderHistory!==false && $('#logHistory')) renderHistory();
+      }
+      return null;
+    }
+    const wk=Plan.get().week[$('#logDay').value];
+    const prHits=Log.prCheck(entries, targetId||null);
+    const hit={}; prHits.forEach(h=>{ hit[h.actionId]=1; });
+    entries.forEach(e=>{ e.pr=!!hit[e.actionId]; });
+    const rt=$('#logRate'), rc=$('#logRec');
+    const payload={date:day, dayType:(editing&&editing.dayType)||(wk&&wk.type)||'', entries:entries,
+      rating:(rt && (+rt.value||8)) || (editing && editing.rating) || 8,
+      recovery:rc ? rc.value : ((editing && editing.recovery)||'')};
+    const cur=targetId ? (Store.get().logs||[]).find(l=>l && l.id===targetId) : null;
+    if(cur){
+      Log.update(targetId, payload);
+    }else{
+      if(editing) return null;
+      const id=Store.uid();
+      Log.add(Object.assign({id:id}, payload));
+      liveLogId=id;
+    }
+    if(opts.renderHistory!==false && $('#logHistory')) renderHistory();
+    const dot=document.querySelector('.wday[data-date="'+day+'"] .dot');
+    if(dot) dot.classList.add('on');
+    return {id: editing ? editing.id : liveLogId, entries:entries, prHits:prHits,
+      sets:entries.reduce((n,e)=>n+e.sets.length,0)};
+  }
+  function queueLiveSync(){
+    if(!liveLogId && !editingLogId) return;
+    clearTimeout(liveSyncT);
+    liveSyncT=setTimeout(()=>{ liveSyncT=null; if($('#logForm')) syncLiveLog({renderHistory:true}); }, 500);
+  }
+  function markNextSet(box){
+    const rows=[...box.querySelectorAll('.sr')];
+    const row=rows.find(r=>!r.classList.contains('is-done'));
+    if(!row) return;
+    const idx=rows.indexOf(row);
+    const w=row.querySelector('input[data-w]'), rp=row.querySelector('input[data-r]');
+    const wv=w?(+w.value||0):0, rv=rp?(+rp.value||0):0;
+    if(!wv && !rv){
+      toast('先填写第 '+(idx+1)+' 组的重量或次数','warn');
+      try{ (w||rp).focus(); }catch(e){}
+      return;
+    }
+    row.classList.add('is-done','just-done');
+    setTimeout(()=>{ if(row) row.classList.remove('just-done'); }, 520);
+    refreshAct(box);
+    const res=syncLiveLog({renderHistory:true});
+    if(!res){
+      row.classList.remove('is-done');
+      refreshAct(box);
+      toast('这次打卡没有保存成功，请再试一次','bad');
+      return;
+    }
+    const nameEl=box.querySelector('.act-top b');
+    const name=nameEl ? nameEl.textContent : '动作';
+    const total=rows.length, done=rows.filter(r=>r.classList.contains('is-done')).length;
+    const prTxt=(res.prHits && res.prHits.length) ? ' · 新纪录 '+res.prHits.map(h=>h.maxW+'kg').join('、') : '';
+    toast((done>=total ? '「'+name+'」'+total+' 组全部完成' : '第 '+(idx+1)+' 组已打卡')+' · 已计入记录'+prTxt,'ok');
+    draftQueue();
+  }
   /* 组行模板：渲染与「加一组」共用同一个函数。以前加行要照抄一遍结构，
      很容易漏掉非抗阻动作的 .sr-empty 占位，导致网格错位。 */
-  function setRowHtml(a, sp, idx, wv, rv){
+  function setRowHtml(a, sp, idx, wv, rv, done){
     /* 只有一列数值的动作（时长 / 距离 / 遍数）：不再留第二个空列，
        让唯一一列横跨「数值 + 次数」的位置——否则半行空白，数字缩在左边一格。 */
     const one = !sp.weight;
-    return '<div class="sr'+(one?' one':'')+'">'
-      + '<span class="no">'+(idx+1)+'</span>'
+    return '<div class="sr'+(one?' one':'')+(done?' is-done':'')+'">'
+      + '<span class="no" aria-label="第 '+(idx+1)+' 组'+(done?'已完成':'')+'">'+(idx+1)+'</span>'
       + (sp.weight ? stepperHtml(a.name,sp,'w',idx,wv,'kg') : '')
       + stepperHtml(a.name,sp,'r',idx,rv,sp.unit)
       + '</div>';
@@ -11708,6 +11932,7 @@ const UI = (function(){
   }
   function startLogForm(opt){
     cancelStepPend();        // 表单要重建：丢掉还按着的那一次
+    clearTimeout(liveSyncT); liveSyncT=null;
     draftFlush();            // 重建会抹掉 input 里的值：先把「还没保存的输入」存成草稿
     /* 立刻摘掉标记：下面的休息日/空计划分支会提前 return，不摘就会被下一次
        flush 当成"这一天的表单"，把只有 rating 默认值的空壳写回草稿、覆盖真草稿。 */
@@ -11716,6 +11941,7 @@ const UI = (function(){
     /* v4.13：编辑历史记录 —— 用保存的 entries 重建表单；普通模式仍按当天计划 + 场景解析 */
     const editing = editingLogId ? ((Store.get().logs||[]).find(l=>l.id===editingLogId)||null) : null;
     if(editingLogId && !editing) editingLogId=null;
+    liveLogId=null;                    /* 下面 draftRestore 若接回草稿会重新填上 */
     const day = editing ? editing.date : (logSel||Util.localDate());
     const wk = Plan.get().week[$('#logDay').value];
     let resolved = null, acts = [], specs = [];
@@ -11729,7 +11955,7 @@ const UI = (function(){
         }
         let sp = unitSpec(a);
         if(!sp.weight && e.unit) sp = Object.assign({}, sp, {unit:e.unit});
-        const sets = (e.sets&&e.sets.length) ? e.sets.map(s=>({weight:(s.weight==null?'':s.weight), reps:(s.reps==null?'':s.reps)})) : [{weight:'', reps:''}];
+        const sets = (e.sets&&e.sets.length) ? e.sets.map(s=>({weight:(s.weight==null?'':s.weight), reps:(s.reps==null?'':s.reps), done:true})) : [{weight:'', reps:'', done:true}];
         return {a:a, sp:sp, minSets:1, planned:Math.max(1,sets.length), sets:sets, rpe:(e.rpe==null?null:Number(e.rpe)), swapped:false};
       });
     }else{
@@ -11760,7 +11986,7 @@ const UI = (function(){
         const n=Math.max(minSets, parseInt(a.sets,10)||minSets);
         const dw=sp.weight?defaultWeight(a):null;
         const sets=[];
-        for(let s0=0;s0<n;s0++) sets.push({weight:(dw==null?'':dw), reps:(sp.def==null?'':sp.def)});
+        for(let s0=0;s0<n;s0++) sets.push({weight:(dw==null?'':dw), reps:(sp.def==null?'':sp.def), done:false});
         return {a:a, sp:sp, minSets:minSets, planned:n, sets:sets, rpe:null,
                 swapped:!!it.swapped, origId:it.origId, reuse:!!it.reuse, why:it.why};
       });
@@ -11781,7 +12007,7 @@ const UI = (function(){
         : '';
       let rows='';
       spec.sets.forEach(function(s, idx){
-        rows += setRowHtml(a, sp, idx, s.weight, s.reps);
+        rows += setRowHtml(a, sp, idx, s.weight, s.reps, !!s.done);
       });
       const shortLast = lastTxt ? (function(t){
         const parts=String(t).split(' · ');
@@ -11813,11 +12039,17 @@ const UI = (function(){
           + (catLabel?'<span class="act-cat">'+catLabel+'</span>':'')
           + (spec.swapped?'<span class="act-scn">替换</span>':'')
           + (seedFlag?'<span class="act-seed">起始</span>':'')
+          + '<span class="act-done-stamp" aria-hidden="true">已完成</span>'
         + '</div>'
         + swapNote
         + '<div class="act-ctx">'+context+'</div>'
         + rows
         + rpeRow
+        + '<div class="act-checkin">'
+          + '<div class="act-checkin-tx"><span class="act-checkin-prog" aria-live="polite">已完成 <b>0</b>/'+spec.sets.length+' 组</span>'
+          + '<span class="act-checkin-sub">完成一组点一下</span></div>'
+          + '<button type="button" class="btn sm act-check-btn" data-check-set aria-label="完成第 1 组并打卡">完成第 1 组</button>'
+        + '</div>'
         + '<div class="act-foot">'
           + '<span class="act-count">'+spec.sets.length+' 组</span>'
           + '<button type="button" class="wmore addset" data-add-set aria-label="给 '+esc(a.name)+' 加一组，复制上一组的重量和次数">＋ 加一组</button>'
@@ -11844,15 +12076,15 @@ const UI = (function(){
       + '<div class="log-acts">'+blocks+'</div>'
       + '<div class="card log-save">'
       + '<div class="field-row">'
-      + '<div class="field"><label for="logRate">本次训练评分 (1-10)</label><input id="logRate" type="number" min="1" max="10" value="8"></div>'
-      + '<div class="field"><label for="logRec">恢复状态 (睡眠/酸痛)</label><input id="logRec" placeholder="如：睡眠7h，胸微酸"></div>'
+      + '<div class="field"><label for="logRate">本次训练评分 (1-10)</label><input id="logRate" type="number" min="1" max="10" value="'+(editing&&editing.rating?editing.rating:8)+'"></div>'
+      + '<div class="field"><label for="logRec">恢复状态 (睡眠/酸痛)</label><input id="logRec" placeholder="如：睡眠7h，胸微酸" value="'+esc(editing&&editing.recovery?editing.recovery:'')+'"></div>'
       + '</div>'
       + '<span class="field-err" id="logSets_err"></span>'
       + '<div class="btnrow"><button class="btn" id="saveLog">'+(editing?'保存修改':'保存这次训练')+'</button></div>'
       + '</div>';
 
     bindSetRows();
-    appInner().querySelectorAll('#logForm .act').forEach(syncSetFoot);
+    appInner().querySelectorAll('#logForm .act').forEach(function(box){ syncSetFoot(box); refreshAct(box); });
     const logForm=$('#logForm');
     /* 编辑历史记录时不挂草稿：草稿 restore/flush 只服务「今天这次训练」 */
     if(!editing) logForm.setAttribute('data-log-date', day);
@@ -11869,45 +12101,34 @@ const UI = (function(){
     $('#saveLog').onclick=()=>{
       if(Date.now() - lastSaveAt < 800) return;
       clearFieldErrs();
-      const entries=[];
-      document.querySelectorAll('#logForm [data-act]').forEach(box=>{
-        const aid=box.getAttribute('data-act');
-        const unit=box.getAttribute('data-unit')||'次';
-        /* 填了数字的组就是做了的组；空行自动跳过。 */
-        const sets=[...box.querySelectorAll('.sr')].map(r=>{
-          const w=r.querySelector('input[data-w]'), rp=r.querySelector('input[data-r]');
-          return {weight: w?(+w.value||0):0, reps: rp?(+rp.value||0):0};
-        }).filter(s=>s.weight||s.reps);
-        if(!sets.length) return;
-        /* v4.13：读 RPE（没点就是 null） */
-        const rpeRow=box.querySelector('.rpe-row');
-        const rpeRaw=rpeRow ? rpeRow.getAttribute('data-rpe') : '';
-        const rpe=(rpeRaw===''||rpeRaw==null) ? null : Number(rpeRaw);
-        entries.push({actionId:aid,actionName:(Library.byId(aid)||{}).name||box.querySelector('.act-top b').textContent||aid,unit,sets,rpe:rpe,pr:false});
-      });
+      const entries=formEntries($('#logForm'), false);
       if(!entries.length){ setFieldErr(null,'请至少记录一组','#logSets_err'); return; }
-      lastSaveAt = Date.now();
-      /* v4.13：先对照旧纪录算 PR（编辑时排除自己），再把 PR 标到对应 entry 上 */
-      const prHits=Log.prCheck(entries, editing ? editing.id : null);
+      /* 打卡已即时生成过一条记录时，底部保存更新同一条，不重复新增。 */
+      const targetId=editing ? editing.id : liveLogId;
+      const prHits=Log.prCheck(entries, targetId||null);
       const hitKey={}; prHits.forEach(h=>{ hitKey[h.actionId]=1; });
       entries.forEach(e=>{ e.pr=!!hitKey[e.actionId]; });
       const prTxt = prHits.length ? ' · 新纪录：'+prHits.map(h=>h.name+' '+h.maxW+'kg').join('、') : '';
       const sb=$('#saveLog'); if(sb){ sb.disabled=true; sb.textContent='已保存'; }
-      const payload={date:day,dayType:(wk&&wk.type)||(editing&&editing.dayType)||'',entries:entries,rating:+$('#logRate').value||8,recovery:$('#logRec').value};
+      lastSaveAt = Date.now();
+      const payload={date:day,dayType:(editing&&editing.dayType)||(wk&&wk.type)||'',entries:entries,rating:+$('#logRate').value||8,recovery:$('#logRec').value};
       if(editing){
         Log.update(editing.id, payload);
-        editingLogId=null;
+        editingLogId=null; liveLogId=null;
         toast('训练记录已更新'+prTxt,'ok');
         renderHistory();
         startLogForm();   /* 回到当前日期的普通记录表单 */
         return;
       }
-      Log.add(Object.assign({id:Store.uid()}, payload));
+      const hadLive=!!(liveLogId && (Store.get().logs||[]).some(l=>l && l.id===liveLogId));
+      if(hadLive) Log.update(liveLogId, payload);
+      else Log.add(Object.assign({id:Store.uid()}, payload));
+      liveLogId=null;
       draftDrop(day);                       // 已成记录，草稿立刻失效
       /* 摘掉日期标记：否则紧随的 startLogForm 会先 draftFlush，把刚保存的这份
          脏表单又写回草稿（表现为"存好了却还提示有未保存草稿"）。 */
       const lf=$('#logForm'); if(lf) lf.removeAttribute('data-log-date');
-      toast('已保存训练记录'+prTxt,'ok');
+      toast((hadLive?'训练记录已保存':'已保存训练记录')+prTxt,'ok');
       renderHistory();
       const dot=document.querySelector('.wday[data-date="'+day+'"] .dot');
       if(dot) dot.classList.add('on');
@@ -11939,6 +12160,8 @@ const UI = (function(){
       const cur = parseFloat(input.value||'0')||0;
       input.value = Math.max(0, +(cur + (+btn.getAttribute('data-step'))*step).toFixed(2));
       draftQueue();
+      const row=btn.closest('.sr');
+      if(row && row.classList.contains('is-done')) queueLiveSync();
     };
     /* 按下只记态势，抬指才提交：pointerdown 那一刻不可能知道这是「点击」还是
        「横滑的起手」，在那里改值＝每次想滑页都白丢一档。 */
@@ -11982,6 +12205,7 @@ const UI = (function(){
         });
         const hint=row.querySelector('.rpe-hint'); if(hint){ hint.textContent = next ? (RPE_HINT[next]||'') : ''; hint.hidden = !next; }
         draftQueue();
+        if(liveLogId || editingLogId) queueLiveSync();
         return;
       }
     });
@@ -11992,6 +12216,8 @@ const UI = (function(){
       const add=e.target.closest('#logForm [data-add-set]');
       const del=e.target.closest('#logForm [data-del-set]');
       const drop=e.target.closest('#logForm [data-draft-drop]');
+      const check=e.target.closest('#logForm [data-check-set]');
+      if(check){ const box=check.closest('.act'); if(box && !check.disabled) markNextSet(box); return; }
       if(add){ const box=add.closest('.act'); if(box) addSetRow(box); return; }
       if(del){ const box=del.closest('.act'); if(box) delLastSetRow(box); return; }
       if(drop){
@@ -12002,9 +12228,12 @@ const UI = (function(){
         const nt=$('#draftNote'); if(nt){ nt.hidden=true; nt.innerHTML=''; }
       }
     });
-    /* 手打的数字（不是步进器改的）也要进草稿 */
+    /* 手打的数字（不是步进器改的）也要进草稿；已打卡的组改数值后同步已落库的那条记录 */
     document.addEventListener('input', e=>{
-      if(e.target && e.target.closest && e.target.closest('#logForm')) draftQueue();
+      if(!e.target || !e.target.closest || !e.target.closest('#logForm')) return;
+      draftQueue();
+      const row=e.target.closest('.sr');
+      if(row && row.classList.contains('is-done')) queueLiveSync();
     }, {passive:true});
     /* 关页面 / 切后台：等不到 400ms 防抖，立即落盘 —— 这才是草稿真正救命的时刻 */
     window.addEventListener('pagehide', draftFlush);
@@ -12047,6 +12276,7 @@ const UI = (function(){
   /* ---- 进度反馈 ---- */
   /* 肌群面板：同一张人体图，三种着色规则（本周容量 / 恢复状态 / 近 7 天未练） */
   let bmMode='volume';
+  let reportPeriod='week';
   function musclePanel(){
     const label={volume:'本周容量',recovery:'恢复状态',untrained:'未练'};
     const v=bmWeekVolume(), rec=bmRecoveryDays();
@@ -12770,6 +13000,88 @@ const UI = (function(){
   }
 
   /* ---- 周报 ---- */
+  /* v5.25：周 / 月训练打卡汇总。按「已保存的记录」统计（打卡即时落库，
+     无需二次保存）；训练次数按记录条数，完成组数按 entries[].sets 累计。 */
+  function trainCheckinData(mode){
+    const now=new Date();
+    const todayKey=Util.localDate(now);
+    let start,end;
+    if(mode==='month'){
+      start=new Date(now.getFullYear(),now.getMonth(),1,12);
+      end=new Date(now.getFullYear(),now.getMonth()+1,0,12);
+    }else{
+      start=Util.mondayOf(now); start.setHours(12,0,0,0);
+      end=new Date(start); end.setDate(start.getDate()+6);
+    }
+    const startKey=Util.localDate(start), endKey=Util.localDate(end);
+    const byDate={};
+    let totalSets=0, sessions=0;
+    (Store.get().logs||[]).forEach(l=>{
+      if(!l || !Util.isDateStr(l.date) || l.date<startKey || l.date>endKey) return;
+      const items=[];
+      (l.entries||[]).forEach(e=>{
+        const n=(e.sets||[]).length; if(!n) return;
+        const nm=e.actionName||((Library.byId(e.actionId)||{}).name)||'训练';
+        const ex=items.find(x=>x.name===nm);
+        if(ex) ex.sets+=n; else items.push({name:nm,sets:n});
+        totalSets+=n;
+      });
+      if(!items.length) return;
+      sessions++;
+      const meta=byDate[l.date]||(byDate[l.date]={date:l.date,sets:0,items:[]});
+      meta.sets+=items.reduce((n,x)=>n+x.sets,0);
+      items.forEach(x=>{ const ex=meta.items.find(y=>y.name===x.name); if(ex) ex.sets+=x.sets; else meta.items.push({name:x.name,sets:x.sets}); });
+    });
+    return {mode:mode,start:start,end:end,startKey:startKey,endKey:endKey,todayKey:todayKey,
+      byDate:byDate,days:Object.keys(byDate).length,sessions:sessions,totalSets:totalSets};
+  }
+  function checkinReportHTML(){
+    const mode=reportPeriod;
+    const d=trainCheckinData(mode);
+    const now=new Date();
+    const dows=['一','二','三','四','五','六','日'];
+    let cells='';
+    if(mode==='week'){
+      for(let i=0;i<7;i++){
+        const dt=new Date(d.start); dt.setDate(d.start.getDate()+i);
+        const k=Util.localDate(dt), info=d.byDate[k], isToday=k===d.todayKey;
+        cells+='<div class="tc-cell'+(info?' on':'')+(isToday?' is-today':'')+'" role="listitem" aria-label="'+k+(info?' 已打卡，'+info.sets+' 组':' 未打卡')+'">'
+          +'<span class="tc-dow">'+dows[i]+'</span><span class="tc-dn">'+dt.getDate()+'</span><span class="tc-mk" aria-hidden="true"></span></div>';
+      }
+      cells='<div class="tc-week" role="list" aria-label="本周打卡日历">'+cells+'</div>';
+    }else{
+      const y=now.getFullYear(), m=now.getMonth();
+      const first=new Date(y,m,1,12), last=new Date(y,m+1,0,12);
+      const lead=(first.getDay()+6)%7;
+      let cs='';
+      for(let i=0;i<lead;i++) cs+='<i class="tc-blank" aria-hidden="true"></i>';
+      for(let day=1;day<=last.getDate();day++){
+        const k=y+'-'+Util.pad(m+1)+'-'+Util.pad(day);
+        const info=d.byDate[k], isToday=k===d.todayKey, fut=k>d.todayKey;
+        cs+='<div class="tc-cell tc-mcell'+(info?' on':'')+(isToday?' is-today':'')+(fut?' is-fut':'')+'" aria-label="'+k+(info?' 已打卡，'+info.sets+' 组':' 未打卡')+'">'
+          +'<span class="tc-dn">'+day+'</span>'+(info?'<span class="tc-msets">'+info.sets+'组</span>':'')+'</div>';
+      }
+      cells='<div class="tc-mhead" aria-hidden="true">'+dows.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="tc-month" role="list" aria-label="本月打卡日历">'+cs+'</div>';
+    }
+    const dayKeys=Object.keys(d.byDate).sort().reverse();
+    const detail=dayKeys.length ? dayKeys.map(k=>{
+      const info=d.byDate[k], dt=new Date(k+'T00:00:00');
+      const wd=['日','一','二','三','四','五','六'][dt.getDay()];
+      const acts=info.items.map(x=>esc(x.name)+' '+x.sets+'组').join(' · ');
+      return '<div class="tc-logrow"><div class="tc-logd"><b>'+k.slice(5).replace('-','.')+'</b> 周'+wd+'</div><div class="tc-loga">'+acts+'</div><b class="tc-logn">'+info.sets+' 组</b></div>';
+    }).join('') : '<p class="small muted tc-empty">'+(mode==='month'?'这个月还没有打卡记录。':'本周还没有打卡记录。')+'完成一组点「完成本组」，会自动出现在这里。</p>';
+    const rangeTxt=mode==='month' ? (now.getFullYear()+'年'+(now.getMonth()+1)+'月') : (d.startKey.slice(5).replace('-','.')+' – '+d.endKey.slice(5).replace('-','.'));
+    return '<section class="tc-panel" id="trainCheckin" aria-labelledby="tcTitle">'
+      +'<div class="tc-head"><div class="tc-title"><h3 id="tcTitle">训练打卡</h3><span class="tc-range">'+rangeTxt+'</span></div>'
+      +'<div class="seg tc-seg" role="tablist" aria-label="打卡统计周期">'
+      +'<button type="button" role="tab" class="seg-btn'+(mode==='week'?' on':'')+'" data-tc-range="week" aria-selected="'+(mode==='week')+'">本周</button>'
+      +'<button type="button" role="tab" class="seg-btn'+(mode==='month'?' on':'')+'" data-tc-range="month" aria-selected="'+(mode==='month')+'">本月</button>'
+      +'</div></div>'
+      +'<div class="tc-sum"><div><b>'+d.days+'</b><span>打卡天数</span></div><div><b>'+d.sessions+'</b><span>训练次数</span></div><div><b>'+d.totalSets+'</b><span>完成组数</span></div></div>'
+      +'<div class="tc-cal">'+cells+'</div>'
+      +'<div class="tc-detail"><div class="tc-detail-hd">打卡明细</div>'+detail+'</div>'
+      +'</section>';
+  }
   function report(){
     const monday=Util.localDate(Util.mondayOf());
     const trainN=Log.thisWeekResistCount();   // 抗阻次数（目标 3），功能日不计入
@@ -12804,6 +13116,7 @@ const UI = (function(){
         <div class="stat"><div class="v">${dietOk}/${dietDays.length}</div><div class="k">饮食达标天</div></div>
         <div class="stat"><div class="v">${avgSleep!=null?avgSleep:'—'}</div><div class="k">平均睡眠 h</div></div>
       </div>
+      ${checkinReportHTML()}
       <h3 class="mt-7">本周观察</h3>
       <ul class="tip-list">${notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>
       <h3 class="mt-7">文字周记</h3>
@@ -12820,6 +13133,12 @@ const UI = (function(){
       el.innerHTML=all.length?all.slice(0,8).map(x=>'<div class="card mt-4"><b>'+esc(x.date)+'</b><p class="small mt-2">'+esc(x.content)+'</p></div>').join(''):'<span class="small muted">还没有周记。</span>';
     }
     renderJournal();
+    appInner().querySelectorAll('#trainCheckin [data-tc-range]').forEach(b=>{
+      b.onclick=()=>{
+        const r=b.getAttribute('data-tc-range');
+        if(r && r!==reportPeriod){ reportPeriod=r; skipEnter=true; render(); }
+      };
+    });
     $('#jr_save').onclick=()=>{
       const c=$('#jr_text').value.trim();
       if(!c){ toast('先写一点内容再保存','warn'); return; }

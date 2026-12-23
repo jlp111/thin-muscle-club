@@ -22,6 +22,7 @@
  11. 我的页头像上传、256×256 JPEG 压缩入库、刷新回显与移除（浏览器支持 IndexedDB 时）
  12. 动作库与五个知识库筛选工具栏：搜索框与下拉框统一为同款胶囊样式
  13. 进度页折叠项：折叠号「+ / −」与右侧标题垂直居中对齐
+ 14. 训练打卡：完成一组即时落库、完成态/刷新接回、动作间距、周/月报打卡日历
 """
 import json
 import os
@@ -405,6 +406,117 @@ def test_log(browser):
     ctx.close()
 
 
+def test_checkin(browser):
+    section("14. 训练打卡：完成一组即时落库、完成态、周/月报展示")
+    ctx, page = open_page(browser)
+    goto(page, "log", 300)
+    acts = page.locator("#logForm .act")
+    gap = page.evaluate("""() => {
+        const a=document.querySelector('#logForm .act'); if(!a) return null;
+        const c=a.querySelector('.act-ctx').getBoundingClientRect();
+        const st=a.querySelector('.stepper').getBoundingClientRect();
+        return Math.round((st.top-c.bottom)*10)/10;
+    }""")
+    check("动作标题说明与首组输入框拉开间距（≥10px，全卡共用）",
+          gap is not None and gap >= 10 and acts.count() >= 1, gap)
+    check("每个动作都有「完成第 N 组」按钮与隐藏的已完成印章，初始为未打卡",
+          acts.count() >= 2 and page.locator("#logForm [data-check-set]").count() == acts.count()
+          and page.locator("#logForm .act-done-stamp").count() == acts.count()
+          and page.locator("#logForm [data-check-set]").first.inner_text().strip() == "完成第 1 组"
+          and page.locator("#logForm .act.is-complete").count() == 0)
+    btn = page.locator("#logForm [data-check-set]").first
+    prog = page.locator("#logForm .act").first.locator(".act-checkin-prog")
+    btn.click(); page.wait_for_timeout(180)
+    logs = read_store(page).get("logs", [])
+    toast = page.locator("#toast").inner_text()
+    check("点「完成第 1 组」立即打卡：组号变绿勾、按钮推进到第 2 组、提示已计入记录",
+          page.locator("#logForm .act").first.locator(".sr.is-done").count() == 1
+          and btn.inner_text().strip() == "完成第 2 组" and "1" in prog.inner_text() and "3" in prog.inner_text()
+          and "第 1 组已打卡" in toast and "已计入记录" in toast, toast)
+    check("打卡即写入训练记录：只生成 1 条记录、首动作 1 组，历史列表即时出现",
+          len(logs) == 1 and len(logs[-1]["entries"][0]["sets"]) == 1
+          and "器械划船" in page.locator("#logHistory").inner_text()
+          and page.locator("#wstrip .wday.is-sel .dot.on").count() == 1, logs[-1] if logs else None)
+    page.wait_for_timeout(420)
+    page.reload(); page.wait_for_timeout(550)
+    first_act = page.locator("#logForm .act").first
+    btn = page.locator("#logForm [data-check-set]").first
+    check("刷新后接回未完成打卡：已完成 1 组保留、按钮继续第 2 组",
+          first_act.locator(".sr.is-done").count() == 1 and btn.inner_text().strip() == "完成第 2 组"
+          and "已接回上次未完成的打卡" in page.locator("#draftNote").inner_text())
+    btn.click(); page.wait_for_timeout(160)
+    page.locator("#logForm [data-check-set]").first.click(); page.wait_for_timeout(260)
+    logs = read_store(page).get("logs", [])
+    check("连续完成剩余 2 组：整卡进入完成态（印章可见、按钮禁用「已完成」），仍更新同一条记录",
+          first_act.get_attribute("class").find("is-complete") >= 0
+          and first_act.locator(".sr.is-done").count() == 3
+          and page.locator("#logForm [data-check-set]").first.is_disabled()
+          and page.locator("#logForm [data-check-set]").first.inner_text().strip() == "已完成"
+          and float(page.locator("#logForm .act-done-stamp").first.evaluate("e=>getComputedStyle(e).opacity")) == 1
+          and len(logs) == 1 and len(logs[-1]["entries"][0]["sets"]) == 3, f"logs={len(logs)}")
+    page.locator("#logForm [data-add-set]").first.click(); page.wait_for_timeout(120)
+    btn = page.locator("#logForm [data-check-set]").first
+    check("完成后加一组：新组为未打卡，按钮恢复「完成第 4 组」",
+          not btn.is_disabled() and btn.inner_text().strip() == "完成第 4 组"
+          and first_act.get_attribute("class").find("is-complete") < 0
+          and first_act.locator(".sr.is-done").count() == 3)
+    btn.click(); page.wait_for_timeout(220)
+    logs = read_store(page).get("logs", [])
+    check("第 4 组打卡后同一条记录更新为 4 组，不新增重复记录",
+          len(logs) == 1 and len(logs[-1]["entries"][0]["sets"]) == 4, len(logs))
+    page.locator("#logForm [data-del-set]").first.click(); page.wait_for_timeout(200)
+    logs = read_store(page).get("logs", [])
+    check("减掉刚打卡的加组：记录同步回 3 组、卡片恢复「已完成」",
+          len(logs) == 1 and len(logs[-1]["entries"][0]["sets"]) == 3
+          and page.locator("#logForm [data-check-set]").first.is_disabled()
+          and first_act.get_attribute("class").find("is-complete") >= 0)
+    goto(page, "report", 420)
+    tc = page.locator("#trainCheckin")
+    sums = [x.strip() for x in page.locator("#trainCheckin .tc-sum b").all_inner_texts()]
+    detail = page.locator("#trainCheckin .tc-detail").inner_text()
+    check("周报新增训练打卡：本周日历当日高亮，1 天 / 1 次 / 3 组，明细包含已打卡动作",
+          tc.count() == 1 and sums == ["1", "1", "3"]
+          and page.locator("#trainCheckin .tc-week .tc-cell.on").count() == 1
+          and "器械划船 3组" in detail, f"sums={sums} detail={detail!r}")
+    check("周报训练打卡可切到本月：显示月历与当日打卡格，汇总一致",
+          page.locator("#trainCheckin [data-tc-range='month']").count() == 1)
+    page.locator("#trainCheckin [data-tc-range='month']").click(); page.wait_for_timeout(300)
+    sums_m = [x.strip() for x in page.locator("#trainCheckin .tc-sum b").all_inner_texts()]
+    check("本月视图：月历 7 列且当日高亮，汇总仍为 1 天 / 1 次 / 3 组",
+          page.locator("#trainCheckin .tc-month").count() == 1
+          and page.locator("#trainCheckin .tc-mcell.on").count() == 1
+          and sums_m == ["1", "1", "3"]
+          and "器械划船 3组" in page.locator("#trainCheckin .tc-detail").inner_text(), sums_m)
+    check("390px 周/月报与记录页均无横向溢出", no_x_overflow(page))
+    ctx.close()
+
+    # 320 / 1440 宽度与编辑已保存记录
+    ctx, page = open_page(browser)
+    goto(page, "log", 260)
+    page.locator("#logForm [data-check-set]").first.click(); page.wait_for_timeout(220)
+    check("320px 记录页打卡后无横向溢出且无脚本错误",
+          no_x_overflow(page) and len(page._errors) == 0, page._errors[:2])
+    goto(page, "report", 300)
+    page.locator("#trainCheckin [data-tc-range='month']").click(); page.wait_for_timeout(250)
+    check("320px 月报打卡面板无横向溢出", no_x_overflow(page))
+    ctx.close()
+
+    ctx, page = open_page(browser, width=1440, height=900)
+    goto(page, "log", 260)
+    page.locator("#logForm [data-check-set]").first.click(); page.wait_for_timeout(200)
+    check("1440px 记录页打卡后无横向溢出且无脚本错误",
+          no_x_overflow(page) and len(page._errors) == 0, page._errors[:2])
+    page.locator("#logHistory [data-edit-log]").first.click(); page.wait_for_timeout(320)
+    check("编辑已保存记录：已打卡组预标绿勾、按钮为禁用「已完成」；取消编辑正常退出",
+          page.locator("#logForm .act").first.locator(".sr.is-done").count() == 1
+          and page.locator("#logForm [data-check-set]").first.is_disabled()
+          and page.locator("#logForm [data-check-set]").first.inner_text().strip() == "已完成"
+          and page.locator("#cancelEditLog").count() == 1)
+    page.locator("#cancelEditLog").click(); page.wait_for_timeout(260)
+    check("取消编辑后回到普通记录表单", page.locator("#cancelEditLog").count() == 0 and page.locator("#logForm [data-check-set]").count() > 0)
+    ctx.close()
+
+
 def test_kb(browser):
     section("6. 五个知识库搜索与清除")
     ctx, page = open_page(browser)
@@ -667,6 +779,7 @@ def main():
                 test_backup(browser, tmp)
                 test_plan(browser)
                 test_log(browser)
+                test_checkin(browser)
                 test_kb(browser)
                 test_progress_and_theme(browser)
                 test_profile(browser)

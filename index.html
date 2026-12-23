@@ -1577,22 +1577,28 @@ details>summary{min-height:24px;padding-block:1px}
   font-variant-numeric:tabular-nums}
 
 /* 步进器：两侧 26px 触控区 + 中间可直接点的数字 */
-.stepper{display:flex;align-items:center;min-width:0;
+.stepper{display:flex;align-items:center;min-width:0;height:var(--h-ctrl);
   border:1px solid transparent;border-radius:var(--r-sm);background:var(--input-fill)}
 @media (hover:hover){
 .stepper:hover:not(:focus-within){background:var(--input-fill-hover)}}
 .stepper:focus-within{background:var(--input-fill);box-shadow:0 0 0 var(--ring-w) var(--ring)}
-/* 步进按钮是全站最高频的控件（记录页一组一对，一天按几十次）。
-   原先 26×34 / 手机 30×38，宽不到 32 的触摸下限；这里按「容器多高它就多高」吃满，
-   并且按下去要有反馈：底色 + 轻微 scale，走 --dur-1。 */
-.stepper .st{flex:0 0 auto;width:34px;height:var(--h-ctrl);border:0;background:transparent;
-  color:var(--txt-3);font-size:16px;line-height:1;font-weight:var(--fw-m);
+/* v5.29：移动端组次步进器统一为单行 [−] 数值 单位 [+]，不再把单位折到第二行。
+   按钮 34px × 44px（窄屏 32px），数值+单位装进 <label class="st-val"> 居中；
+   点 label 空白处也能聚焦输入框，数字区按内容自适应（支持的浏览器用 field-sizing，
+   其余回落到 2.3em，三位数也放得下）。 */
+.stepper .st{flex:0 0 auto;width:34px;height:100%;border:0;background:transparent;
+  color:var(--txt-3);font-size:17px;line-height:1;font-weight:var(--fw-m);
   -webkit-tap-highlight-color:transparent;cursor:pointer;
   transition:background-color var(--dur-1) var(--ease-std),color var(--dur-1) var(--ease-std),transform var(--dur-1) var(--ease-out)}
 .stepper .st:active{background:var(--surface-3);color:var(--txt-1);transform:scale(0.92)}
-.stepper input{flex:1 1 0;min-width:0;width:100%;height:var(--h-ctrl);border:0;background:transparent;
+.stepper .st-val{flex:1 1 auto;min-width:0;height:100%;display:flex;align-items:center;
+  justify-content:center;gap:2px;cursor:text}
+.stepper input{flex:0 1 auto;min-width:0;width:2.3em;height:100%;border:0;background:transparent;
   text-align:center;font-size:var(--fs-md);font-weight:var(--fw-sb);
   font-variant-numeric:tabular-nums;padding:0}
+@supports (field-sizing:content){
+  .stepper input{field-sizing:content;width:auto;min-width:1.3em;max-width:calc(100% - 20px)}
+}
 .stepper input::-webkit-outer-spin-button,
 .stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
@@ -1600,23 +1606,11 @@ details>summary{min-height:24px;padding-block:1px}
    组件规则 (0,1,1) 会让内层再长出 1px 边框 + 圆角 —— 视觉上就是"框里套框"。
    这里用 (0,2,1) 统一关掉，三套主题结构一致，只剩一层外框。 */
 html[data-theme] .input-unit>input,
-html[data-theme] .stepper>input{border:0;border-radius:0;background:transparent;box-shadow:none}
+html[data-theme] .stepper input{border:0;border-radius:0;background:transparent;box-shadow:none}
 /* 单位紧跟数字：两列单位不同（kg / 次）时，只在卡头挂一个 pill 分不清哪列是哪列。
-   9.5px 灰字、不抢点击（pointer-events:none），单位本身不加宽步进器。 */
-.stepper .u{flex:0 0 auto;padding:0 5px 0 1px;font-size:12px;line-height:1;
-  color:var(--txt-3);letter-spacing:.02em;pointer-events:none;user-select:none}
-@media (max-width:374px){.stepper .u{font-size:12px}}
-/* 320 宽下每列只有 ~93px，两只 32px 按钮已经吃掉 64px；单位再挤进去，
-   数字区会塌到 21px（连 22.5 都放不下）。改成「数字在上、单位在下」的
-   两行网格：按钮跨两行保持 ≥32px 触控，水平方向一点不让。 */
-@media (max-width:374px){
-  .stepper{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;
-    grid-template-rows:auto auto;align-items:center}
-  .stepper .st:first-child{grid-column:1;grid-row:1 / span 2;height:100%}
-  .stepper .st:last-child {grid-column:3;grid-row:1 / span 2;height:100%}
-  .stepper input{grid-column:2;grid-row:1;min-width:0;width:100%}
-  .stepper .u{grid-column:2;grid-row:2;text-align:center;padding:0 0 3px}
-}
+   11px 灰字、不抢点击（pointer-events:none），数字与单位在同一行居中。 */
+.stepper .u{flex:0 0 auto;padding:0;font-size:11px;line-height:1;
+  color:var(--txt-3);letter-spacing:.02em;pointer-events:none;user-select:none;white-space:nowrap}
 
 /* ---------- 全站按压语法（触屏无 hover，"按到了"只能靠 :active 表达） ----------
    小控件 scale(.96)、整块 .food-opt scale(.995)，一律 --dur-1 + ease-out，只动 transform。
@@ -1634,7 +1628,7 @@ html[data-theme] .stepper>input{border:0;border-radius:0;background:transparent;
   .act-top b{font-size:var(--fs-md)}
   /* 手机端步进器吃满 44px 触摸档（--h-ctrl 在 pointer:coarse 下就是 44）：
      原先 30×38 宽不过 32 下限，是全系统最该修的热区。 */
-  .stepper .st{width:44px;font-size:18px}
+  .stepper .st{width:34px;font-size:18px}
   .sr-head,.sr{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr);justify-content:stretch}}
 
 /* ---------- 记录页：周条 ---------- */
@@ -2321,10 +2315,9 @@ html.sheet-open,html.sheet-open body,html.tp-open,html.tp-open body{overflow:hid
 @media (min-width:720px){.grid.stat.stat-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ---------- 13g. 组次步进器：给数字留出三位数宽度 ----------
-   390px 下数字区实测只有 21px，输入 100 会贴边；按钮 34→32，
-   仍高于 32px 触控下限，数字区多出 4px。 */
-.stepper .st{width:32px}
-.stepper input{min-width:2.2em;font-size:16px}
+   v5.29：按钮统一 34px，输入用 field-sizing 自适应；字号 16px 防 iOS 聚焦缩放。 */
+.stepper .st{width:34px}
+.stepper input{font-size:16px}
 
 /* ---------- 14. 小屏：减留白，不缩字号 ----------
    320px 下组次步进器的数字曾被挤成 0 宽（实测 clientWidth=0，「30」完全看不见）。
@@ -2336,8 +2329,6 @@ html.sheet-open,html.sheet-open body,html.tp-open,html.tp-open body{overflow:hid
   .card{padding:10px}
   .act{padding:10px;margin-left:-10px;margin-right:-10px}
   .sr-head,.sr{grid-template-columns:14px minmax(0,1fr) minmax(0,1fr);gap:4px}
-  .stepper .st{width:32px}          /* 仍 ≥ 32px 触控下限；数字让出 8px 给每一位 */
-  .stepper input{min-width:1.6em}   /* 至少保住一位数，不再塌成 0 */
 }
 
 /* ---------- 15. 记录页：参考 Flex / openGym compact 的安静列表 ----------
@@ -3482,21 +3473,6 @@ td,th{border-color:var(--line-1)}
   .kb-card-btn,.card .kb-toggle{height:44px}
   .wday .wc{max-width:46px}
 }
-@media (min-width:375px) and (max-width:767px) and (pointer:coarse){
-  .act .sr:not(.one){grid-template-columns:18px minmax(0,1fr) minmax(0,1fr)}
-  .act .sr.one{grid-template-columns:18px minmax(0,1fr)}
-  .stepper{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;grid-template-rows:26px 14px;align-content:center;height:44px}
-  .stepper .st{position:relative;width:34px;height:44px;padding:0;font-size:17px}
-  .stepper .st::after{content:"";position:absolute;inset:-5px -4px}
-  .stepper .st:first-child{grid-column:1;grid-row:1 / span 2}
-  .stepper .st:last-child{grid-column:3;grid-row:1 / span 2}
-  .stepper input{grid-column:2;grid-row:1;flex:none;width:100%;height:26px;min-width:0;padding:0;line-height:26px;font-size:16px}
-  .stepper .u{grid-column:2;grid-row:2;text-align:center;padding:0;height:14px;line-height:12px;font-size:12px}
-}
-@media (min-width:385px) and (max-width:767px) and (pointer:coarse){
-  .stepper{grid-template-columns:38px minmax(0,1fr) 38px}
-  .stepper .st{width:38px;font-size:18px}
-}
 @media (max-width:374px) and (pointer:coarse){
   .rpe-chip{min-width:30px;height:34px;padding:0 3px;font-size:12.5px}
   .rpe-chip::after{inset:-5px -6px}
@@ -3967,22 +3943,10 @@ svg.chart .s-weight + .s-bodyfat{opacity:.85}
   .hm-card.is-open{transform:none}
 }
 
-/* 触屏热区：视觉保持克制，实际点击区域 ≥44×44 */
+/* 触屏热区：视觉保持克制，实际点击区域 ≥44×44（步进器本身高 44、宽 34，不再向外重叠） */
 @media (pointer:coarse){
-  #logForm .act .sr:not(.one){grid-template-columns:18px minmax(0,1fr) minmax(0,1fr)!important}
-  #logForm .act .sr.one{grid-template-columns:18px minmax(0,1fr)!important}
-  #logForm .stepper .st{position:relative}
-  #logForm .stepper .st::after{content:"";position:absolute;inset:-6px -6px}
   #logForm .rpe-chip{position:relative}
   #logForm .rpe-chip::after{content:"";position:absolute;inset:-5px -7px}
-}
-@media (pointer:coarse) and (max-width:374px){
-  #logForm .act .sr:not(.one){grid-template-columns:14px minmax(0,1fr) minmax(0,1fr)!important;gap:4px!important}
-  #logForm .act .sr.one{grid-template-columns:14px minmax(0,1fr)!important;gap:4px!important}
-  #logForm .stepper{grid-template-columns:30px minmax(0,1fr) 30px!important}
-  #logForm .stepper .st{width:30px!important}
-  #logForm .stepper input{min-width:0!important}
-  #logForm .stepper .st::after{inset:-6px -7px}
 }
 
 
@@ -4024,17 +3988,17 @@ svg.chart .s-weight + .s-bodyfat{opacity:.85}
  * 去掉数字周围的小黄框与悬停方块，聚焦时整只步进器显示一圈外环。
  * ===================================================================== */
 .stepper{transition:background-color 180ms var(--ease-out),box-shadow 180ms var(--ease-out)}
-.stepper > input{
+.stepper input{
   color:var(--txt-1);caret-color:var(--accent);
   background:transparent!important;
   scroll-margin-block:84px 140px;
 }
-.stepper > input:hover:not(:disabled):not(:focus),
-.stepper > input:active{
+.stepper input:hover:not(:disabled):not(:focus),
+.stepper input:active{
   background:transparent!important;
 }
-.stepper > input:focus,
-.stepper > input:focus-visible{
+.stepper input:focus,
+.stepper input:focus-visible{
   outline:none!important;box-shadow:none!important;border:0!important;background:transparent!important;
 }
 .stepper:focus-within{
@@ -5006,6 +4970,48 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
 #logForm .log-allbtn::after{content:"";position:absolute;inset:-4px}
 #logForm .log-allbtn.done,#logForm .log-allbtn.done[disabled]{background:var(--st-ok-bg)!important;background-image:none!important;
   border-color:var(--st-ok-bd)!important;color:var(--st-ok)!important;opacity:1!important;cursor:default;box-shadow:none!important}
+
+/* =====================================================================
+ * v5.29 · 360px 移动端全功能适配
+ * 目标机型 360 CSS px（DPR4），同时保证 320 不溢出、390 不倒退。
+ * ===================================================================== */
+.hv-sub-tail{white-space:nowrap}
+.fld-v{overflow-wrap:anywhere}
+.stepper .st{min-width:0}
+/* 长摘要允许换行：用真实 span 承接文字，箭头锚在首行，不破坏其他折叠块的加号图标 */
+.fold-warmup>summary,.card.lib-card details>summary{align-items:flex-start;padding:8px 0}
+.fold-warmup>summary::before,.card.lib-card details>summary::before{margin-top:7px}
+.fold-warmup>summary>span,.card.lib-card details>summary>span{min-width:0}
+@media (max-width:767px){
+  .lib-toolbar{gap:8px}
+  .lib-toolbar>input{flex:0 0 100%;max-width:none;width:100%}
+  .lib-toolbar>select{flex:1 1 0;max-width:none;min-width:0}
+  .lib-toolbar>#addAction{flex:0 0 auto}
+  .me-av-link{min-height:32px;display:inline-flex;align-items:center;padding:2px}
+  /* 饮食份量：标签独占一行，4 枚快捷份量一行排齐，不再让「2 份」孤零零掉到第二行 */
+  .portion-row{gap:6px}
+  .portion-k{flex:0 0 100%;display:flex;align-items:baseline;gap:6px}
+  .portion-k small{display:inline}
+}
+@media (max-width:374px){
+  .me-derive{gap:6px}
+  .me-derive>div{padding:9px 8px}
+  .me-derive b{font-size:12.5px}
+  .me-derive b small{font-size:10.5px;margin-left:1px}
+}
+@media (max-width:359px){
+  #logForm .act .sr:not(.one){grid-template-columns:14px minmax(0,1fr) minmax(0,1fr);gap:4px}
+  #logForm .act .sr.one{grid-template-columns:14px minmax(0,1fr);gap:4px}
+  .stepper .st{width:32px;font-size:17px}
+  .stepper .st-val{gap:1px}
+  .stepper input{width:1.85em;font-size:15px}
+  .stepper .u{font-size:10px;letter-spacing:0}
+  .me-derive b{font-size:12px}
+  .me-derive b small{font-size:10px}
+  .me-k{gap:6px}
+  .me-k>div{padding:9px 8px}
+  .me-k b{font-size:15px}
+}
 </style><script data-page-node-id="UN02DWeP1ctUJXdgkr1Bjj" data-pnid-children="P13XIY4C3fETjWqbmhyY3n">
 /* 主题初始化：必须在首次绘制前设定 data-theme，否则会闪一下默认配色（FOUC）。
    放在 head 内联执行 —— 此时 body 尚未解析，不产生可见闪烁。
@@ -5038,7 +5044,7 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
   <div data-page-node-id="aBcCqtIsLynoEWVeA2lUnD" class="nav-inner">
     <div data-page-node-id="F7bJSOXf3qEyIdHioRZxfW" class="nav-brand">
       <h1 data-page-node-id="kEx8GuA7fDdqFdJ0Jc09QS" class="brand">薄肌俱乐部</h1>
-      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.28</span>
+      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.29</span>
     </div>
     <div class="nav-actions">
       <button type="button" class="privacy-btn" id="privacyBtn" aria-pressed="false" aria-label="遮住敏感数字" title="遮住敏感数字（隐藏体重、体脂等）">
@@ -9436,7 +9442,7 @@ const UI = (function(){
   // 版本号唯一来源：顶部展示与迁移注释都以这里为准（R14）
   /* v4.11：版本号唯一来源。HTML 里的 <span id="ver"> 会在 init 时被这里覆盖，
      两处都改才一致 —— 曾经出现 HTML 写 v3.35、JS 写 v4.6、README 写 v4.10 的三方漂移。 */
-  const APP_VERSION = 'v5.28';
+  const APP_VERSION = 'v5.29';
   /* Tab 定义（单一真相）：分组、组内顺序、显示名都在这一处。
      新增 Tab = 这里加一条 + 在 Pages 里登记同名渲染函数，不再需要改两个数组。*/
   /* v3.37：底栏收成 5 项（今日/记录/饮食/养护/我的），其余 8 个模块改为二级页。
@@ -10882,7 +10888,7 @@ const UI = (function(){
             <div class="hv-tx">
               <p class="hv-greet">${esc(greetWord+(greetName||''))} · ${esc(greetDate)}</p>
               <h2 class="hv-day" id="hvDay">${esc(todayType)}</h2>
-              <p class="hv-sub">今日计划 · ${todayN} 个动作 · ${isLiftDay? '抗阻日'+rmText : '恢复日'}</p>
+              <p class="hv-sub">今日计划 · ${todayN} 个动作 · <span class="hv-sub-tail">${isLiftDay? '抗阻日'+rmText : '恢复日'}</span></p>
             </div>
             ${streak>=2?'<div class="hv-streak" aria-label="连续训练 '+streak+' 天"><b>'+streak+'</b><span>天连练</span></div>':''}
           </div>
@@ -10990,7 +10996,7 @@ const UI = (function(){
         <select id="planFocus">${focusOpts}</select>
         <span class="small muted pf-help">${focus?('重点：'+focus+'——本周计划中 '+focusN+' 个动作已标重点，容量可向其倾斜 10-20%'):'设置后本周计划中该肌群动作会标重点'}</span>
       </div>
-      <details class="fold mt-4"><summary>训练前热身 5 分钟（动态优先，不做静态拉伸）</summary>
+      <details class="fold mt-4 fold-warmup"><summary><span>训练前热身 5 分钟（动态优先，不做静态拉伸）</span></summary>
         <div class="fold-body"><ul class="tip-list">
           <li>猫牛式 ×8（胸椎活动度）</li><li>肩绕环 前 10 + 后 10</li><li>髋绕环 ×8/侧</li>
           <li>弓步转体 ×6/侧（髋屈肌+胸椎）</li><li>臀桥 ×10（臀肌唤起）</li><li>靠墙踝背屈 ×10/侧（踝活动度）</li>
@@ -11055,7 +11061,7 @@ const UI = (function(){
         <button type="button" role="tab" class="lib-cat-btn active" data-libcat="" aria-selected="true" style="--cc:var(--accent)">全部</button>
         ${Library.CATS.map(c=>'<button type="button" role="tab" class="lib-cat-btn" data-libcat="'+c.k+'" aria-selected="false">'+esc(c.label)+'</button>').join('')}
       </div>
-      <div class="toolbar">
+      <div class="toolbar lib-toolbar">
         <input id="libSearch" type="search" autocomplete="off" enterkeyhint="search" aria-label="搜索动作或部位" placeholder="搜索动作 / 部位">
         <select id="libCat" aria-label="按分类筛选">
           <option value="">全部分类</option>${Library.CATS.map(c=>'<option value="'+c.k+'">'+c.label+'</option>').join('')}
@@ -11336,7 +11342,7 @@ const UI = (function(){
           + (sw && sw.picks.length
               ? '；可换：<b>'+sw.picks.map(x=>esc(x.name)).join(' / ')+'</b>' : '')
           + '</div></div>'}
-      <details><summary>展开：要点 · 常见错误 · 中文分步 · 动画演示</summary>
+      <details><summary><span>展开：要点 · 常见错误 · 中文分步 · 动画演示</span></summary>
         ${TopicArt.detail('fitness',a)}
         <div class="fld"><span class="fld-k ok">要点</span><div class="fld-v"><ul class="flist">${a.points.map(p=>'<li>'+rich(p)+'</li>').join('')}</ul></div></div>
         <div class="fld"><span class="fld-k bad">常见错误</span><div class="fld-v"><ul class="flist">${a.errors.map(p=>'<li>'+rich(p)+'</li>').join('')}</ul></div></div>
@@ -11994,8 +12000,10 @@ const UI = (function(){
     const aria = esc(actionName)+' 第 '+(idx+1)+' 组'+(isW?'重量':sp.unit);
     return '<span class="stepper">'
       + '<button type="button" class="st" data-step="-1" data-f="'+field+'" aria-label="减少">−</button>'
+      + '<label class="st-val">'
       + '<input type="number" inputmode="'+(isW?'decimal':'numeric')+'" '+(isW?'step="0.5" ':'')+'min="0" data-'+field+'="'+idx+'" value="'+val+'" aria-label="'+aria+'">'
       + '<span class="u" aria-hidden="true">'+esc(u)+'</span>'
+      + '</label>'
       + '<button type="button" class="st" data-step="1" data-f="'+field+'" aria-label="增加">+</button>'
       + '</span>';
   }

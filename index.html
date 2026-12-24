@@ -5020,6 +5020,94 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
   .me-k>div{padding:9px 8px}
   .me-k b{font-size:15px}
 }
+
+/* ===== v5.32 · 吸收精密仪器风格：饮食宏量四环摘要 ===== */
+.macro-sum{background:var(--surface-2);border:1px solid var(--line-1);border-radius:16px;
+  padding:16px;margin:14px 0 18px}
+.macro-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.macro-kicker{display:block;font-size:12px;letter-spacing:.08em;color:var(--txt-3);line-height:1.4}
+.macro-head h3{margin:2px 0 0;font-family:var(--ff-display);font-size:20px;line-height:1.25;font-weight:700;color:var(--txt-1)}
+.macro-tag{flex:0 0 auto;font-size:12px;color:var(--txt-2);border:1px solid var(--line-2);
+  border-radius:999px;padding:2px 8px;line-height:1.5;white-space:nowrap}
+.macro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.macro-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-width:0;
+  padding:12px 6px 11px;border-radius:12px;background:var(--surface-1);border:1px solid var(--line-1);--mc:var(--accent)}
+.macro-ring{position:relative;width:56px;height:56px;flex:0 0 auto}
+.macro-ring svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.macro-ring circle{fill:none;stroke-width:5}
+.macro-ring .mr-bg{stroke:var(--line-2)}
+.macro-ring .mr-fg{stroke:var(--mc);stroke-linecap:round;transition:stroke-dashoffset .32s var(--ease-out)}
+.macro-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;line-height:1;color:var(--txt-1);font-family:var(--ff-num);font-variant-numeric:tabular-nums}
+.macro-center b{font-size:18px;font-weight:500;letter-spacing:-.03em}
+.macro-center i{font-style:normal;font-size:10px;color:var(--txt-3);font-weight:500;margin-top:1px;letter-spacing:.02em}
+.macro-meta{min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.macro-meta b{font-size:13px;font-weight:600;color:var(--txt-1);line-height:1.4;white-space:nowrap}
+.macro-meta span{font-size:11px;color:var(--txt-3);line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap}
+.macro-meta em{font-style:normal;font-size:12px;color:var(--mc);font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
+.macro-total{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin-top:12px;
+  padding-top:11px;border-top:1px solid var(--line-1);font-size:12px;color:var(--txt-3)}
+.macro-total b{font-family:var(--ff-num);font-size:17px;font-weight:500;color:var(--txt-1);font-variant-numeric:tabular-nums}
+.macro-total b i{font-style:normal;font-size:11px;font-weight:400;color:var(--txt-3);margin-left:2px}
+@media (min-width:520px){
+  .macro-item{flex-direction:row;align-items:center;text-align:left;gap:10px;padding:11px 10px}
+  .macro-ring{width:64px;height:64px}
+  .macro-center b{font-size:20px}
+  .macro-meta{align-items:flex-start}
+  .macro-meta b{font-size:14px}
+  .macro-meta span{font-size:12px}
+}
+@media (min-width:768px){
+  .macro-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .macro-sum{padding:18px 18px 16px}
+}
+@media (max-width:359px){
+  .macro-item{gap:6px;padding:10px 4px}
+  .macro-ring{width:48px;height:48px}
+  .macro-center b{font-size:15px}
+  .macro-meta b{font-size:12px}
+  .macro-meta span{font-size:10px}
+  .macro-meta em{font-size:11px}
+}
+
+/* ===== v5.32 · 桌面端训练记录双列（≥1100px，手机完全不变） ===== */
+@media (min-width:1100px){
+  #logForm .log-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  #logForm .log-acts>.act{max-width:none;padding:14px 15px 10px}
+  #logForm .log-acts>.act::before{top:24px;bottom:24px}
+  #logForm .log-legend{display:none}
+}
+
+/* ===== v5.32 · 周报四宫格：大读数更接近仪器表盘 ===== */
+.grid.stat.stat-4 .stat{padding:16px 18px 14px;border-left:2px solid var(--line-2)}
+.grid.stat.stat-4 .stat:first-child{border-left-color:var(--accent)}
+.grid.stat.stat-4 .stat .v{font-family:var(--ff-num);font-size:38px;line-height:1;font-weight:300;
+  letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-bottom:2px}
+.grid.stat.stat-4 .stat .k{font-size:12px;color:var(--txt-3);line-height:1.45}
+@media (max-width:767px){
+  .grid.stat.stat-4 .stat{padding:11px 12px 10px}
+  .grid.stat.stat-4 .stat .v{font-size:30px}
+}
+
+/* ===== v5.32 · PR 卡：左缘色条 + 名称/变化率顶栏 + 轻字重大读数（吸收原型的卡片节奏） ===== */
+.pr-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:0;
+  padding:14px 14px 12px 17px}
+.pr-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;
+  background:var(--pr-c,var(--accent));opacity:.9}
+.pr-name{grid-column:auto;order:1;width:100%;padding-right:58%;font-size:12px;font-weight:500;line-height:1.4}
+.pr-pct{position:absolute;top:14px;right:14px;grid-column:auto;justify-self:auto;align-self:auto;
+  max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;
+  font-size:11px;font-weight:500;line-height:1.5;color:var(--txt-2)}
+.pr-w{grid-column:auto;grid-row:auto;order:2;align-self:flex-start;margin-top:10px;
+  font-size:clamp(2.4rem,3.8vw,3.4rem);line-height:1;font-weight:300;letter-spacing:-.04em}
+.pr-w small{font-size:.75rem}
+.pr-date{position:static;grid-column:auto;grid-row:auto;justify-self:auto;align-self:flex-start;order:3;
+  margin-top:7px;padding:0;font-size:11px;line-height:1.4}
+#prPanel .pr-card:nth-child(1){--pr-c:var(--cat-1)}
+#prPanel .pr-card:nth-child(2){--pr-c:var(--cat-3)}
+#prPanel .pr-card:nth-child(3){--pr-c:var(--cat-6)}
+#prPanel .pr-card:nth-child(4){--pr-c:var(--cat-7)}
+
 </style><script data-page-node-id="UN02DWeP1ctUJXdgkr1Bjj" data-pnid-children="P13XIY4C3fETjWqbmhyY3n">
 /* 主题初始化：必须在首次绘制前设定 data-theme，否则会闪一下默认配色（FOUC）。
    放在 head 内联执行 —— 此时 body 尚未解析，不产生可见闪烁。
@@ -5052,7 +5140,7 @@ html[data-theme="light"] select:disabled{opacity:1;background-color:var(--surfac
   <div data-page-node-id="aBcCqtIsLynoEWVeA2lUnD" class="nav-inner">
     <div data-page-node-id="F7bJSOXf3qEyIdHioRZxfW" class="nav-brand">
       <h1 data-page-node-id="kEx8GuA7fDdqFdJ0Jc09QS" class="brand">薄肌俱乐部</h1>
-      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.31</span>
+      <span data-page-node-id="UKbEZ40iYPvo50cIZ1QN2C" class="ver" id="ver">v5.32</span>
     </div>
     <div class="nav-actions">
       <button type="button" class="privacy-btn" id="privacyBtn" aria-pressed="false" aria-label="遮住敏感数字" title="遮住敏感数字（隐藏体重、体脂等）">
@@ -9479,7 +9567,7 @@ const UI = (function(){
   // 版本号唯一来源：顶部展示与迁移注释都以这里为准（R14）
   /* v4.11：版本号唯一来源。HTML 里的 <span id="ver"> 会在 init 时被这里覆盖，
      两处都改才一致 —— 曾经出现 HTML 写 v3.35、JS 写 v4.6、README 写 v4.10 的三方漂移。 */
-  const APP_VERSION = 'v5.31';
+  const APP_VERSION = 'v5.32';
   /* Tab 定义（单一真相）：分组、组内顺序、显示名都在这一处。
      新增 Tab = 这里加一条 + 在 Pages 里登记同名渲染函数，不再需要改两个数组。*/
   /* v3.37：底栏收成 5 项（今日/记录/饮食/养护/我的），其余 8 个模块改为二级页。
@@ -13443,6 +13531,7 @@ const UI = (function(){
         <div class="field"><label for="d_last">末餐时间</label><input id="d_last" type="time" value="20:00"></div>
       </div>
       <p class="diet-day-note" id="dietDayNote" role="status" aria-live="polite"></p>
+      <div id="macroSum" class="macro-sum"></div>
       <h3 class="mt-6">分餐次录入</h3>
       <p class="meal-intro">三餐 + 下午 / 晚上加餐；切换日期会自动载入当天记录，填过的餐次可一键「复制昨天」或「重复上次」</p>
       <div id="mealRows">
@@ -13507,7 +13596,7 @@ const UI = (function(){
       const list=Foods.list(q||'');
       /* 按类型分组渲染：外卖即食 / 蛋白质 / 主食碳水 / 果蔬——每组独立三列网格 */
       const GROUPS=[['waimai','外卖即食'],['protein','蛋白质'],['carb','主食碳水'],['produce','果蔬']];
-      const card=f=>'<button type="button" class="food-opt" data-food="'+esc(f.id)+'" data-kcal="'+f.kcal+'" data-pro="'+f.protein+'" data-fat="'+(f.fat||0)+'" data-sodium="'+(f.sodium||0)+'"><b>'+esc(f.name)+'</b><small>'+f.kcal+'kcal · 蛋白'+f.protein+'g</small></button>';
+      const card=f=>'<button type="button" class="food-opt" data-food="'+esc(f.id)+'" data-kcal="'+f.kcal+'" data-pro="'+f.protein+'" data-carb="'+(f.carb||0)+'" data-fat="'+(f.fat||0)+'" data-sodium="'+(f.sodium||0)+'"><b>'+esc(f.name)+'</b><small>'+f.kcal+'kcal · 蛋白'+f.protein+'g</small></button>';
       let html='';
       GROUPS.forEach(g=>{
         const items=list.filter(f=>(f.cat||'other')===g[0]);
@@ -13527,6 +13616,7 @@ const UI = (function(){
         row.dataset.foodKcal=b.getAttribute('data-kcal');
         row.dataset.foodPro=b.getAttribute('data-pro');
         /* v4.10：脂肪与钠随食物带入，供油盐判定使用（无对应输入框，存 dataset） */
+        row.dataset.foodCarb=b.getAttribute('data-carb');
         row.dataset.foodFat=b.getAttribute('data-fat');
         row.dataset.foodSodium=b.getAttribute('data-sodium');
         toast('已填入「'+row.getAttribute('data-meal')+'」（按 100g 基准，可按实际克数换算）','ok');
@@ -13547,11 +13637,62 @@ const UI = (function(){
     let curMeal=0;
     const mealRows=()=>[...document.querySelectorAll('#mealRows .meal-card')];
     const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
+    /* v5.32：从当前表单行实时汇总宏量（脂肪/碳水按 dataset 中每 100g 值 × 实际克数换算）。
+       手填/旧记录没有食物库关联时，碳水按热量差额估算并标注“≈”。 */
+    function liveDietTotals(){
+      let kcal=0,pro=0,fat=0,carb=0,est=false;
+      mealRows().forEach(function(r){
+        const k=+r.querySelector('.m_kcal').value||0;
+        const p=+r.querySelector('.m_pro').value||0;
+        const wt=+r.querySelector('.m_wt').value||0;
+        const fBase=(r.dataset.foodFat!==undefined&&r.dataset.foodFat!=='')?Number(r.dataset.foodFat):NaN;
+        const cBase=(r.dataset.foodCarb!==undefined&&r.dataset.foodCarb!=='')?Number(r.dataset.foodCarb):NaN;
+        const scale=wt>0?wt/100:1;
+        const rf=(isFinite(fBase)&&fBase>0)?fBase*scale:0;
+        let rc=0;
+        if(isFinite(cBase)&&cBase>0){ rc=cBase*scale; }
+        else if(k>0 && r.dataset.foodCarb===undefined){ rc=Math.max(0,(k-p*4-rf*9)/4); est=true; }
+        kcal+=k; pro+=p; fat+=rf; carb+=rc;
+      });
+      return {kcal:kcal,pro:pro,fat:+fat.toFixed(1),carb:+carb.toFixed(1),est:est};
+    }
+    function renderMacroSum(tot){
+      const box=$('#macroSum'); if(!box) return;
+      const date=($('#d_date')&&$('#d_date').value)||today;
+      const train=Diet.isTrainDate(date), T=Diet.TARGET;
+      const items=[
+        {name:'蛋白质', val:Number(tot.pro)||0, target:train?T.proTrain:T.proRest, unit:'g', mc:'var(--accent)'},
+        {name:'碳水',   val:Number(tot.carb)||0, target:train?T.carbTrain:T.carbRest, unit:'g', mc:'var(--cat-3)'},
+        {name:'脂肪',   val:Number(tot.fat)||0, target:T.fatMin, unit:'g', mc:'var(--cat-2)'},
+        {name:'热量',   val:Number(tot.kcal)||0, target:train?T.kcalTrain:T.kcalRest, unit:'kcal', mc:'var(--cat-1)'}
+      ];
+      const R=30, C=2*Math.PI*R;
+      const fmt=function(v){ v=Number(v)||0; return Math.abs(v-Math.round(v))<0.05 ? String(Math.round(v)) : v.toFixed(1); };
+      box.innerHTML='<div class="macro-head"><div><span class="macro-kicker">宏量营养</span>'+
+        '<h3>当日摄入</h3></div><span class="macro-tag">'+(train?'训练日':'休息日')+'目标</span></div>'+
+        '<div class="macro-grid">'+items.map(function(it){
+          const pct=it.target?Math.max(0,Math.min(100,it.val/it.target*100)):0;
+          const off=C*(1-pct/100);
+          const disp=fmt(it.val);
+          return '<div class="macro-item" style="--mc:'+it.mc+'">'+
+            '<div class="macro-ring" role="img" aria-label="'+it.name+' '+disp+' '+it.unit+'，目标 '+it.target+' '+it.unit+'，完成 '+Math.round(pct)+'%">'+
+              '<svg viewBox="0 0 72 72" aria-hidden="true"><circle class="mr-bg" cx="36" cy="36" r="'+R+'"/>'+
+              '<circle class="mr-fg" cx="36" cy="36" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+
+              '<span class="macro-center"><b>'+esc(disp)+'</b><i>'+it.unit+'</i></span></div>'+
+            '<div class="macro-meta"><b>'+it.name+'</b><span>'+(it.unit==='kcal'?r0(it.val):fmt(it.val))+' / '+it.target+' '+it.unit+'</span>'+
+              '<em>'+Math.round(pct)+'%</em></div>'+
+          '</div>';
+        }).join('')+'</div>'+
+        '<div class="macro-total"><span>当日合计</span><b>'+r0(tot.kcal)+'<i>kcal</i></b>'+
+          '<span>蛋白 '+fmt(tot.pro)+'g · '+(tot.est?'碳水 ≈ ':'碳水 ')+fmt(tot.carb)+'g · 脂肪 '+fmt(tot.fat)+'g</span></div>';
+    }
     const bindSum=()=>{
       const rows=mealRows();
-      const totK=r0(rows.reduce((a,r)=>a+(+r.querySelector('.m_kcal').value||0),0));
+      const tot=liveDietTotals();
+      const totK=r0(tot.kcal);
       $('#m_sumK').textContent=totK;
-      $('#m_sumP').textContent=r1(rows.reduce((a,r)=>a+(+r.querySelector('.m_pro').value||0),0));
+      $('#m_sumP').textContent=r1(tot.pro);
+      renderMacroSum(tot);
       updateHungryHint(totK);
     };
     /* 数值输入校验：只允许数字与小数点（单点），上限 10000；非法字符实时剔除，超限截断并提示 */
@@ -13580,6 +13721,9 @@ const UI = (function(){
           r.dataset.foodId=hits[0].id;
           r.dataset.foodKcal=hits[0].kcal;
           r.dataset.foodPro=hits[0].protein;
+          r.dataset.foodCarb=hits[0].carb||0;
+          r.dataset.foodFat=hits[0].fat||0;
+          r.dataset.foodSodium=hits[0].sodium||0;
           const wtIn=r.querySelector('.m_wt');
           if(!wtIn.value || +wtIn.value===0) wtIn.value=hits[0].serv||0;
           wtIn.dispatchEvent(new Event('input',{bubbles:true}));   // 换关联食物后按新基准重算（wt 已有值则沿用）
@@ -13597,6 +13741,9 @@ const UI = (function(){
             r.dataset.foodId=f.id;
             r.dataset.foodKcal=f.kcal;
             r.dataset.foodPro=f.protein;
+            r.dataset.foodCarb=f.carb||0;
+            r.dataset.foodFat=f.fat||0;
+            r.dataset.foodSodium=f.sodium||0;
             const wtIn=r.querySelector('.m_wt');
             if(!wtIn.value || +wtIn.value===0) wtIn.value=f.serv||0;
             sugBox.innerHTML='';
@@ -13705,6 +13852,7 @@ const UI = (function(){
       if(d.id){
         const f=Foods.byId(d.id);
         row.dataset.foodId=d.id; row.dataset.foodKcal=d.kcal; row.dataset.foodPro=d.pro;
+        row.dataset.foodCarb=(d.carb!=null?d.carb:(f?f.carb:0))||0;
         row.dataset.foodFat=(d.fat!=null?d.fat:(f?f.fat:0))||0;
         row.dataset.foodSodium=(d.sodium!=null?d.sodium:(f?f.sodium:0))||0;
         const wt=d.wt||100;
@@ -13712,7 +13860,7 @@ const UI = (function(){
         kIn.value=Math.round(d.kcal*wt/100);
         pIn.value=Math.round(d.pro*wt/100*10)/10;
       }else{
-        delete row.dataset.foodId; delete row.dataset.foodKcal; delete row.dataset.foodPro; delete row.dataset.foodFat; delete row.dataset.foodSodium;
+        delete row.dataset.foodId; delete row.dataset.foodKcal; delete row.dataset.foodPro; delete row.dataset.foodCarb; delete row.dataset.foodFat; delete row.dataset.foodSodium;
         wtIn.value=d.wt||'';
         kIn.value=d.kcalVal||'';
         pIn.value=d.proVal||'';
@@ -13730,9 +13878,9 @@ const UI = (function(){
       wtIn.value=m.wt||''; kIn.value=m.kcal||''; pIn.value=m.pro||'';
       if(f){
         row.dataset.foodId=f.id; row.dataset.foodKcal=f.kcal; row.dataset.foodPro=f.protein;
-        row.dataset.foodFat=f.fat||0; row.dataset.foodSodium=f.sodium||0;
+        row.dataset.foodCarb=f.carb||0; row.dataset.foodFat=f.fat||0; row.dataset.foodSodium=f.sodium||0;
       }else{
-        delete row.dataset.foodId; delete row.dataset.foodKcal; delete row.dataset.foodPro; delete row.dataset.foodFat; delete row.dataset.foodSodium;
+        delete row.dataset.foodId; delete row.dataset.foodKcal; delete row.dataset.foodPro; delete row.dataset.foodCarb; delete row.dataset.foodFat; delete row.dataset.foodSodium;
       }
       updatePortion(row);
       wtIn.dispatchEvent(new Event('input',{bubbles:true}));
@@ -13749,7 +13897,7 @@ const UI = (function(){
         r.querySelector('.m_kcal').value='';
         r.querySelector('.m_pro').value='';
         delete r.dataset.foodId; delete r.dataset.foodKcal; delete r.dataset.foodPro;
-        delete r.dataset.foodFat; delete r.dataset.foodSodium;
+        delete r.dataset.foodCarb; delete r.dataset.foodFat; delete r.dataset.foodSodium;
         const sug=r.querySelector('.food-sug'); if(sug){ sug.innerHTML=''; sug.hidden=true; }
         updatePortion(r);
       });
@@ -13959,17 +14107,26 @@ const UI = (function(){
           const base=Number(r.dataset.foodFat)||0, wt=+r.querySelector('.m_wt').value||0;
           return base ? +(base*(wt>0?wt/100:1)).toFixed(1) : 0;
         })(),
+        /* v5.32：记录碳水（有食物库口径用口径，手填按热量差额估算） */
+        carb: (function(){
+          const wt=+r.querySelector('.m_wt').value||0;
+          const base=(r.dataset.foodCarb!==undefined&&r.dataset.foodCarb!=='')?Number(r.dataset.foodCarb):NaN;
+          if(isFinite(base)&&base>0) return +(base*(wt>0?wt/100:1)).toFixed(1);
+          const k=+r.querySelector('.m_kcal').value||0, p=+r.querySelector('.m_pro').value||0;
+          const fb=Number(r.dataset.foodFat)||0, f=fb?(fb*(wt>0?wt/100:1)):0;
+          return k>0?+Math.max(0,(k-p*4-f*9)/4).toFixed(1):0;
+        })(),
         sodium: (function(){
           const base=Number(r.dataset.foodSodium)||0, wt=+r.querySelector('.m_wt').value||0;
           return base ? Math.round(base*(wt>0?wt/100:1)) : 0;
         })()
       })).filter(m=>m.kcal||m.pro||m.food||m.wt);
       const kcal=meals.reduce((a,m)=>a+m.kcal,0), protein=meals.reduce((a,m)=>a+m.pro,0);
-      const fat=+meals.reduce((a,m)=>a+m.fat,0).toFixed(1), sodium=meals.reduce((a,m)=>a+m.sodium,0);
+      const fat=+meals.reduce((a,m)=>a+m.fat,0).toFixed(1), carb=+meals.reduce((a,m)=>a+(m.carb||0),0).toFixed(1), sodium=meals.reduce((a,m)=>a+m.sodium,0);
       if(!kcal&&!protein){ setFieldErr(null,'至少在一个餐次填入热量或蛋白','#m_sumK'); return; }
       const flags=Diet.FLAGS.filter(f=>$('#flag_'+f.k).checked).map(f=>f.k);
       const existed=(Store.get().diet||[]).some(x=>x.date===date);
-      Diet.add({id:Store.uid(),date,kcal,protein,fat,sodium,flags,meals,firstmeal:($('#d_first')&&$('#d_first').value)||'',lastmeal:($('#d_last')&&$('#d_last').value)||''});
+      Diet.add({id:Store.uid(),date,kcal,protein,fat,carb,sodium,flags,meals,firstmeal:($('#d_first')&&$('#d_first').value)||'',lastmeal:($('#d_last')&&$('#d_last').value)||''});
       toast((existed?'已更新':'已保存')+'当天饮食（'+meals.length+' 个餐次）','ok');
       renderDietFb(); renderTodayMeals(); renderDietMatrix(); renderDietList(); renderKcalTrend();
       fillDay(date);

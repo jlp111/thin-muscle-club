@@ -381,6 +381,14 @@ def test_log(browser):
     check("再点取消 RPE 后提示重新隐藏", hint.evaluate("e=>e.hidden"))
     legend = [x.strip() for x in page.locator(".log-legend span").all_inner_texts()]
     check("组行表头改为 组 / 数值 / 次数 三列", legend == ["组", "数值", "次数"], legend)
+    # 周计划按星期轮换：若今天是无负重的主动恢复/休息日，切到本周一个含负重动作的日子再测（不写死日期）
+    if page.locator("#logForm input[data-w]").count() == 0:
+        for _d in page.locator(".wday").evaluate_all("els=>els.map(e=>e.dataset.date).filter(Boolean)"):
+            page.locator(f'.wday[data-date="{_d}"]').click()
+            page.wait_for_timeout(180)
+            if page.locator("#logForm input[data-w]").count() > 0:
+                break
+    log_day = page.evaluate("() => document.querySelector('#logForm')?.getAttribute('data-log-date') || ''")
     w_in = page.locator("#logForm input[data-w]").first
     w_before = float(w_in.input_value())
     page.locator("#logForm .st[data-step='1']").first.click()
@@ -395,12 +403,21 @@ def test_log(browser):
     first_sets = (saved.get("entries") or [{}])[0].get("sets", [])
     check("不点完成按钮，改完数字保存即写入整组训练记录",
           len(logs) == 1 and len(first_sets) >= 3 and first_sets[0].get("weight") == 21, first_sets[:2])
+    # 保存后表单会回到“今天”；若今天是休息/主动恢复日，再切回刚保存的那天测草稿
+    if page.locator("#logForm input[data-w]").count() == 0 and log_day:
+        page.locator(f'.wday[data-date="{log_day}"]').click()
+        page.wait_for_timeout(220)
     page.locator("#logForm input[data-w]").first.fill("22.5")
     page.wait_for_timeout(520)
+    draft_day = page.evaluate("() => document.querySelector('#logForm')?.getAttribute('data-log-date') || ''") or log_day
     draft = json.loads(page.evaluate("() => localStorage.getItem('thinMuscle.logDraft.v1') || '{}'"))
-    first_draft_set = (((draft.get("2026-12-23") or {}).get("acts") or [{}])[0].get("sets") or [{}])[0]
+    first_draft_set = (((draft.get(draft_day) or {}).get("acts") or [{}])[0].get("sets") or [{}])[0]
     page.reload()
     page.wait_for_timeout(450)
+    # 刷新后默认回到今天；若今天是休息/主动恢复日，再切回草稿所在日验证回填
+    if page.locator("#logForm input[data-w]").count() == 0 and draft_day:
+        page.locator(f'.wday[data-date="{draft_day}"]').click()
+        page.wait_for_timeout(240)
     restored = page.locator("#logForm input[data-w]").first.input_value()
     check("移除勾选后未保存草稿仍能回填数值", restored == "22.5" and "on" not in first_draft_set, f"{first_draft_set} restored={restored}")
     check("记录页无脚本错误", len(page._errors) == 0, page._errors[:3])
@@ -412,6 +429,7 @@ def test_checkin(browser):
     ctx, page = open_page(browser)
     goto(page, "log", 300)
     acts = page.locator("#logForm .act")
+    act_name = page.locator("#logForm .act-top b").first.inner_text().strip()
     gap = page.evaluate("""() => {
         const a=document.querySelector('#logForm .act'); if(!a) return null;
         const c=a.querySelector('.act-ctx').getBoundingClientRect();
@@ -436,7 +454,7 @@ def test_checkin(browser):
           and "第 1 组已打卡" in toast and "已计入记录" in toast, toast)
     check("打卡即写入训练记录：只生成 1 条记录、首动作 1 组，历史列表即时出现",
           len(logs) == 1 and len(logs[-1]["entries"][0]["sets"]) == 1
-          and "器械划船" in page.locator("#logHistory").inner_text()
+          and act_name in page.locator("#logHistory").inner_text()
           and page.locator("#wstrip .wday.is-sel .dot.on").count() == 1, logs[-1] if logs else None)
     page.wait_for_timeout(420)
     page.reload(); page.wait_for_timeout(550)
@@ -478,7 +496,7 @@ def test_checkin(browser):
     check("周报新增训练打卡：本周日历当日高亮，1 天 / 1 次 / 3 组，明细包含已打卡动作",
           tc.count() == 1 and sums == ["1", "1", "3"]
           and page.locator("#trainCheckin .tc-week .tc-cell.on").count() == 1
-          and "器械划船 3组" in detail, f"sums={sums} detail={detail!r}")
+          and f"{act_name} 3组" in detail, f"sums={sums} detail={detail!r}")
     check("周报训练打卡可切到本月：显示月历与当日打卡格，汇总一致",
           page.locator("#trainCheckin [data-tc-range='month']").count() == 1)
     page.locator("#trainCheckin [data-tc-range='month']").click(); page.wait_for_timeout(300)
@@ -487,7 +505,7 @@ def test_checkin(browser):
           page.locator("#trainCheckin .tc-month").count() == 1
           and page.locator("#trainCheckin .tc-mcell.on").count() == 1
           and sums_m == ["1", "1", "3"]
-          and "器械划船 3组" in page.locator("#trainCheckin .tc-detail").inner_text(), sums_m)
+          and f"{act_name} 3组" in page.locator("#trainCheckin .tc-detail").inner_text(), sums_m)
     check("390px 周/月报与记录页均无横向溢出", no_x_overflow(page))
     ctx.close()
 
@@ -522,6 +540,17 @@ def test_allcheck(browser):
     section("15. 记录页一键完成全部动作与首页快捷栏完成态")
     ctx, page = open_page(browser)
     goto(page, "log", 320)
+    # 周计划按星期轮换：今日无负重时，临时切到本周一个有负重的日子验证空值拦截与一键完成
+    today_date = page.locator(".wday.is-today").get_attribute("data-date") or ""
+    selected_day = page.evaluate("() => document.querySelector('#logForm')?.getAttribute('data-log-date') || ''")
+    if page.locator("#logForm input[data-w]").count() == 0:
+        for _d in page.locator(".wday").evaluate_all("els=>els.map(e=>e.dataset.date).filter(Boolean)"):
+            page.locator(f'.wday[data-date="{_d}"]').click()
+            page.wait_for_timeout(180)
+            if page.locator("#logForm input[data-w]").count() > 0:
+                selected_day = _d
+                break
+    act_name = page.locator("#logForm .act-top b").first.inner_text().strip()
     acts_count = page.locator("#logForm .act").count()
     sets_count = page.locator("#logForm .sr").count()
     geo = page.evaluate("""() => {
@@ -548,8 +577,8 @@ def test_allcheck(browser):
     toast = page.locator("#toast").inner_text()
     check("有组未填数值时一键完成会提示并聚焦该组，不标记任何组也不生成记录",
           page.locator("#logForm .sr.is-done").count() == 0
-          and "器械划船" in toast and "第 1 组还没填数值" in toast
-          and page.evaluate("() => document.activeElement && document.activeElement.getAttribute('aria-label')") == "器械划船 第 1 组重量"
+          and act_name in toast and "第 1 组还没填数值" in toast
+          and page.evaluate("() => document.activeElement && document.activeElement.getAttribute('aria-label')") == f"{act_name} 第 1 组重量"
           and len(read_store(page).get("logs", [])) == 0, toast)
     first_row.locator("input[data-w]").fill("15")
     first_row.locator("input[data-r]").fill("12")
@@ -567,11 +596,14 @@ def test_allcheck(browser):
     check("一键完成只生成 1 条训练记录，动作数与完成组数同界面一致，历史与日期条即时更新",
           len(logs) == 1 and len(logs[-1].get("entries", [])) == acts_count and total_sets == sets_count
           and f"全部 {acts_count} 个动作 · {sets_count} 组已打卡 · 已计入记录" in toast
-          and "器械划船" in page.locator("#logHistory").inner_text()
+          and act_name in page.locator("#logHistory").inner_text()
           and page.locator("#wstrip .wday.is-sel .dot.on").count() == 1,
           f"logs={len(logs)} sets={total_sets}/{sets_count}")
     page.wait_for_timeout(480)
     page.reload(); page.wait_for_timeout(700)
+    if today_date and selected_day and selected_day != today_date:
+        page.locator(f'.wday[data-date="{selected_day}"]').click()
+        page.wait_for_timeout(300)
     check("刷新后一键完成的 25 组完成态与已全部完成按钮保留，仍只有 1 条记录",
           page.locator("#logForm .sr.is-done").count() == sets_count
           and page.locator("#logForm .act.is-complete").count() == acts_count
@@ -598,6 +630,12 @@ def test_allcheck(browser):
           page.locator("#completeAllSets").count() == 0 and page.locator("#cancelEditLog").count() == 1)
     page.locator("#cancelEditLog").click(); page.wait_for_timeout(260)
 
+    # 若前面临时切到了别的日子，回到今天完成今日训练，保证首页快捷栏能读到“今日已完成”
+    if today_date and selected_day and selected_day != today_date:
+        page.locator(f'.wday[data-date="{today_date}"]').click()
+        page.wait_for_timeout(260)
+        page.locator("#completeAllSets").click()
+        page.wait_for_timeout(320)
     # 首页快捷栏：训练已完成时与其它按钮同底色，仅右上角加小绿点
     goto(page, "home", 320)
     quick = page.evaluate("""() => [...document.querySelectorAll('.hv-quick-btn')].map(b => {
